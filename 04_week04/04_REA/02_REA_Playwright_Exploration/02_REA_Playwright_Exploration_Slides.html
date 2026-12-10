@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REA + Playwright: สำรวจ Google Flights แบบลูกค้า แล้วสร้าง SkyThai Plus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12305e;--teal:#0f8f8c;--teal-soft:#e2f5f4;--orange:#e87f1c;--orange-soft:#fff1e3;--red:#c92a2a;--red-soft:#fdecec;
+--green:#15803d;--green-soft:#e7f7ec;--ink:#1c2533;--muted:#5b6b80;--line:#d8e0ec;--bg:#f5f7fb;--card:#fff;--code:#0e1a2b;
+--font:'IBM Plex Sans Thai','Leelawadee UI','Noto Sans Thai','Segoe UI',sans-serif;--mono:'JetBrains Mono','Cascadia Code',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070d18;overflow:hidden;font-family:var(--font);color:var(--ink)}
+#stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#deck{width:1600px;height:900px;position:relative;transform-origin:center center;flex:none}
+.slide{position:absolute;inset:0;background:var(--bg);padding:40px 72px 44px;display:none;flex-direction:column;overflow:hidden}
+.slide.active,.slide.measure{display:flex}
+.slide.measure{visibility:hidden}
+.slide.active{animation:fade .25s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hd{flex:none;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid var(--line)}
+.kicker{font-size:17px;font-weight:600;color:var(--teal);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kicker code{font-size:.9em;background:none;padding:0;color:inherit}
+h2{font-size:36px;line-height:1.22;margin:3px 0 0;color:var(--navy);font-weight:700;display:flex;align-items:center;gap:14px}
+h2 .tt{min-width:0}
+h2 code{font-size:.88em}
+.tag{flex:none;font-size:16px;font-weight:600;color:#b35c0a;white-space:nowrap;align-self:center}
+.tag::before{content:"● ";font-size:.7em;vertical-align:.15em}
+.pg{flex:none;margin-left:auto;font-size:16px;font-weight:500;color:var(--muted);white-space:nowrap}
+.slide .no{display:none;position:absolute;right:26px;bottom:12px;font-size:13px;color:#8796ab}
+.slide .dk{position:absolute;left:72px;bottom:12px;font-size:13px;color:#8796ab}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5em;font-size:calc(23px*var(--fs,1));overflow:hidden}
+.body.scroll{overflow:auto}
+.body>*{flex:none;margin:0}
+p{line-height:1.55}
+ul{padding-left:1.3em;margin:0}
+li{line-height:1.5;margin:.22em 0}
+b,strong{color:var(--navy)}
+a{color:#1d5fd0;text-decoration:none;border-bottom:1px solid rgba(29,95,208,.3)}
+.xref{color:var(--navy);font-weight:600}
+code{font-family:var(--mono);font-size:.84em;background:#e6edf7;color:#0b3b7a;padding:.08em .38em;border-radius:5px;overflow-wrap:break-word}
+pre,code{font-variant-ligatures:none}
+h3.lead{font-size:1.14em;color:var(--navy);font-weight:700;line-height:1.35;padding-left:.6em;border-left:5px solid var(--teal)}
+h3.lead span{font-weight:400;color:var(--muted);font-size:.86em}
+h3.lead span b{color:var(--muted)}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:.9em;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:.4em .62em;text-align:left;vertical-align:top;line-height:1.42;border-bottom:1px solid var(--line)}
+th{background:var(--navy);color:#fff;font-weight:600}
+th code{background:rgba(255,255,255,.16);color:#fff}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even) td{background:#f6f9fd}
+td:first-child{font-weight:500}
+td.yes{color:#0f5132}td.no{color:#9b1c1c}
+.slide td.no{display:table-cell;position:static;font-size:inherit;color:#9b1c1c}
+table.c6,table.c7{font-size:.84em}
+.v{font-weight:700;font-size:.92em;padding:.05em .5em;border-radius:6px;white-space:nowrap}
+.v.accept{background:var(--green-soft);color:var(--green)}
+.v.reject{background:var(--red-soft);color:var(--red)}
+.note{border-left:3px solid var(--teal);padding:.15em 0 .15em .9em;line-height:1.5}
+.note>*{margin:0}
+.note>*+*{margin-top:.4em}
+.note.ok{border-color:var(--green)}
+.note.warn{border-color:var(--orange)}
+.note.bad{border-color:var(--red)}
+.note.result{border-color:var(--navy)}
+.note.eye{border-color:var(--orange);display:block}
+.note.eye>*+*{margin-top:0}
+.note .lbl{flex:none;font-weight:700;color:#b35c0a}
+.note .lbl{margin-right:.45em}
+.note .lbl::after{content:" —";font-weight:400;color:var(--muted)}
+pre.code{position:relative;background:var(--code);color:#dbe7ff;font-family:var(--mono);font-size:.74em;line-height:1.5;padding:.85em 1.1em;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+pre.code.term{border-left:6px solid var(--teal)}
+pre .copy{position:absolute;top:8px;right:8px;font-family:var(--font);font-size:14px;background:#26406a;color:#fff;border:0;border-radius:7px;padding:5px 12px;cursor:pointer;opacity:.85}
+pre .copy:hover,.copy.big:hover{background:var(--teal);opacity:1}
+pre .err{color:#ff9b9b}pre .ok{color:#86e3ae}pre .dim{color:#8ea3c4}pre .cmd{color:#ffd28a}
+.tk-c{color:#7f93b5;font-style:italic}.tk-s{color:#a5e8b5}.tk-k{color:#ffb86b}.tk-n{color:#8fd3ff}
+.fig{flex:1 1 0;min-height:var(--figmin,260px);display:flex;align-items:center;justify-content:center}
+.fig img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 6px 22px rgba(18,48,94,.16);background:#fff;cursor:zoom-in}
+.fig.wide{flex:none;min-height:0;display:block}
+.fig.wide img{width:100%;max-height:none}
+.body>.fig.wide:only-child{margin:auto 0}
+.figrow{flex:1 1 0;min-height:0;display:flex;gap:24px;align-items:center}
+.figrow .fig{height:100%}
+.cols{display:flex;gap:26px;align-items:flex-start}
+.cols .col{flex:1;min-width:0;display:flex;flex-direction:column;gap:.5em}
+.cols .col>*{margin:0}
+.cmp pre.code{font-size:.72em}
+.fails{display:flex;flex-direction:column;gap:.45em}
+.fails .cardx{padding:.4em .8em}
+.slide.mid .body{justify-content:center;gap:.8em}
+.cardx h4 code{font-size:.9em}
+.fails .cardx p{font-size:.8em;font-family:var(--mono);line-height:1.45}
+/* พรอมต์ */
+.pbar{display:flex;align-items:center;gap:16px;background:var(--orange-soft);border:1px solid #f6d3ad;border-radius:10px;padding:.45em .8em;font-size:.86em}
+.pbar .how{flex:1;min-width:0}
+.pbar .plabel{flex:none;color:var(--muted);font-size:.9em}
+.copy.big{flex:none;font-family:var(--font);font-size:19px;font-weight:700;background:var(--orange);color:#fff;border:0;border-radius:9px;padding:9px 20px;cursor:pointer;box-shadow:0 3px 10px rgba(232,127,28,.35)}
+.copy.done{background:var(--green)!important}
+pre.code.prompt{font-size:.76em;line-height:1.52;border:2px solid #f08a24}
+.full{display:none}
+/* checklist */
+.checks{display:flex;flex-direction:column;gap:.45em}
+.chk{display:flex;gap:.7em;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:.5em .8em;cursor:pointer;line-height:1.45}
+.chk input{width:1.15em;height:1.15em;margin-top:.2em;flex:none;accent-color:var(--teal)}
+.chk:has(input:checked){background:var(--green-soft);border-color:#a7dcb8}
+/* ภาพ + ขั้นตอน */
+.fitbox{overflow:hidden}
+.ex{flex:1 1 0;min-height:0;display:flex;gap:30px;align-items:stretch}
+.ex .fig{flex:1.5 1 0;min-height:0;min-width:0}
+.ex .side{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:.5em}
+.ex .side>*{flex:none;margin:0}
+.stp{display:flex;gap:.75em;align-items:baseline;padding:.42em 0;line-height:1.45;border-top:1px solid var(--line)}
+.side .stp:first-child{border-top:0}
+.stp .n{flex:none;min-width:1.1em;font-size:1.25em;font-weight:700;color:var(--teal);line-height:1;font-variant-numeric:tabular-nums}
+.cap{color:var(--muted);line-height:1.5;text-align:center}
+.cap b{color:var(--navy)}
+/* ตัวเลขใหญ่ */
+.tiles{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:3px solid var(--navy)}
+.tile{min-width:0;padding:.55em 1.1em .2em;border-left:1px solid var(--line)}
+.tile:first-child{border-left:0;padding-left:0}
+.tile .k{font-size:.86em;font-weight:700;color:var(--ink);margin-top:.35em}
+.tile .num{font-size:2.25em;font-weight:700;color:var(--navy);line-height:1.1;white-space:nowrap;letter-spacing:-.01em}
+.tiles.tl{border-top:0;position:relative;padding-top:34px}
+.tiles.tl::before{content:"";position:absolute;left:0;right:0;top:11px;height:3px;background:var(--navy)}
+.tiles.tl .tile{border-left:0;padding-left:0;position:relative}
+.tiles.tl .tile::before{content:"";position:absolute;top:-31px;left:0;width:16px;height:16px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px var(--bg)}
+.tile .num small{font-size:.5em;font-weight:600;color:var(--muted)}
+.tile .s{font-size:.8em;color:var(--muted);line-height:1.4}
+.tile.ok{}.tile.ok .num{color:var(--green)}
+.tile.bad{}.tile.bad .num{color:var(--red)}
+.tile.warn .num{color:#b35c0a}
+/* การ์ด */
+.cards{display:grid;gap:18px;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr))}
+.cardx{border-top:3px solid var(--teal);padding:.5em 0 0;display:flex;flex-direction:column;gap:.3em}
+.cardx>*{margin:0}
+.cardx h4{font-size:1.02em;color:var(--navy);line-height:1.35}
+.cardx p,.cardx li{font-size:.88em;line-height:1.48;color:#2b3648}
+.cardx .n{color:var(--teal);font-weight:700;margin-right:.45em}
+.cardx.ok{border-top-color:var(--green)}.cardx.bad{border-top-color:var(--red)}.cardx.warn{border-top-color:var(--orange)}.cardx.navy{border-top-color:var(--navy)}
+.cardx .chips{display:flex;flex-direction:column;gap:.3em}
+.cardx .chips div{font-size:.86em;line-height:1.45}
+/* สมการ (KaTeX) */
+.katex{font-size:1.1em;font-family:KaTeX_Main,'IBM Plex Sans Thai','Leelawadee UI','Times New Roman',serif}
+.katex-display{margin:0}
+.eqbox{background:#fff;border:2px solid var(--line);border-radius:18px;padding:.3em .6em;text-align:center;box-shadow:0 4px 14px rgba(18,48,94,.06);font-size:2.2em;color:var(--ink);display:flex;flex-direction:column;gap:.12em}
+.eqbox .row+.row{border-top:1px dashed var(--line);padding-top:.12em}
+.eqbox .sub{font-size:.36em;color:var(--muted);line-height:1.4;padding-bottom:.3em}
+.eqlead{color:var(--muted);font-size:.95em;line-height:1.45}
+.parts{display:grid;gap:16px;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr))}
+.part{background:#fff;border:1px solid var(--line);border-top:9px solid var(--c);border-radius:14px;padding:.55em .8em .65em;display:flex;flex-direction:column;gap:.22em;box-shadow:0 3px 10px rgba(18,48,94,.05)}
+.part>*{margin:0}
+.part .role{font-size:.64em;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.part .top{display:flex;align-items:center;gap:.5em;min-height:2.3em}
+.part .n{flex:none;display:inline-flex;width:1.7em;height:1.7em;border-radius:50%;background:var(--c);color:#fff;align-items:center;justify-content:center;font-size:.8em;font-weight:700}
+.part .sym{font-size:1.3em;color:var(--c)}
+.part h4{font-size:1em;color:var(--navy);line-height:1.3}
+.part p{font-size:.86em;line-height:1.45;color:#2b3648}
+.part .lab{align-self:flex-start;font-family:var(--mono);font-size:.74em;color:#0b6b69;background:var(--teal-soft);border-radius:6px;padding:.12em .5em;margin-top:.15em}
+/* เทียบ 2 ฝั่ง */
+.vs{display:flex;gap:26px;align-items:stretch}
+.vs .sidebox{flex:1;min-width:0;border-radius:16px;padding:.8em 1em;border:2px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:.4em}
+.vs .sidebox>*{margin:0}
+.vs .bad{border-color:#f0b4b4;background:#fff8f8}.vs .good{border-color:#a7dcb8;background:#f5fcf7}
+.vs .hd2{font-size:.8em;font-weight:700;letter-spacing:.03em}
+.vs .bad .hd2{color:var(--red)}.vs .good .hd2{color:var(--green)}
+.vs .bigv{font-family:var(--mono);font-size:2.6em;font-weight:700;line-height:1.15}
+.vs .bad .bigv{color:var(--red)}.vs .good .bigv{color:var(--green)}
+.vs .calc{font-family:var(--mono);font-size:.95em;color:#2b3648}
+.callbox{background:var(--code);color:#dbe7ff;font-family:var(--mono);border-radius:12px;padding:.6em 1em;font-size:1.05em;text-align:center}
+.formula{background:#fff;border:2px solid var(--navy);border-radius:16px;padding:.7em 1em;text-align:center;font-size:1.25em;font-weight:700;color:var(--navy);line-height:1.5}
+.bigq{font-size:1.9em;font-weight:700;color:var(--navy);line-height:1.35;margin:auto 0 .2em!important}
+.bigq em{font-style:normal;color:var(--orange)}
+.bigsub{font-size:1.05em;color:var(--muted);line-height:1.6;margin-bottom:auto!important}
+/* แท่ง */
+.bars{display:flex;flex-direction:column;gap:.5em}
+.bar{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) 7.5em;gap:18px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:.45em .85em}
+.bar .lb{line-height:1.4}
+.bar .lb small{display:block;color:var(--muted);font-size:.8em}
+.bar .tr{height:1.15em;background:#e7edf5;border-radius:999px;overflow:hidden}
+.bar .fl{height:100%;border-radius:999px;background:var(--green);min-width:6px}
+.bar .fl.mid{background:var(--orange)}.bar .fl.low{background:var(--red)}
+.bar .vl{font-family:var(--mono);font-weight:700;color:var(--navy);text-align:right;font-size:.92em}
+/* ตารางสี 18 Trial */
+.heat{display:grid;grid-template-columns:auto repeat(6,1fr);gap:8px;align-items:stretch}
+.heat .hh{font-family:var(--mono);font-size:.74em;font-weight:600;color:var(--navy);text-align:center;padding:.2em 0}
+.heat .hr{font-size:.82em;color:var(--muted);display:flex;align-items:center;padding-right:.4em;white-space:nowrap}
+.heat .hc{border-radius:10px;text-align:center;font-family:var(--mono);font-weight:700;font-size:1.15em;padding:.55em 0;color:#12305e}
+.heat .grp{grid-column:span 4;text-align:center;font-size:.8em;font-weight:700;color:#fff;background:var(--teal);border-radius:8px;padding:.15em}
+.heat .grp.val{grid-column:span 2;background:var(--orange)}
+/* Input -> LAB -> Output */
+.ff{display:flex;gap:22px;align-items:center}
+.ffcol{flex:1;min-width:0;display:flex;flex-direction:column;gap:.42em}
+.ffh{font-size:.78em;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.file{background:#fff;border:1px solid var(--line);border-left:7px solid var(--teal);border-radius:10px;padding:.42em .7em;font-size:.9em;line-height:1.42}
+.ffcol.out .file{border-left-color:var(--orange)}
+.ffmid{flex:none;width:8em;text-align:center;background:var(--navy);color:#fff;border-radius:18px;padding:1.1em .5em;font-weight:700;font-size:1.1em;line-height:1.3;position:relative}
+.ffmid small{display:block;font-weight:500;font-size:.62em;color:#b9d2f5;margin-top:.3em}
+.ffar{flex:none;font-size:2em;color:var(--orange);font-weight:700}
+/* กลุ่มข้อตรวจ */
+.ck{display:flex;gap:.55em;align-items:baseline;font-size:.86em;line-height:1.45}
+.ck code{flex:none}
+/* แผนของบท */
+.road{display:flex;gap:26px;align-items:stretch}
+.road .partbox{flex:1;border-radius:18px;padding:.8em 1em 1em;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;gap:.55em}
+.road .partbox>*{margin:0}
+.road .ph{font-size:1.25em;font-weight:700;color:var(--navy)}
+.road .ph small{font-size:.6em;font-weight:600;color:var(--teal);margin-left:.6em}
+.road .secbox{border-left:7px solid var(--teal);background:var(--bg);border-radius:10px;padding:.5em .8em}
+.road .secbox b{display:block;font-size:1.02em}
+.road .secbox span{font-size:.86em;color:#2b3648;line-height:1.45;display:block}
+.road .partbox.lab .secbox{border-left-color:var(--orange)}
+/* hero: ภาพเต็มหน้า + ตัวเลขสีขาว */
+.slide.hero{background-color:#081222;background-size:cover;background-position:center right;color:#eef3fb}
+.slide.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,11,22,.97) 0%,rgba(5,11,22,.93) 44%,rgba(5,11,22,.55) 64%,rgba(5,11,22,.08) 88%),linear-gradient(180deg,rgba(5,11,22,.55) 0%,rgba(5,11,22,0) 22%)}
+.slide.hero>*{position:relative;z-index:1}
+.slide.hero .hd{border-bottom-color:rgba(255,255,255,.18)}
+.slide.hero h2{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+.slide.hero .kicker{color:#7fe3dc}
+.slide.hero .body{justify-content:center}
+.herobox{max-width:62%;display:flex;flex-direction:column;gap:.7em}
+.tiles.hl{display:grid;grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:auto 1fr;column-gap:1.1em;border-top:0}
+.tiles.hl .tile{display:contents}
+.tiles.hl .num,.tiles.hl .txt{border-top:1px solid rgba(255,255,255,.16);padding:.4em 0}
+.tiles.hl .tile:first-child .num,.tiles.hl .tile:first-child .txt{border-top:0}
+.tiles.hl .num{font-size:2.35em;line-height:1.05;color:#fff;text-shadow:0 2px 18px rgba(34,184,207,.35)}
+.tiles.hl .num small{display:block;font-size:.36em;font-weight:600;color:#b9c8e2;margin-top:.15em}
+.tiles.hl .txt{min-width:0;align-self:center}
+.tiles.hl .k{color:#fff;margin-top:0}
+.tiles.hl .s{color:#b9c8e2}
+.tiles.hl .tile.ok .num{color:#7ee2a8}.tiles.hl .tile.warn .num{color:#ffb661}.tiles.hl .tile.bad .num{color:#ff8a8a}
+.slide.hero .note{border-left-color:#ffb661;color:#e6eefc}
+.slide.hero .note .lbl{color:#ffb661}
+.slide.hero .note b,.slide.hero b{color:#fff}
+.slide.hero .imgnote{position:absolute;right:22px;bottom:60px;z-index:2}
+/* ปก และหน้าคั่น */
+.cover,.divider{padding:0;background:linear-gradient(135deg,#0d2447 0%,#163f7a 62%,#0f8f8c 140%);background-size:cover;background-position:center;color:#fff}
+.cover .shade,.divider.photo .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,13,26,.96) 0%,rgba(6,13,26,.86) 46%,rgba(6,13,26,.25) 80%)}
+.inner{position:relative;height:100%;padding:90px 96px 70px;display:flex;flex-direction:column;max-width:1120px;font-size:25px}
+.divider:not(.photo) .inner{max-width:1400px}
+.divider.photo .inner{max-width:940px}
+.inner .small{font-size:21px;font-weight:600;color:#8fe0dc;letter-spacing:.03em;min-height:28px}
+.inner .big{font-size:120px;font-weight:700;line-height:1.05;color:#fff;margin-top:8px}
+.inner h1{font-size:54px;line-height:1.2;margin:10px 0 0;color:#fff}
+.cover .inner h1{font-size:68px;margin-top:120px}
+.inner .sub{margin-top:26px;color:#d6e4fb;line-height:1.55;display:flex;flex-direction:column;gap:.55em}
+.cover .inner .sub{font-size:34px;color:#cfe0ff}
+.inner .sub p,.inner .sub ul{margin:0}
+.inner b{color:#fff}
+.inner code{background:rgba(255,255,255,.14);color:#fff}
+.inner a{color:#9fd8ff;border-bottom-color:rgba(159,216,255,.4)}
+.inner .xref{color:#fff}
+.inner .hint{margin-top:auto;font-size:19px;color:#9fb6dd}
+.inner .v.accept{background:rgba(134,227,174,.2);color:#9af0bf}.inner .v.reject{background:rgba(255,155,155,.2);color:#ffb3b3}
+.imgnote{position:absolute;right:22px;bottom:14px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:2px 10px;border-radius:7px}
+.facts{display:flex;flex-wrap:wrap;row-gap:.3em;gap:0;margin-top:14px;font-size:24px;color:#fff;font-weight:600}
+.facts div{white-space:nowrap}
+.facts div:nth-child(3){flex-basis:100%;white-space:normal}
+.facts div:nth-child(3)::before{content:none}
+.facts div+div::before{content:"·";margin:0 .7em;color:#8fb3e6}
+.facts .fl{color:#9fd8ff;font-weight:500;margin-right:.4em}
+.kbd{display:inline-block;border:1px solid #9fb6dd;border-bottom-width:3px;border-radius:7px;padding:0 9px;font-family:var(--mono);font-size:.8em;margin:0 2px;background:rgba(255,255,255,.06)}
+.body .kbd{border-color:#9aa9bf;background:#fff}
+/* ส่วนควบคุม */
+#bar{position:fixed;left:0;bottom:0;height:4px;background:var(--orange);transition:width .25s;z-index:5}
+#hud{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:6;font-family:var(--font);opacity:.35;transition:opacity .2s}
+#hud:hover{opacity:1}
+#hud button{background:rgba(18,48,94,.85);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:9px;height:36px;min-width:38px;font-size:16px;cursor:pointer;padding:0 10px}
+#hud button:hover{background:var(--teal)}
+#count{color:#fff;background:rgba(18,48,94,.85);border-radius:9px;padding:7px 10px;font-size:15px;min-width:80px;text-align:center}
+body.ov #stage{display:none}
+#ov{display:none;position:fixed;inset:0;overflow:auto;padding:26px 32px 60px;z-index:10;background:#0b1424;color:#dbe7ff}
+body.ov #ov{display:block}
+#ov h4{margin:22px 0 10px;font-size:19px;color:#8fe0dc;font-weight:600;border-bottom:1px solid #22324d;padding-bottom:6px}
+#ov .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
+#ov .th{background:#16233a;border:2px solid transparent;border-radius:9px;padding:9px 12px;cursor:pointer;font-size:15px;line-height:1.4}
+#ov .th:hover,#ov .th.cur{border-color:var(--orange)}
+#ov .th span{color:var(--orange);font-weight:700;margin-right:6px}
+#lb{display:none;position:fixed;inset:0;z-index:20;background:rgba(4,8,16,.95);overflow:auto;padding:18px;text-align:center;cursor:zoom-out}
+#lb.on{display:block}
+#lb img{width:min(100%,2000px);height:auto;border-radius:8px;background:#fff}
+@media print{html,body{overflow:visible;height:auto;background:#fff}#hud,#bar,#ov,#lb,.copy{display:none!important}.slide .no{display:block}
+#stage{position:static;display:block}#deck{transform:none!important;height:auto}
+.slide{display:flex!important;position:relative;width:1600px;height:900px;page-break-after:always;break-after:page;animation:none}}
+@page{size:1600px 900px;margin:0}
+</style>
+
+<style id="hidden-notes">
+.slide.notes-off .ex .side{display:none}
+.slide.notes-off .ex .fig{flex:1 1 0}
+.notesbtn{position:absolute;left:72px;bottom:26px;z-index:5;font:600 15px/1 inherit;font-family:inherit;
+  padding:9px 16px;border-radius:8px;border:1px solid #c9d3e3;background:#fff;color:#12305e;cursor:pointer}
+.notesbtn:hover{background:#eef3fb}
+.slide.notes-on .notesbtn{background:#12305e;color:#fff;border-color:#12305e}
+</style>
+</head>
+<body>
+<!-- สไลด์ประกอบการสอนบทที่ 2 · สร้างจาก source/README.md ด้วยเทมเพลตบทที่ 0 -->
+<div id="stage"><div id="deck">
+<section class="slide cover" style="background-image:url(images/slides/cover.jpg)" data-title="ปก" data-group="เริ่มต้น"><div class="shade"></div><div class="inner"><div class="small">บทที่ 2 · REA + Playwright Exploration</div><h1>REA + Playwright:<br>สำรวจ Google Flights แบบลูกค้า<br>แล้วสร้าง SkyThai Plus</h1><div class="sub">เพิ่ม "มือ" ให้ AI กดใช้เว็บเหมือนลูกค้าคู่กับแว่นส่องข้อมูล REA · สร้างแอป v2 แล้ววัดผลเทียบ v1 ด้วยเทสต์ 35 ข้อ</div><div class="hint">กด <span class="kbd">→</span> หรือ <span class="kbd">Space</span> เพื่อไปต่อ · <span class="kbd">O</span> สารบัญ · <span class="kbd">F</span> เต็มจอ · <span class="kbd">N</span> เปิด/ซ่อนคำอธิบาย · คลิกภาพเพื่อขยาย</div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="แผนของบท: ทฤษฎี T1–T10 แล้วลงมือทำ LAB 0–4" data-group="เริ่มต้น" data-max="1.25"><header class="hd"><div class="kicker">ภาพรวมของบท</div><h2><span class="tt">แผนของบท: ทฤษฎี T1–T10 แล้วลงมือทำ LAB 0–4</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="images/slides/n01-chapter-map.jpg" alt="แผนของบทที่ 2: ทฤษฎี T1–T5, T6–T10 และ LAB 0–4" width="1600" height="900"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>ทฤษฎีพื้นฐาน (T1–T5):</b> ทำไม REA อย่างเดียวไม่พอ · Playwright MCP · accessibility snapshot + <code>ref</code> · วงจรสำรวจ 4 ขั้น · สมุด <code>EXPLORATION.md</code> 5 ส่วน</span></div><div class="stp"><span class="n">2</span><span><b>สองเลนส์และการวัดผล (T6–T10):</b> Playwright vs REA · สองเบราว์เซอร์ · แปลงส่วน D เป็นฐานข้อมูล · วัด feature coverage 35 ข้อ · หลักฐานแบบ GIF</span></div><div class="stp"><span class="n">3</span><span><b>ลงมือทำ (LAB 0–4):</b> เช็กความพร้อม → สำรวจแบบลูกค้า → REA เก็บหลักฐานเพิ่ม → สร้าง SkyThai Plus (v2) → <code>yolo2</code> เทียบ v1 vs v2 + GIF</span></div></div></div></div></section>
+<section class="slide " data-title="ภาพรวมทั้งบท: Playwright กด + REA ส่อง → EXPLORATION.md → SkyThai Plus" data-group="เริ่มต้น" data-max="1.25"><header class="hd"><div class="kicker">ภาพรวมของบท</div><h2><span class="tt">ภาพรวมทั้งบท: Playwright กด + REA ส่อง → <code>EXPLORATION.md</code> → SkyThai Plus</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-11-overview.png" alt="ภาพรวมบทที่ 2: Playwright MCP กดใช้เหมือนลูกค้า คู่กับ REA MCP ส่องข้อมูลข้างใน เขียนลง EXPLORATION.md แล้วสร้าง SkyThai Plus และวัดผล v1 4/35 เทียบ v2 33/35" width="1344" height="756"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Playwright MCP (ซ้าย):</b> กดใช้ Google Flights เหมือนลูกค้า เก็บพฤติกรรม กฎ และภาพหน้าจอ 40 รูป</span></div><div class="stp"><span class="n">2</span><span><b>REA MCP (ขวา):</b> ส่องข้อมูลที่ฝังอยู่ในหน้าเว็บ เติมโมเดลข้อมูลส่วน D และหลักฐาน [E]</span></div><div class="stp"><span class="n">3</span><span><b><code>EXPLORATION.md</code> (กลาง):</b> สมุด 5 แถบ A–E ที่ส่งต่อให้ AI สร้างแอป <b>SkyThai Plus (v2)</b></span></div><div class="stp"><span class="n">4</span><span><b>วัดผลจริง (ล่าง):</b> ใช้ Playwright เทสต์ชุดเดียวกัน 35 ข้อ → v1 ผ่าน <b>4/35 (11.4%)</b> · v2 ผ่าน <b>33/35 (94.3%)</b></span></div></div></div></div></section>
+<section class="slide " data-title="T1 · ทำไม REA อย่างเดียวไม่พอ: ไม่กดก็ไม่เห็นหน้าถัดไป" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T1</div><h2><span class="tt">T1 · ทำไม REA อย่างเดียวไม่พอ: ไม่กดก็ไม่เห็นหน้าถัดไป</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-10-why-combine.png" alt="เปรียบเทียบ REA อย่างเดียว Playwright อย่างเดียว และใช้คู่กัน" width="1344" height="756"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>REA อย่างเดียว (บน):</b> บทที่ 1 เราสั่งห้ามคลิก จึงเห็นแค่สถานะแรกของหน้า หน้าถัดไปหลังปุ่มยังเป็นกล่องปิด</span></div><div class="stp"><span class="n">2</span><span><b>Playwright อย่างเดียว (กลาง):</b> กดผ่านหน้าค้นหา ขยายรายละเอียด และหน้าตัวเลือกการจองได้ แต่เห็นแค่บนจอ กล่องข้อมูลข้างในยังปิดอยู่</span></div><div class="stp"><span class="n">3</span><span><b>ใช้คู่กัน (ล่าง):</b> กดให้เห็นพฤติกรรม + ส่องให้รู้ข้อมูลข้างใน ครบทั้งสองด้าน</span></div><div class="note eye"><span class="lbl">ข้อควรระวัง</span><span>ไม่ได้แปลว่า REA ไม่ดี — บทที่ 1 REA ให้ข้อมูลเที่ยวบินครบและแม่น ปัญหาคือขาด "มือ" บทนี้จึงเพิ่มมือ ไม่ได้ทิ้ง REA</span></div></div></div></div></section>
+<section class="slide " data-title="T1 · สิ่งที่หายไปเมื่อไม่กด: อีก 278 เที่ยวบิน กฎหลังปุ่ม และ v1 ที่ได้แค่ 4/35" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T1 (รันจริงของเรา)</div><h2><span class="tt">T1 · สิ่งที่หายไปเมื่อไม่กด: อีก 278 เที่ยวบิน กฎหลังปุ่ม และ v1 ที่ได้แค่ 4/35</span></h2></header><div class="body"><div class="tiles"><div class="tile"><div class="num">22 <small>/ 300 ใบ</small></div><div class="k">สิ่งที่ซ่อนอยู่หลังปุ่ม</div><div class="s">โหลดครั้งแรกฝังมา 22 ใบ อีก <b>278 ใบ</b> ต้องกด "ดูเที่ยวบินเพิ่มเติม"</div></div><div class="tile warn"><div class="num">31 <small>กฎ</small></div><div class="k">กฎที่เห็นเฉพาะตอนกด</div><div class="s">ผู้ใหญ่ ≥ 1 · รวม ≤ 9 คน · ตัวกรองหลายตัวทำงานแบบ AND</div></div><div class="tile bad"><div class="num">4/35 <small>(11.4%)</small></div><div class="k">v1 SkyThai Mini</div><div class="s">ผ่านแค่ข้อที่เดาได้: เรียงลำดับ · บินตรง · เลือกเที่ยวบิน · ย้อนกลับ</div></div><div class="tile ok"><div class="num">33/35 <small>(94.3%)</small></div><div class="k">v2 SkyThai Plus</div><div class="s">Playwright สำรวจ + REA หลักฐาน</div></div></div><div class="cards" style="--cols:2"><div class="cardx bad"><h4>หน้าจอที่ REA ไม่เคยเปิดในบทที่ 1</h4><p>ป๊อปอัปตัวกรองทั้ง 8 ตัว · ปฏิทิน · ตารางวันที่ · กราฟราคา · หน้าตัวเลือกการจอง → ประเภทตั๋ว ผู้โดยสาร และชั้นโดยสารใน v1 จึงเป็นแค่ข้อความตายตัว</p></div><div class="cardx ok"><h4>สรุปสั้น T1</h4><p>REA เห็นแค่สถานะแรกของหน้า · พฤติกรรมหลังกดและข้อมูลหลังปุ่มหายไป · ต้องมี "มือ" (Playwright) มาเสริม</p></div></div></div></section>
+<section class="slide " data-title="T2 · Playwright MCP คือ มือของ AI สำหรับควบคุมเบราว์เซอร์เป็น tool" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T2</div><h2><span class="tt">T2 · Playwright MCP คือ "มือของ AI" ควบคุมเบราว์เซอร์เป็น tool</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-06-playwright-mcp.png" alt="Playwright MCP เป็นมือของ AI ส่งคำสั่ง navigate click type snapshot screenshot ไปควบคุม Chromium แบบ headless" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Playwright:</b> ไลบรารี open source ของ Microsoft ควบคุมเบราว์เซอร์ด้วยโค้ด (Chromium, Firefox, WebKit)</span></div><div class="stp"><span class="n">2</span><span><b>Playwright MCP:</b> ห่อ Playwright เป็น MCP server ให้ AI agent เรียกคำสั่งเบราว์เซอร์ได้เป็น tool (เช่น <code>mcp__playwright__browser_click</code>)</span></div><div class="stp"><span class="n">3</span><span><b>วนรอบ 1 ครั้ง:</b> <code>snapshot</code> เห็น <code>tab "ถูกที่สุด …" [ref=e4010]</code> → <code>click ref=e4010</code> → รอหน้าเปลี่ยน → <code>snapshot</code>/<code>screenshot</code> จดผล</span></div><div class="stp"><span class="n">4</span><span><b>ใน container ของเรา:</b> อยู่ใน <code>/root/ai-accounts/.Claude/shared/mcp/mcp.json</code> คู่กับ <code>rea</code> · ตั้งเป็น <b>headless</b> (ไร้หน้าต่าง) และ <b>isolated</b> (โปรไฟล์ใหม่ไร้ cookie)</span></div></div></div></div></section>
+<section class="slide " data-title="T2 · 5 tool หลักของ Playwright MCP และตัวอย่างการสำรวจจริงใน LAB 1" data-group="ภาคทฤษฎี · T1–T5" data-max="1.30"><header class="hd"><div class="kicker">ภาคทฤษฎี · T2</div><h2><span class="tt">T2 · 5 tool หลักของ Playwright MCP และตัวอย่างการสำรวจจริงใน LAB 1</span></h2></header><div class="body"><table><thead><tr><th>tool</th><th>ทำอะไร</th><th>เทียบกับคน</th></tr></thead><tbody><tr><td><code>navigate</code></td><td>เปิด URL</td><td>พิมพ์ที่อยู่เว็บ</td></tr><tr><td><code>snapshot</code></td><td>อ่านหน้าเป็น <b>accessibility tree</b> พร้อม <code>ref</code> ของทุกปุ่ม (ดู T3)</td><td>กวาดตามองทั้งหน้า</td></tr><tr><td><code>click</code></td><td>กดสิ่งที่มี <code>ref</code> ที่ระบุ</td><td>คลิกเมาส์</td></tr><tr><td><code>type</code></td><td>พิมพ์ข้อความลงช่อง</td><td>พิมพ์คีย์บอร์ด</td></tr><tr><td><code>screenshot</code></td><td>ถ่ายภาพหน้าจอ</td><td>แคปจอเก็บหลักฐาน</td></tr></tbody></table><div class="note ok"><span class="lbl">รันจริงของเรา · LAB 1</span><span>เราไม่ได้บอกชื่อ tool เลย แค่สั่งว่า "สำรวจเหมือนลูกค้าคนหนึ่งที่อยากจองตั๋ว" · <code>yolo1</code> ใช้เวลา <b>15 นาที 14 วินาที</b> กดฟอร์มค้นหา ปฏิทิน แท็บ การเรียง ตัวกรอง 8 ตัว แผงตัวกรองทั้งหมด ขยายรายละเอียด "ดูเที่ยวบินเพิ่มเติม" ตารางวันที่ กราฟราคา จนถึงกด "เลือกเที่ยวบิน" (ไทยเวียดเจ๊ทแอร์ บินตรง <b>฿8,172</b>) แล้วหยุดที่หน้าตัวเลือกการจอง ได้ภาพหน้าจอ <b>40 รูป</b></span></div></div></section>
+<section class="slide " data-title="T3 · AI อ่านหน้าเว็บผ่าน Accessibility Snapshot และกดตรงตัวด้วย ref" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T3</div><h2><span class="tt">T3 · AI "อ่าน" หน้าเว็บผ่าน Accessibility Snapshot และกดตรงตัวด้วย <code>ref</code></span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-07-a11y-snapshot.png" alt="AI แปลงหน้าเว็บเป็น accessibility tree ที่มี role name และ ref เพื่อสั่ง click ตรงตัว" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Accessibility tree:</b> โครงสร้างที่เบราว์เซอร์สร้างให้ screen reader สำหรับผู้พิการทางสายตาอ่าน</span></div><div class="stp"><span class="n">2</span><span><b>บอก 3 อย่างครบ:</b> <b>role</b> (<code>button</code>, <code>tab</code>, <code>combobox</code>, <code>link</code>, <code>heading</code>) · <b>name</b> (เช่น <code>"สลับต้นทางกับปลายทาง"</code>) · <b>state/value</b> (<code>[selected]</code>, <code>[disabled]</code>)</span></div><div class="stp"><span class="n">3</span><span><b>ป้าย <code>ref</code>:</b> Playwright MCP เติมเลขอ้างอิงให้ทุกชิ้นที่กดได้ AI จึงสั่ง <code>click ref=e3852</code> ได้ตรงตัว ไม่ต้องเดาพิกัดบนจอ</span></div><div class="stp"><span class="n">4</span><span><b>เชื่อมกับ T9:</b> role + name คือสิ่งเดียวกับ <code>getByRole()</code> ในเทสต์แบบ user-visible — เว็บที่ตั้งชื่อปุ่มดีจึงทั้งเข้าถึงง่ายและทดสอบง่าย</span></div></div></div></div></section>
+<section class="slide " data-title="T3 · ตัวอย่าง Snapshot จริงจาก Google Flights และเทียบกับ Screenshot" data-group="ภาคทฤษฎี · T1–T5" data-max="1.20"><header class="hd"><div class="kicker">ภาคทฤษฎี · T3 (ตัดจาก _solution/run/exploration/results-snapshot.yml)</div><h2><span class="tt">T3 · ตัวอย่าง Snapshot จริงจาก Google Flights และเทียบกับ Screenshot</span></h2></header><div class="body"><div class="cols"><div class="col"><pre class="code"><span class="t">- combobox "ต้นทาง" [ref=e3845]: กรุงเทพมหานคร
+- button "สลับต้นทางกับปลายทาง" [ref=e3852] [cursor=pointer]
+- combobox "ปลายทาง" [ref=e3861]: โตเกียว
+- heading "ผลการค้นหา" [level=2] [ref=e3994]
+- generic [ref=e3995]: มีผลลัพธ์ 22 รายการ
+- tablist [ref=e3998]:
+  - tab [selected] [ref=e3999] [cursor=pointer]:
+    - text: ดีที่สุด
+  - tab "ถูกที่สุด เริ่มต้น 7635 บาทไทย ดูข้อมูลเพิ่มเติมเกี่ยวกับการจัดอันดับ" [ref=e4010] [cursor=pointer]
+...
+- button "ดูเที่ยวบินเพิ่มเติม" [ref=e5266]</span></pre><div class="note"><span class="lbl">อ่านทีละบรรทัด</span><span>เห็นครบทั้ง <b>22 รายการ</b> · แท็บดีที่สุด <code>[selected]</code> · แท็บถูกที่สุดบอกราคาเริ่มต้น <b>7635 บาท</b> ในชื่อเลย · ปุ่ม <code>e5266</code> พาไปเห็น 300 ใบ</span></div></div><div class="col"><table><thead><tr><th>เทียบ</th><th>screenshot (ภาพ)</th><th>snapshot (ต้นไม้)</th></tr></thead><tbody><tr><td>อ่านตัวหนังสือ</td><td>อ่านจากพิกเซล อาจผิด</td><td class="yes">ได้ข้อความตรง ๆ</td></tr><tr><td>รู้สถานะ</td><td>เดาจากสี</td><td class="yes">มี <code>[selected]</code>, <code>[disabled]</code> ชัด</td></tr><tr><td>กดให้ถูก</td><td>ต้องคำนวณพิกัด</td><td class="yes">ใช้ <code>ref</code> ตรงตัว</td></tr><tr><td>ข้อจำกัด</td><td>—</td><td>ไม่เห็นสี/หน้าตา → ถ่ายภาพคู่ไว้เป็นหลักฐาน</td></tr></tbody></table><div class="note ok"><span class="lbl">สรุปสั้น</span><span>snapshot = ต้นไม้ role + name + state · <code>ref</code> = ป้ายกดตรงตัว · เก็บภาพหน้าจอคู่เป็นหลักฐาน</span></div></div></div></div></section>
+<section class="slide " data-title="T4 · สำรวจแบบลูกค้า (Exploratory Testing): วางแผน → ลงมือ → สังเกต → จด" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T4</div><h2><span class="tt">T4 · สำรวจแบบลูกค้า: วางแผน → ลงมือ → สังเกต → จด</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-08-explore-loop.png" alt="วงจรสำรวจแบบลูกค้า 4 ขั้น วางแผน ลงมือกด สังเกตและจับภาพ จดลง EXPLORATION แล้ววนต่อ" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">0</span><span><b>ตั้ง charter (เป้าหมาย+ขอบเขต):</b> ลูกค้าอยากจอง กรุงเทพ → โตเกียว เที่ยวเดียว 15 พ.ย. 2026 ผู้ใหญ่ 1 คน · ห้ามล็อกอิน ห้ามจ่ายเงิน</span></div><div class="stp"><span class="n">1</span><span><b>วางแผน + ลงมือ:</b> เรียนรู้ ออกแบบ และลงมือพร้อมกัน (แนวคิด Cem Kaner &amp; James Bach) เหมาะกับเว็บที่ไม่มีสเปก</span></div><div class="stp"><span class="n">2</span><span><b>สังเกต + จับภาพ + จด:</b> เห็นอะไรถ่ายภาพแล้วจดลงตารางให้ถูกส่วน สงสัยข้อมูลข้างในค่อยส่งต่อให้ REA</span></div><div class="stp"><span class="n">3</span><span><b>เมื่อไรควรหยุด:</b> ครบทุกฟีเจอร์ที่ลูกค้าเห็น หรือถึงเส้นห้ามข้าม (หยุดที่หน้าตัวเลือกการจอง) แล้ว <b>เขียนสิ่งที่ยังไม่ได้ลองไว้ตรง ๆ</b></span></div></div></div></div></section>
+<section class="slide " data-title="T4 · 5 เทคนิค ลองแบบลูกค้า ที่ใช้จริงใน LAB 1" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T4 (ตัวอย่างรันจริงของเรา)</div><h2><span class="tt">T4 · 5 เทคนิค "ลองแบบลูกค้า" ที่ใช้จริงใน LAB 1</span></h2></header><div class="body"><table><thead><tr><th>เทคนิค</th><th>วิธีลอง</th><th>ผลจริงที่เจอในรอบของเรา</th></tr></thead><tbody><tr><td>1. ทางปกติ (happy path)</td><td>ค้นหา → เลือก → ไปหน้าจอง</td><td>ได้เส้นทางหลักจนถึงหน้าตัวเลือกการจอง 2 ผู้ขาย แล้วหยุดก่อนกด "ดำเนินการต่อ"</td></tr><tr><td>2. ค่าขอบ (boundary)</td><td>ผู้ใหญ่ 1 กด − · ทารกบนตัก 2 · รวม 10 คน</td><td><b>C2:</b> ทารกบนตัก ≤ ผู้ใหญ่ (ปุ่ม "เสร็จ" หายไป · <code>05-passengers-lap-infant-rule.png</code>) · <b>C3:</b> ไม่เกิน 9 ท่าน</td></tr><tr><td>3. รวมเงื่อนไข</td><td>ใส่ตัวกรองหลายตัวพร้อมกัน</td><td><b>C13:</b> ตัวกรองทำงานแบบ AND (35 → 6 → 0 รายการ และขึ้น "ไม่พบผลลัพธ์")</td></tr><tr><td>4. ไปแล้วกลับ</td><td>เข้าหน้าจองแล้วกดปุ่มย้อนกลับ ←</td><td><b>C26:</b> รายการที่กดโหลดเพิ่มไว้ <b>300 → 22</b> รีเซ็ตกลับค่าเริ่มต้น</td></tr><tr><td>5. สิ่งที่ "ดูแปลก"</td><td>จดเป็นคำถาม <b>ห้ามสรุปเองว่าเป็นบั๊ก</b></td><td><b>ส่วน E ข้อ 4:</b> แท็บ "ถูกที่สุด" ยังเห็น ฿11,580 อยู่ก่อน ฿8,802</td></tr></tbody></table><div class="note eye"><span class="lbl">สิ่งที่ยังไม่ได้ลอง (เขียนไว้ตรง ๆ)</span><span><code>yolo1</code> ระบุชัดเจนว่ายังไม่ได้ลองปุ่ม <code>&lt; &gt;</code> ข้างวันที่ · เลือกสนามบินหลายแห่ง · ชั้นธุรกิจ · และการค้นหาตอนกรอกไม่ครบ</span></div></div></section>
+<section class="slide " data-title="T5 · EXPLORATION.md 5 ส่วน (A–E) สมุดส่งต่อสู่การสร้างแอป" data-group="ภาคทฤษฎี · T1–T5" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T5</div><h2><span class="tt">T5 · <code>EXPLORATION.md</code> 5 ส่วน (A–E) สมุดส่งต่อสู่การสร้างแอป</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-03-exploration-sections.png" alt="สมุด EXPLORATION.md 5 แถบ A แผนผังหน้าจอ B ฟีเจอร์ C กฎที่พบ D โมเดลข้อมูล E คำถามที่ยังไม่รู้ และป้าย O R E" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">A</span><span><b>แผนผังหน้าจอ (Playwright):</b> A1–A22 (+ A4a, A9a, A9b) และ 2 แถว "ไม่ได้ไป" (เว็บสายการบิน, ล็อกอิน)</span></div><div class="stp"><span class="n">B</span><span><b>รายการฟีเจอร์ (Playwright + REA):</b> <b>35 ฟีเจอร์</b> (B01–B35) ใช้เป็นทั้งรายการสร้างแอปและรายการเทสต์ใน LAB 4</span></div><div class="stp"><span class="n">C</span><span><b>กฎที่พบ (Playwright):</b> <b>31 ข้อ</b> (C1–C31: <code>[O]</code> 28 · <code>[R]</code> 3) แปลงเป็น validation และ CHECK ในฐานข้อมูล</span></div><div class="stp"><span class="n">D</span><span><b>โมเดลข้อมูล (REA):</b> ราว <b>40 ช่อง</b> (ผลการค้นหา / เที่ยวบิน / ขา / ตัวกรอง / ราคา) ใช้ออกแบบตารางใน T8</span></div><div class="stp"><span class="n">E</span><span><b>คำถามที่ยังไม่รู้ (ทั้งคู่):</b> <b>18 ข้อ</b> (ห้ามเดา) กันไม่ให้แอปแต่งพฤติกรรมขึ้นเอง</span></div></div></div></div></section>
+<section class="slide " data-title="T5 · ป้ายที่มา [O] [R] [E], หลักฐาน ✅ ◐ ✗ และกฎทอง อย่าอบบั๊ก" data-group="ภาคทฤษฎี · T1–T5" data-max="1.22"><header class="hd"><div class="kicker">ภาคทฤษฎี · T5</div><h2><span class="tt">T5 · ป้ายที่มา <code>[O]</code> <code>[R]</code> <code>[E]</code>, หลักฐาน ✅ ◐ ✗ และกฎทอง "อย่าอบบั๊ก"</span></h2></header><div class="body"><div class="cols"><div class="col"><table><thead><tr><th>ป้าย</th><th>ความหมาย</th><th>ตัวอย่างจริง</th></tr></thead><tbody><tr><td><b>[O]</b> เห็นจากเว็บ</td><td>เห็นบนจอตอนกดจริง (รอบนั้น)</td><td>C15 "การบินไทย เท่านั้น" ได้ 5 รายการ TG ล้วน</td></tr><tr><td><b>[R]</b> สามัญสำนึก</td><td>รู้ทั่วไปแต่ยังไม่ได้ลองบนเว็บ</td><td>C28 ต้นทาง≠ปลายทาง · C30 BKK 09:35→NRT 17:30 = 5 ชม. 55 นาที</td></tr><tr><td><b>[E]</b> หลักฐาน REA</td><td>ยืนยันจากข้างในอีกตาหนึ่ง</td><td>B02 ✅ E3: spinbutton ผู้ใหญ่ <code>min=1 max=9</code></td></tr></tbody></table><div class="note warn"><span class="lbl">ทำไมไม่มี [D]</span><span>Google Flights ไม่มีทีมหรือเอกสารสเปกภายในมาบอกเรา ทุกอย่างที่รู้จึงมาจากการสังเกตเท่านั้น</span></div></div><div class="col"><table><thead><tr><th>สัญลักษณ์ [E]</th><th>ความหมายและตัวอย่างจริง (LAB 2)</th></tr></thead><tbody><tr><td>✅ มีหลักฐาน</td><td>B10 แท็บดีที่สุด/ถูกที่สุด: E1 เห็น 7635 บาท · E2 แยก <code>ds:1[2]</code> (3 ใบ) และ <code>ds:1[3]</code> (19 ใบ)</td></tr><tr><td>◐ บางส่วน</td><td>B06 ปุ่มสลับ: E1 มีปุ่ม แต่ REA ไม่ได้กดจึงยืนยันพฤติกรรมไม่ได้</td></tr><tr><td>✗ ไม่มีหลักฐาน</td><td>B25 ล้างตัวกรอง · B32 หน้าจอง · B33 ปุ่มย้อนกลับ · B34 ส่วนอื่นในหน้าแรก (อยู่คนละหน้า/ไม่ได้กด)</td></tr></tbody></table><div class="note eye"><span class="lbl">กฎทอง อย่าอบบั๊ก</span><span>ส่วน E ข้อ 5: หน้าค้นหาบอกช่วงปกติ ฿4,950–7,200 แต่หน้าจองบอก ฿8,100–11,500 → REA ยืนยันฝั่งหน้าค้นหา (ประวัติ 61 จุด) แต่ยังเปิดคำถามฝั่งหน้าจองไว้ ไม่เดาเอง</span></div></div></div></div></section>
+<section class="slide " data-title="T6 · สองเลนส์: มองจากภายนอก (Playwright) vs มองจากข้างใน (REA)" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T6</div><h2><span class="tt">T6 · สองเลนส์: มองจากภายนอก (Playwright) vs มองจากข้างใน (REA)</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-02-two-lenses.png" alt="เปรียบเทียบสองเลนส์ Playwright มองจากภายนอกแบบลูกค้า และ REA มองจากข้างในส่องข้อมูลที่ฝังในหน้า" width="1600" height="900"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Playwright (ภายนอก · black box):</b> เห็นสิ่งที่ลูกค้าเห็น <b>หลังกด</b> · เก่งเรื่องพฤติกรรม กฎ ลำดับหน้าจอ · พลาดข้อมูลที่ไม่ได้แสดงบนจอ (LAB 1, 4)</span></div><div class="stp"><span class="n">2</span><span><b>REA (ภายใน · grey box):</b> เห็นข้อมูลที่ <b>ส่งมาถึงเบราว์เซอร์</b> แม้ไม่โชว์บนจอ · เก่งเรื่องโครงสร้างข้อมูล ค่าที่ซ่อน และตรวจซ้ำได้ด้วย <code>evidence_id</code> (LAB 2)</span></div><div class="stp"><span class="n">3</span><span><b>ใช้คู่กันจึงเห็นครบ:</b> เมื่อสองเลนส์เห็นตรงกัน (<b>Triangulation</b>) ความมั่นใจสูงขึ้น และเมื่อเลนส์หนึ่งไม่มีหลักฐานต้องเขียนบอกตรง ๆ</span></div></div></div></div></section>
+<section class="slide " data-title="T6 · สิ่งที่แต่ละเลนส์เจอต่างกัน และ Triangulation ยืนยันข้ามเลนส์" data-group="ภาคทฤษฎี · T6–T10" data-max="1.20"><header class="hd"><div class="kicker">ภาคทฤษฎี · T6 (รันจริงของเรา)</div><h2><span class="tt">T6 · สิ่งที่แต่ละเลนส์เจอต่างกัน และ Triangulation ยืนยันข้ามเลนส์</span></h2></header><div class="body"><table><thead><tr><th>🟣 Playwright เจอ (ต้องกดถึงเห็น)</th><th>🟢 REA เจอ (ไม่ต้องกด แต่ไม่โชว์บนจอ)</th></tr></thead><tbody><tr><td><b>กฎผู้โดยสาร C1–C4:</b> ผู้ใหญ่ ≥ 1 · ทารกบนตัก ≤ ผู้ใหญ่ · รวม ≤ 9 · ผิดแล้วปุ่ม "เสร็จ" หาย</td><td><b>ข้อมูลที่ฝังในหน้า</b> <code>AF_initDataCallback</code> (<code>ds:0</code>–<code>ds:4</code>) เที่ยวบิน 22 ใบพร้อมทุกขา</td></tr><tr><td><b>ตัวกรองแบบ AND</b> (C13: 35 → 6 → 0 รายการ) · ติดตามราคาต้องล็อกอิน (C24)</td><td><b>ช่วงราคาในข้อมูล</b> ฿7,635–194,610 (slider บนจอหลังโหลด 300 ใบคือ ฿10,000–310,000)</td></tr><tr><td><b>ดูเที่ยวบินเพิ่มเติม 22 → 300</b> และย้อนกลับจากหน้าจองเหลือ 22 (C26)</td><td><b>สนามบินต่อเครื่อง 33 แห่ง</b> · สายการบิน 64 รหัส · พันธมิตร 3 กลุ่ม</td></tr><tr><td><b>"HKG เท่านั้น" ยังแสดงบินตรง</b> (C16: 76 = บินตรง 18 + แวะ HKG 58)</td><td><b>รหัสระดับ CO2</b> 1/2/3 = ต่ำ/เฉลี่ย/สูง ตรงกับข้อความบนหน้าครบ 22 ใบ</td></tr><tr><td><b>ราคาในปฏิทินถูกปัด</b> (C7: ปฏิทิน ฿7,640 แต่ราคาจริง ฿7,635)</td><td><b>ราคาจริงที่ไม่ปัด</b> + ประวัติราคา 61 จุด · SL 394 เลขเดียวทั้งสองขา · NH บินจริงโดย Air Japan</td></tr></tbody></table><div class="note ok"><span class="lbl">Triangulation ตัวอย่างกฎ C1</span><span>Playwright กดปุ่ม − ผู้ใหญ่ไม่ได้เมื่อเหลือ 1 (<code>[O]</code>) + REA เห็น spinbutton <code>min=1 max=9</code> ใน DOM (<code>[E] ✅</code>) → มั่นใจสร้าง CHECK <code>adults BETWEEN 1 AND 9</code> ได้ · ส่วน "รวม ≤ 9" REA ไม่เห็นใน DOM จึงรู้ว่ามาจาก Playwright อย่างเดียว</span></div></div></section>
+<section class="slide " data-title="T7 · สองเบราว์เซอร์ใน container เดียว: แยกหน้าที่ไม่ให้แย่งกัน" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T7</div><h2><span class="tt">T7 · สองเบราว์เซอร์ใน container เดียว: แยกหน้าที่ไม่ให้แย่งกัน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-09-two-browsers.png" alt="container multi-account-devtool มีสองเบราว์เซอร์แยกกันคือ Chromium ของ Playwright MCP และ Chrome พอร์ต 9222 ของ REA MCP" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>Chromium ของ Playwright MCP:</b> เปิดเองใหม่ทุกครั้ง (headless + isolated) ใช้กด พิมพ์ เปลี่ยนหน้า แล้วปิดเองเมื่องานจบ</span></div><div class="stp"><span class="n">2</span><span><b>Chrome พอร์ต 9222 ของ REA MCP:</b> เปิดค้างไว้ผ่าน CDP โปรไฟล์แยก <code>/tmp/rea-chrome</code> ค้างที่หน้าผลค้นหาต้นฉบับ (ต้องสั่งปิดเอง)</span></div><div class="stp"><span class="n">3</span><span><b>เหตุผลที่แยก:</b> ไม่แย่งสถานะกัน · REA ได้หลักฐานสะอาดจากหน้าที่ยังไม่มีใครกด · ปลอดภัยไร้ cookie/บัญชีจริง · ใช้ต่อจากบทที่ 1 ได้เลย</span></div></div></div></div></section>
+<section class="slide " data-title="T7 · การรายงานตามจริง: เมื่อ REA โหลดหน้าซ้ำ 1 ครั้ง yolo1 ทำ 3 อย่าง" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T7 (รันจริงของเรา · LAB 2)</div><h2><span class="tt">T7 · การรายงานตามจริง: เมื่อ REA โหลดหน้าซ้ำ 1 ครั้ง <code>yolo1</code> ทำ 3 อย่าง</span></h2></header><div class="body"><div class="note warn"><span class="lbl">สิ่งที่เกิดจริงใน LAB 2</span><span>เราสั่ง REA ทำ "แบบอ่านอย่างเดียว" แต่เครื่องมือ <code>capture_browser_scenario</code> แบบ connect โหลด URL ค้นหาเดิมซ้ำ 1 ครั้ง (<code>goto_start</code> ตอน 23:21 น.) ก่อนเก็บข้อมูล หลังจากนั้นไม่มีการคลิกหรือกรอกอะไรเลย</span></div><div class="cards" style="--cols:3"><div class="cardx navy"><h4><span class="n">1</span>บอกตรง ๆ ขึ้นต้นรายงาน</h4><p>เปิดรายงานเองเลยว่างานนี้ <b>ไม่ได้อ่านอย่างเดียว 100%</b> เพราะเครื่องมือโหลดหน้าซ้ำ 1 ครั้ง ไม่ปกปิดหรือทำให้คำตอบดูสวย</p></div><div class="cardx ok"><h4><span class="n">2</span>ตรวจผลกระทบกับข้อมูลเดิม</h4><p>เทียบเที่ยวบินทั้ง <b>22 ใบ</b> กับหน้าเดิมก่อนโหลดซ้ำ → <b>ตรงกันทุกใบ</b> ทั้งราคา เวลาออก และเวลาถึง</p></div><div class="cardx warn"><h4><span class="n">3</span>บันทึกหมายเหตุไว้ในไฟล์</h4><p>ใส่ไว้ใน <code>meta.caveat</code> ของ <code>flights-full.json</code> และใน <code>EXPLORATION.md</code> ให้คนอ่านทีหลังตรวจสอบย้อนได้</p></div></div><div class="note"><span class="lbl">บทเรียนสำคัญ</span><span>บทนี้ให้ความสำคัญกับ <b>"หลักฐานที่ตรวจสอบได้"</b> มากกว่า "คำตอบที่ฟังดูดี"</span></div></div></section>
+<section class="slide " data-title="T8 · จาก EXPLORATION.md สู่แอป: ทุกส่วนกลายเป็นชิ้นหนึ่งของโค้ด" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T8</div><h2><span class="tt">T8 · จาก <code>EXPLORATION.md</code> สู่แอป: ทุกส่วนกลายเป็นชิ้นหนึ่งของโค้ด</span></h2></header><div class="body"><table><thead><tr><th>ส่วนใน EXPLORATION.md</th><th>กลายเป็น</th><th>ตัวอย่างใน SkyThai Plus (รันจริงของเรา)</th></tr></thead><tbody><tr><td><b>A</b> แผนผังหน้าจอ</td><td>หน้าและป๊อปอัป (routes)</td><td><code>page.tsx</code> · <code>search/</code> · <code>booking/[id]</code> · <code>booking/confirmation/[ref]</code> · <code>bookings/lookup</code></td></tr><tr><td><b>B</b> ฟีเจอร์</td><td>components ที่ต้องสร้าง</td><td><code>SearchForm</code> · <code>PassengerPicker</code> · <code>DatePicker</code> · <code>PlacePicker</code> · <code>FilterSections</code> · <code>FlightRow</code> · <code>Insights</code></td></tr><tr><td><b>C</b> กฎ</td><td>validation + API + <b>CHECK ใน DB</b></td><td>C2/C3 → CHECK constraint ในตาราง <code>bookings</code></td></tr><tr><td><b>D</b> โมเดลข้อมูล</td><td><b>ตารางในฐานข้อมูล</b></td><td>ใช้เฉพาะช่อง <b>ยืนยันแล้ว</b> เป็นคอลัมน์บังคับ · "อนุมาน" ยอมให้ว่าง · "ยังไม่รู้" ไม่ใส่</td></tr><tr><td><b>E</b> คำถาม</td><td>สิ่งที่ไม่สร้าง หรือบอกเกณฑ์เองตรง ๆ</td><td>ไอคอน ⚠ แวะพักนาน (E12) ตั้งเกณฑ์เอง ≥ 6 ชม. แล้วบอกตรง ๆ · ไม่สร้างไอคอน Wi-Fi/USB เพราะ <code>leg[12]</code> ยังไม่รู้</td></tr></tbody></table><div class="note ok"><span class="lbl">4 ขั้นแปลงส่วน D เป็นตาราง</span><span>1. หา entity (ผลการค้นหา · เที่ยวบิน · ขา · แวะพัก · ตัวกรอง · ราคา · การจอง) → 2. ดูความสัมพันธ์ (1:N) → 3. คัดเฉพาะช่องที่ยืนยันแล้ว → 4. แปลงกฎส่วน C เป็น CHECK</span></div></div></section>
+<section class="slide " data-title="T8 · แปลงส่วน D เป็นตารางจริง และเทียบฐานข้อมูล v1 vs v2" data-group="ภาคทฤษฎี · T6–T10" data-max="1.18"><header class="hd"><div class="kicker">ภาคทฤษฎี · T8 (รันจริงของเรา)</div><h2><span class="tt">T8 · แปลงส่วน D เป็นตารางจริง และเทียบฐานข้อมูล v1 vs v2</span></h2></header><div class="body"><div class="cols"><div class="col" style="flex:1.35"><table><thead><tr><th>ส่วน D (ของ Google)</th><th>ตาราง.คอลัมน์ (ของเรา)</th><th>ความสัมพันธ์</th></tr></thead><tbody><tr><td>ราคา <code>item[1][0][1]</code> · เวลารวม <code>f[9]</code> · กลุ่ม <code>ds:1[2]/[3]</code></td><td><code>flights</code> (<code>price_thb</code> CHECK &gt; 0, <code>total_duration_min</code>, <code>result_group</code>)</td><td>—</td></tr><tr><td>ขาบิน <code>f[2][]</code> (เลข, ผู้บินจริง, เวลา+tz, เครื่องบิน)</td><td><code>flight_legs</code> (<code>flight_number</code>, <code>operated_by</code>, <code>depart_at TIMESTAMPTZ</code>, <code>aircraft</code>)</td><td>flights 1 → N legs</td></tr><tr><td>แวะพัก <code>f[13][]</code> = <code>[60, "TPE", …]</code></td><td><code>layovers</code> (<code>duration_min</code>, <code>airport_code</code>, <code>change_airport_to</code>)</td><td>flights 1 → N layovers</td></tr><tr><td>ตัวกรอง <code>ds:1[7]</code> · ราคา <code>ds:1[5]/[6]</code></td><td><code>airlines</code> (64) · <code>alliances</code> (3) · <code>connecting_airports</code> (33) · <code>price_history</code> (61) · <code>cheaper_dates</code></td><td>ตารางอ้างอิง</td></tr><tr><td>(ของเราเอง) การจอง + กฎ C2/C3</td><td><code>bookings</code> + CHECK <code>infants_lap &lt;= adults</code> และ <code>รวม &lt;= 9</code></td><td>bookings N → 1 flights</td></tr></tbody></table></div><div class="col" style="flex:0.85"><div class="cardx bad"><h4>v1 SkyThai Mini</h4><p>ต้นทาง: <code>flights-snapshot.json</code> (แค่บนจอ)<br>ตาราง: <code>flights</code> + <code>bookings</code><br>ข้อมูล: 22 เที่ยวบิน · ตรวจแค่อีเมล</p></div><div class="cardx ok"><h4>v2 SkyThai Plus</h4><p>ต้นทาง: <code>flights-full.json</code> (ฝังในหน้า+ทุกขา)<br>ตาราง: <code>flights</code> · <code>flight_legs</code> · <code>layovers</code> · <code>bookings</code> + ตารางประกอบ<br>ข้อมูล: <b>22 เที่ยวบิน 26 ขาบิน</b> + CHECK C2/C3</p></div><div class="note"><span class="lbl">ทำไมต้องแยก flight_legs</span><span>เที่ยวบินแวะพัก 1 ครั้ง (เช่น SL 394 DMK→TPE→NRT) มี 2 ขา แต่ละขามีเวลา timezone และเครื่องบินของตัวเอง ถ้ารวมแถวเดียวจะทำ "ขยายรายละเอียด" (B14) ไม่ได้</span></div></div></div></div></section>
+<section class="slide " data-title="T9 · วัดความครบด้วยเทสต์ (Feature Coverage): วัดด้วยเทสต์ ไม่ใช่ความรู้สึก" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T9</div><h2><span class="tt">T9 · วัดความครบด้วยเทสต์: วัดด้วยเทสต์ ไม่ใช่ความรู้สึก</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-04-coverage-score.png" alt="ใช้ฟีเจอร์จาก EXPLORATION ส่วน B เป็นเกณฑ์ ให้ Playwright วิ่งเทสต์ชุดเดียวกันเทียบ v1 กับ v2" width="1672" height="941"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>เกณฑ์ = ส่วน B:</b> 35 ฟีเจอร์ → เขียน <b>1 test ต่อ 1 ฟีเจอร์</b> (B01–B35)</span></div><div class="stp"><span class="n">2</span><span><b>เทสต์ชุดเดียวกัน:</b> รันผ่าน Playwright project <code>v1</code> / <code>v2</code> ต่างกันแค่ <code>baseURL</code> (พอร์ต <code>5081</code> vs <code>5082</code>)</span></div><div class="stp"><span class="n">3</span><span><b>หาปุ่มจากสิ่งที่ผู้ใช้เห็น:</b> ใช้ role / ชื่อที่อ่านได้ / ข้อความ <b>ห้ามใช้ <code>data-testid</code></b> class id หรือ URL ภายใน เพราะสองแอปเขียนคนละแบบ</span></div><div class="stp"><span class="n">4</span><span><b>ห้ามแก้โค้ดของทั้งสองแอป</b> แล้วนับ <b>ผ่าน / 35</b> เป็นเปอร์เซ็นต์ครอบคลุม</span></div></div></div></div></section>
+<section class="slide " data-title="T9 · ตัวอย่างเทสต์ B17 ตัวกรองสายการบิน และผลจริง v1 vs v2" data-group="ภาคทฤษฎี · T6–T10" data-max="1.20"><header class="hd"><div class="kicker">ภาคทฤษฎี · T9 (ย่อจาก _solution/run/compare/tests/features.spec.ts)</div><h2><span class="tt">T9 · ตัวอย่างเทสต์ B17 ตัวกรองสายการบิน และผลจริง v1 vs v2</span></h2></header><div class="body"><div class="cols"><div class="col" style="flex:1.25"><pre class="code"><span class="t">test('B17 ตัวกรอง: สายการบิน', async ({ page }) =&gt; {
+  await gotoResults(page);
+  await openFilter(page, /^สายการบิน/);
+  await expect(page.getByText(/เลือกสายการบินทั้งหมด/).first()).toBeVisible();
+  for (const a of ['Oneworld', 'SkyTeam', 'Star Alliance'])
+    await expect(page.getByText(a).first()).toBeVisible();
+  const only = onlyButtonFor(page, /การบินไทย/);
+  await only.click();
+  await closePopup(page);
+  await expect.poll(async () =&gt;
+    (await rowTexts(page)).every((x) =&gt; /การบินไทย/.test(x))
+  ).toBe(true);
+});</span></pre><div class="note"><span class="lbl">ผลเทสต์ B17</span><span>v1 ❌ (ไม่มีแถวตัวกรองเลย) · v2 ✅ (กด "การบินไทย เท่านั้น" เหลือ <b>5 รายการ TG</b> ตรงกฎ C15)</span></div></div><div class="col" style="flex:0.85"><div class="vs" style="flex-direction:column;gap:16px"><div class="sidebox bad"><div class="hd2">v1 SkyThai Mini (REA อย่างเดียว)</div><div class="bigv">4 / 35</div><div class="calc">ครอบคลุม 11.4% · ไม่ผ่าน 31 ข้อ</div></div><div class="sidebox good"><div class="hd2">v2 SkyThai Plus (Playwright + REA)</div><div class="bigv">33 / 35</div><div class="calc">ครอบคลุม 94.3% · ไม่ผ่าน 2 ข้อ (B07, B30)</div></div></div></div></div></div></section>
+<section class="slide " data-title="T9 · อ่านตัวเลข 94.3% ให้เป็น: 3 ข้อควรระวังเรื่องเกณฑ์และความลำเอียง" data-group="ภาคทฤษฎี · T6–T10" data-max="1.25"><header class="hd"><div class="kicker">ภาคทฤษฎี · T9</div><h2><span class="tt">T9 · อ่านตัวเลข 94.3% ให้เป็น: 3 ข้อควรระวังเรื่องเกณฑ์และความลำเอียง</span></h2></header><div class="body"><div class="cards" style="--cols:3"><div class="cardx warn"><h4><span class="n">1</span>เกณฑ์ "ผ่าน" มีความเห็นปนอยู่</h4><p><code>yolo2</code> ให้ผ่านถ้า "ทำส่วนหลักได้" เช่น v1 ผ่าน B12 (เรียงลำดับ) และ B16 (มีแค่บินตรง) · <code>yolo2</code> เขียนเองว่า <b>ถ้าตัดสินเข้มกว่านี้ v1 จะเหลือ 2/35</b></p></div><div class="cardx warn"><h4><span class="n">2</span>ผ่าน ≠ เหมือน Google ทุกอย่าง</h4><p>v2 ผ่าน B18 (ตัวกรองสัมภาระ) เพราะมีปุ่มและสลับค่าได้ <b>แต่ไม่ได้ตัดรายการออกจริง</b> เนื่องจากข้อมูลจำลองไม่มีข้อมูลสัมภาระของแต่ละเที่ยวบิน</p></div><div class="cardx bad"><h4><span class="n">3</span>⚠️ เทสต์ลำเอียงเข้าข้าง v2 (สำคัญสุด)</h4><p>เทสต์เขียนจาก <code>EXPLORATION.md</code> ที่จดชื่อปุ่มของ Google (เช่น "นำผู้ใหญ่ออก", "เปลี่ยนชั้นโดยสาร") และ v2 ก็สร้างจากบันทึกเล่มเดียวกัน เหมือน <b>ผู้ออกข้อสอบกับผู้สอบอ่านหนังสือเล่มเดียวกัน</b></p></div></div><div class="note ok"><span class="lbl">ทางแก้ในบทที่ 3</span><span>ข้อ 3 คือเหตุผลที่บทที่ 3 ใช้ <b>"กรรมการอิสระ" (independent judge)</b> ที่ไม่ได้เห็นบันทึกของผู้สร้างมาตัดสินแทน เพื่อลดความลำเอียงจากแหล่งเดียวกัน</span></div></div></section>
+<section class="slide " data-title="T10 · หลักฐานแบบ GIF: กันความผิด 2 แบบ และ 5 องค์ประกอบของ GIF ที่ดี" data-group="ภาคทฤษฎี · T6–T10" data-max="1.22"><header class="hd"><div class="kicker">ภาคทฤษฎี · T10</div><h2><span class="tt">T10 · หลักฐานแบบ GIF: กันความผิด 2 แบบ และ 5 องค์ประกอบของ GIF ที่ดี</span></h2></header><div class="body"><table><thead><tr><th>ความผิดของตัวเลข</th><th>ตัวอย่าง</th><th>GIF ช่วยอย่างไร</th></tr></thead><tbody><tr><td><b>False negative</b> (ตกแต่จริง ๆ มีฟีเจอร์)</td><td>เทสต์หาปุ่ม "ประเภทตั๋ว" แต่แอปตั้งชื่ออื่น</td><td>ดูภาพแล้วเห็นว่ามีปุ่มอยู่ → แก้เทสต์</td></tr><tr><td><b>False positive</b> (ผ่านแต่กดผิดจุด)</td><td>เจอคำว่า "การบินไทย" ในหัวข้อ ไม่ใช่ในแถวผลลัพธ์</td><td>กรอบแดงบอกว่าตรวจตรงไหน → เห็นว่าตรวจผิดที่</td></tr></tbody></table><div class="cards" style="--cols:5"><div class="cardx"><h4><span class="n">1</span>เคียงข้าง</h4><p>ซ้าย v1 | ขวา v2 เทสต์เดียวกัน เห็นต่างในภาพเดียว</p></div><div class="cardx"><h4><span class="n">2</span>กรอบสีแดง</h4><p>วาดด้วย <code>mark()</code> รอบจุดที่ตรวจ พร้อมป้าย</p></div><div class="cardx"><h4><span class="n">3</span>ป้ายผลบน</h4><p>✔ ผ่าน (เขียว) หรือ ✘ ไม่ผ่าน + ขั้นที่หาไม่เจอ</p></div><div class="cardx"><h4><span class="n">4</span>ค้างภาพ 3 วิ</h4><p>ค้างด้วย <code>holdResult()</code> ให้คนดูอ่านทัน</p></div><div class="cardx"><h4><span class="n">5</span>ขนาดแชร์ง่าย</h4><p>กว้าง ≤ 1280 px · ≤ 3 MB (ของเรา 1280×400 · 6 fps · 0.99–1.28 MB · ~10 วิ)</p></div></div><div class="note eye"><span class="lbl">ตรวจย้อนได้ + รายงานปัญหาตามจริง</span><span>รวมภาพด้วย <code>compare/make-gifs.mjs</code> (ย่อฝั่งละ 640 แล้ว <code>hstack</code>) · Playwright 1.64.1 ต้องใช้ <code>ffmpeg-1013</code> แต่ใน container มี <code>ffmpeg-1011</code> <code>yolo2</code> จึงทำตัวเรียกไว้ที่ <code>/tmp/pw-browsers</code> โดยไม่แตะ <code>/ms-playwright</code> และจดไว้ใน <code>INDEX.md</code></span></div></div></section>
+<section class="slide " data-title="ทบทวนทฤษฎี 10 ข้อ (ลองตอบก่อนลงมือทำ LAB)" data-group="ภาคทฤษฎี · T6–T10" data-max="1.15"><header class="hd"><div class="kicker">🧠 ทบทวนก่อนลงมือทำ</div><h2><span class="tt">ทบทวนทฤษฎี 10 ข้อ (ลองตอบก่อนเปิดเฉลยใน README)</span></h2></header><div class="body"><div class="cols"><div class="col"><div class="stp"><span class="n">1</span><span>ทำไม v1 ที่สร้างจาก REA อย่างเดียวจึงผ่านแค่ 4/35 ทั้งที่ข้อมูลเที่ยวบินแม่นยำ?</span></div><div class="stp"><span class="n">2</span><span>เที่ยวบิน 278 ใบที่หายไปในบทที่ 1 อยู่ที่ไหน และต้องทำอะไรถึงจะเห็น?</span></div><div class="stp"><span class="n">3</span><span>Playwright MCP กดปุ่มที่ถูกต้องได้อย่างไร ถ้าไม่ใช้พิกัดบนจอ?</span></div><div class="stp"><span class="n">4</span><span>ใน <code>tab "ถูกที่สุด เริ่มต้น 7635 บาทไทย …" [ref=e4010]</code> อะไรคือ role, name และ ref?</span></div><div class="stp"><span class="n">5</span><span>วงจรสำรวจแบบลูกค้ามีกี่ขั้น อะไรบ้าง และเมื่อไรควรหยุด?</span></div></div><div class="col"><div class="stp"><span class="n">6</span><span>ป้าย <code>[O]</code> <code>[R]</code> <code>[E]</code> ต่างกันอย่างไร และทำไมบทนี้ไม่มี <code>[D]</code>?</span></div><div class="stp"><span class="n">7</span><span>ยกตัวอย่าง 1 สิ่งที่ Playwright เจอแต่ REA ไม่เจอ และ 1 สิ่งที่ REA เจอแต่ Playwright ไม่เจอ</span></div><div class="stp"><span class="n">8</span><span>ทำไมใช้สองเบราว์เซอร์แยกกัน และเมื่อ REA โหลดหน้าซ้ำ 1 ครั้ง <code>yolo1</code> ทำอะไรบ้าง?</span></div><div class="stp"><span class="n">9</span><span>ทำไมเทสต์ใน LAB 4 ห้ามใช้ <code>data-testid</code>?</span></div><div class="stp"><span class="n">10</span><span>ทำไมคะแนน 94.3% ของ v2 อาจ "สูงเกินจริง" และบทที่ 3 แก้อย่างไร?</span></div></div></div></div></section>
+<section class="slide divider photo" style="background-image:url(images/slides/d01-labs-divider.jpg)" data-title="คั่นบท · ลงมือทำ LAB 0–4" data-group="เส้นทาง LAB และ LAB 0"><div class="shade"></div><div class="inner"><div class="small">ภาคลงมือปฏิบัติ · วางพรอมต์ใน Claude Code Desktop</div><div class="big">LAB 0–4</div><h1>เช็กความพร้อม → สำรวจแบบลูกค้า → REA เก็บหลักฐาน → สร้าง SkyThai Plus → วัดผลเทียบ v1</h1><div class="sub">ไฟล์ที่ LAB ก่อนสร้างใน <code>/workspace/rea-flight-v2</code> คือ "ความจำ" ที่ LAB ถัดไปใช้ต่อ</div><div class="imgnote">ภาพจำลอง</div></div></section>
+<section class="slide " data-title="เส้นทาง LAB 0–4 และโครงสร้างพรอมต์ 2–3 ชั้น" data-group="เส้นทาง LAB และ LAB 0" data-max="1.22"><header class="hd"><div class="kicker">🗺️ เส้นทาง LAB</div><h2><span class="tt">เส้นทาง LAB 0–4 และโครงสร้างพรอมต์ 2–3 ชั้น</span></h2></header><div class="body"><table><thead><tr><th>LAB</th><th>ทำอะไร</th><th>ใครทำงาน</th><th>ได้อะไร</th><th>เวลา AI (รันจริง)</th></tr></thead><tbody><tr><td><b>0</b></td><td>เช็กก่อนเริ่ม</td><td>Claude Code Desktop</td><td>รู้ว่า REA, Playwright, v1 และ Chrome :9222 พร้อม</td><td>—</td></tr><tr><td><b>1</b></td><td>Playwright สำรวจแบบลูกค้า</td><td><code>yolo1 -p</code> + Playwright MCP</td><td><code>EXPLORATION.md</code> (A, B, C, E) · <code>exploration/*.png</code></td><td><b>15 นาที 14 วินาที</b></td></tr><tr><td><b>2</b></td><td>REA เก็บหลักฐานเพิ่ม</td><td><code>yolo1 -p</code> + REA MCP</td><td>ส่วน D · คอลัมน์ [E] · <code>flights-full.json</code> · <code>evidence/</code></td><td><b>5 นาที 59 วินาที</b></td></tr><tr><td><b>3</b></td><td>สร้าง SkyThai Plus</td><td><code>yolo1 -p</code> + <code>cyolo1</code> (ภาพ)</td><td><code>skythai-plus/</code> → <code>docker compose</code> (<code>:5082</code>)</td><td><b>14 นาที 6 วินาที</b></td></tr><tr><td><b>4</b></td><td>เทียบ v1/v2 + GIF</td><td><code>yolo2 -p</code> + Playwright</td><td><code>COMPARE.md</code> · <code>compare/</code> · <code>evidence-gif/</code></td><td><b>22 นาที 31 วินาที</b></td></tr></tbody></table><div class="cards" style="--cols:3"><div class="cardx"><h4>ชั้นนอก (บนเส้น <code>---</code> แรก)</h4><p>คุยกับ Claude Code Desktop ให้เข้าไปจัดการงานใน container</p></div><div class="cardx warn"><h4>ชั้นใน (ระหว่างเส้น <code>---</code>)</h4><p>งานที่ส่งต่อให้ <code>yolo1 -p</code> / <code>yolo2 -p</code> (ชุดเดียวกับ <code>_solution/run/q1.txt</code>–<code>q4.txt</code>)</p></div><div class="cardx ok"><h4>ชั้นท้าย (ใต้เส้น <code>---</code> ที่สอง)</h4><p>งานของ Claude Code Desktop หลัง yolo ทำเสร็จ เช่น คัดลอกไฟล์ออกมารันบนเครื่อง</p></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · LAB 0 เช็กความพร้อมก่อนเริ่มบทที่ 2 (แบบอ่านอย่างเดียว)" data-group="เส้นทาง LAB และ LAB 0" data-max="0.95"><header class="hd"><div class="kicker">LAB 0 · เช็กก่อนเริ่ม</div><h2><span class="tt">พรอมต์ · LAB 0 เช็กความพร้อมก่อนเริ่มบทที่ 2 (แบบอ่านอย่างเดียว)</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop แล้วรอผล (ไม่แก้หรือลบอะไร)</span><span class="plabel">พรอมต์ทั้งหมด 7 บรรทัด</span><button class="copy big" data-full="prompt0">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">ใน container multi-account-devtool ช่วยเช็กความพร้อมก่อนเริ่มบทที่ 2 แบบอ่านอย่างเดียว ห้ามแก้หรือลบอะไร
+1. container multi-account-devtool รันอยู่ไหม
+2. /root/ai-accounts/.Claude/shared/mcp/mcp.json มีทั้ง rea (rea-agents@6.7.0) และ playwright ไหม
+3. มีโฟลเดอร์ /workspace/rea-flight/skythai-mini (แอป v1 จากบทที่ 1) ไหม และ curl http://localhost:5081/api/health ใน container ตอบอะไร
+4. มี Chrome ที่เปิด --remote-debugging-port=9222 อยู่ไหม (curl http://127.0.0.1:9222/json/version ใน container)
+5. yolo1, yolo2 และ cyolo1 ล็อกอินอยู่ไหม
+สรุปเป็นตาราง ข้อ | ผล | ถ้าไม่ผ่านควรทำอะไร</span></pre></div></section>
+<section class="slide " data-title="LAB 0 · ผลที่คาดหวัง 5 ข้อ และวิธีรับมือถ้าไม่ผ่าน" data-group="เส้นทาง LAB และ LAB 0" data-max="1.25"><header class="hd"><div class="kicker">LAB 0 · เช็กก่อนเริ่ม</div><h2><span class="tt">LAB 0 · ผลที่คาดหวัง 5 ข้อ และวิธีรับมือถ้าไม่ผ่าน</span></h2></header><div class="body"><table><thead><tr><th>ข้อ</th><th>สิ่งที่เช็ก</th><th>ผลที่คาดหวัง</th></tr></thead><tbody><tr><td>1</td><td>container <code>multi-account-devtool</code></td><td class="yes">กำลังรัน</td></tr><tr><td>2</td><td><code>mcp.json</code> ส่วนกลาง</td><td class="yes">มีทั้ง <code>rea</code> (<code>rea-agents@6.7.0</code>) และ <code>playwright</code></td></tr><tr><td>3</td><td>แอป v1 (<code>/workspace/rea-flight/skythai-mini</code>)</td><td class="yes">มีโฟลเดอร์ · <code>:5081/api/health</code> ตอบ <code>{"ok":true}</code> (หรือปล่อยให้ LAB 4 เปิดให้เอง)</td></tr><tr><td>4</td><td>Chrome พอร์ต 9222</td><td class="yes">ตอบ JSON ที่มี <code>"Browser": "HeadlessChrome/…"</code></td></tr><tr><td>5</td><td>บัญชี <code>yolo1</code>, <code>yolo2</code>, <code>cyolo1</code></td><td class="yes">ล็อกอินครบ 3 บัญชี (LAB 3 ใช้ <code>cyolo1</code> · LAB 4 ใช้ <code>yolo2</code>)</td></tr></tbody></table><div class="note eye"><span class="lbl">สังเกต</span><span>ถ้า Chrome :9222 ปิดอยู่ สามารถเปิดใหม่แบบบทที่ 1 LAB 2 หรือปล่อยให้พรอมต์ LAB 2 เปิดให้เอง (บรรทัดแรกของพรอมต์ LAB 2 สั่งเปิดไว้แล้ว) · ถ้า <code>rea</code> หายไปให้ทำบทที่ 1 LAB 1 ใหม่</span></div></div></section>
+<section class="slide " data-title="LAB 1 · Playwright สำรวจ Google Flights แบบลูกค้า" data-group="LAB 1 · Playwright สำรวจแบบลูกค้า" data-max="1.25"><header class="hd"><div class="kicker">LAB 1 · ทฤษฎี T2, T3, T4, T5</div><h2><span class="tt">LAB 1 · ให้ <code>yolo1</code> ใช้ Playwright MCP สำรวจ Google Flights เหมือนลูกค้า</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab1-paste.png" alt="หน้าต่าง Claude Code Desktop วางพรอมต์ LAB 1 ให้ yolo1 ใช้ Playwright MCP สำรวจ Google Flights" width="1200" height="1077"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>เป้าหมาย:</b> ค้นหา กรุงเทพ → โตเกียว เที่ยวเดียว 15 พ.ย. 2026 ผู้ใหญ่ 1 คน แล้วลองกดทุกฟีเจอร์ที่ลูกค้าใช้จริง</span></div><div class="stp"><span class="n">2</span><span><b>ขอบเขต:</b> ห้ามล็อกอิน ห้ามจ่ายเงิน ห้ามกรอกข้อมูลส่วนตัว และหยุดที่หน้าตัวเลือกการจอง (ก่อนไปเว็บสายการบิน)</span></div><div class="stp"><span class="n">3</span><span><b>ผลลัพธ์ที่ต้องการ:</b> เขียน <code>EXPLORATION.md</code> ส่วน A, B, C, E พร้อมจับภาพเก็บใน <code>exploration/</code></span></div><div class="note eye"><span class="lbl">เตรียมรอ</span><span>LAB 1 ใช้เวลาราว <b>15 นาที</b> (รองจาก LAB 4 ที่ใช้ 22 นาที) เพราะต้องกดจริงทีละขั้นและถ่ายภาพ 40 รูป อย่าปิดหน้าต่างระหว่างรอ</span></div></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · LAB 1 ให้ Playwright MCP สำรวจเหมือนลูกค้าและเขียน EXPLORATION.md" data-group="LAB 1 · Playwright สำรวจแบบลูกค้า" data-max="0.95"><header class="hd"><div class="kicker">LAB 1 · Playwright สำรวจ Google Flights แบบลูกค้า</div><h2><span class="tt">พรอมต์ · LAB 1 ให้ Playwright MCP สำรวจเหมือนลูกค้าและเขียน EXPLORATION.md</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop แล้วรอผล (รันจริง 15 นาที 14 วินาที)</span><span class="plabel">พรอมต์ทั้งหมด 11 บรรทัด</span><button class="copy big" data-full="prompt1">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">ใน container multi-account-devtool สร้างโฟลเดอร์ /workspace/rea-flight-v2 แล้วส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+ใช้ Playwright MCP สำรวจ Google Flights เหมือนลูกค้าคนหนึ่งที่อยากจองตั๋ว กรุงเทพ → โตเกียว เที่ยวเดียว วันที่ 15 พ.ย. 2026 ผู้ใหญ่ 1 คน
+เริ่มที่ https://www.google.com/travel/flights?hl=th&amp;gl=TH&amp;curr=THB (ห้ามล็อกอิน ห้ามจ่ายเงิน ห้ามกรอกข้อมูลส่วนตัว)
+1. ค้นหาเองจากช่องค้นหา (พิมพ์ต้นทาง ปลายทาง เลือกวันที่) แล้วลองกดทุกอย่างที่ลูกค้าใช้: ประเภทตั๋ว ผู้โดยสาร ชั้นโดยสาร ปุ่มสลับ แท็บ ดีที่สุด/ถูกที่สุด ปุ่มเรียงลำดับ ตัวกรองแต่ละตัว ขยายดูรายละเอียดเที่ยวบิน ดูเที่ยวบินเพิ่มเติม ตารางวันที่/กราฟราคา และกด "เลือก" เที่ยวบิน 1 ใบเพื่อดูหน้าถัดไป (หยุดก่อนไปเว็บสายการบิน)
+2. จับภาพจุดสำคัญเก็บใน exploration/ เช่น exploration/results.png
+เขียน EXPLORATION.md ภาษาไทย:
+- ส่วน A แผนผังหน้าจอ: หน้า/สถานะ | ไปถึงได้อย่างไร
+- ส่วน B รายการฟีเจอร์: ฟีเจอร์ | อยู่ตรงไหน | ลูกค้าทำอะไรได้ | ผลที่เห็น
+- ส่วน C กฎที่พบ: กฎ | ตัวอย่างที่ลอง | ผลที่เห็น | ที่มา [O] เห็นจากเว็บ หรือ [R] สามัญสำนึก
+- ส่วน E คำถามที่ยังไม่รู้ (อย่าเดา)</span></pre></div></section>
+<section class="slide " data-title="LAB 1 · ผลจริง (15 นาที 14 วินาที) และกฎสำคัญที่พบจากการกดจริง" data-group="LAB 1 · Playwright สำรวจแบบลูกค้า" data-max="1.18"><header class="hd"><div class="kicker">LAB 1 · ผลจริง (23:05:00 → 23:20:14)</div><h2><span class="tt">LAB 1 · ผลจริง (15 นาที 14 วินาที) และกฎสำคัญที่พบจากการกดจริง</span></h2></header><div class="body"><div class="tiles"><div class="tile"><div class="num">40 <small>ภาพ</small></div><div class="k">exploration/</div><div class="s"><code>01-home.png</code> … <code>39-…</code> + <code>results.png</code> + 2 snapshot</div></div><div class="tile"><div class="num">35 <small>ฟีเจอร์</small></div><div class="k">ส่วน B</div><div class="s">B01–B35 ครบฟอร์ม แท็บ ตัวกรอง หน้าจอง</div></div><div class="tile ok"><div class="num">31 <small>กฎ</small></div><div class="k">ส่วน C (C1–C31)</div><div class="s"><code>[O]</code> 28 ข้อ · <code>[R]</code> 3 ข้อ</div></div><div class="tile warn"><div class="num">18 <small>คำถาม</small></div><div class="k">ส่วน E</div><div class="s">สิ่งที่ยังไม่รู้ ไม่สรุปเอง</div></div></div><table><thead><tr><th>กลุ่ม</th><th>สิ่งที่เจอจากการกดจริง (ย่อจาก <code>out-q1.md</code>)</th><th>ส่วน C</th></tr></thead><tbody><tr><td>ผู้โดยสาร</td><td>รวม ≤ 9 คน (นับทารกบนตัก) · ทารกบนตัก ≤ ผู้ใหญ่ · ผิดแล้วปุ่ม "เสร็จ" หายไป</td><td>C1–C4</td></tr><tr><td>ปฏิทิน · การเรียง</td><td>เลือกอดีตไม่ได้ · ราคาปฏิทินถูกปัด (฿7,640 vs ฿7,635) · การเรียงคงอยู่ข้ามแท็บ · ไม่ใช่ค่าเริ่มต้นแล้วเครื่องมือราคาหาย</td><td>C6–C7, C11–C12</td></tr><tr><td>ตัวกรอง</td><td>ทำงานแบบ AND · "การบินไทย เท่านั้น" ไม่รวมเที่ยวบินร่วม · "HKG เท่านั้น" ยังแสดงบินตรง 18 เที่ยว · สัมภาระถือขึ้นเครื่องสูงสุด 1 ใบ</td><td>C13–C17</td></tr><tr><td>โหลดเพิ่ม · หน้าจอง</td><td>22 → <b>300</b> (ย้อนกลับเหลือ 22) · ติดตามราคาต้องล็อกอิน · หน้าจอง 2 ผู้ขาย: สายการบิน ฿8,172 (รวมค่าธรรมเนียม ฿81) และ Gotogate ฿8,847</td><td>C22–C24, C26</td></tr></tbody></table></div></section>
+<section class="slide " data-title="LAB 1 · หลักฐานภาพจริง: กฎ C2 ทารกบนตัก และสิ่งที่เก็บไว้เป็นคำถาม" data-group="LAB 1 · Playwright สำรวจแบบลูกค้า" data-max="1.25"><header class="hd"><div class="kicker">LAB 1 · หลักฐานจริง (_solution/run/exploration/05-passengers-lap-infant-rule.png)</div><h2><span class="tt">LAB 1 · หลักฐานภาพจริง: กฎ C2 ทารกบนตัก และสิ่งที่เก็บไว้เป็นคำถาม</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="_solution/run/exploration/05-passengers-lap-infant-rule.png" alt="ภาพหน้าจอจริงจาก Playwright MCP ป๊อปอัปผู้โดยสารของ Google Flights เมื่อเพิ่มทารกบนตักมากกว่าผู้ใหญ่ ขึ้นข้อความเตือนและปุ่มเสร็จหายไป" width="1366" height="900"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>หลักฐานกฎ C2:</b> เมื่อผู้ใหญ่ 1 + ทารกบนตัก 2 ขึ้นข้อความเตือนและปุ่ม "เสร็จ" หายไปจนกว่าจะแก้ (ถ่าย 31 ต.ค. 2569)</span></div><div class="stp"><span class="n">2</span><span><b>สิ่งที่ <code>yolo1</code> ไม่สรุปเอง (ส่วน E):</b> แท็บ "ถูกที่สุด" เห็น ฿11,580 ก่อน ฿8,802 · ช่วงราคาปกติ ฿4,950–7,200 vs ฿8,100–11,500 · ค่าธรรมเนียม ฿81 · ปุ่ม "ดูตัวเลือก" ไม่เห็นบนจอ 1366px</span></div><div class="stp"><span class="n">3</span><span><b>ตัวเลขเปลี่ยนตามวัน:</b> รอบของคุณราคาและจำนวนเที่ยวบินจะต่างไป ให้เทียบ <b>โครงสร้างและกฎ</b> ไม่ใช่ตัวเลข</span></div><div class="note warn"><span class="lbl">ถ้ารันหลัง 15 พ.ย. 2569</span><span>วันในพรอมต์จะเป็นอดีต (กฎ C6) ให้เปลี่ยนเป็นวันที่ 15 ของเดือนหน้าในพรอมต์ LAB 1–2 และปิด Chrome :9222 เดิมแล้วเปิดใหม่ด้วยลิงก์วันที่ใหม่</span></div></div></div></div></section>
+<section class="slide " data-title="LAB 2 · REA เก็บหลักฐานเพิ่มให้ EXPLORATION.md" data-group="LAB 2 · REA เก็บหลักฐานเพิ่ม" data-max="1.25"><header class="hd"><div class="kicker">LAB 2 · ทฤษฎี T5, T6, T7</div><h2><span class="tt">LAB 2 · ให้ <code>yolo1</code> ใช้ REA ส่องข้อมูลข้างในและเติมส่วน D + คอลัมน์ [E]</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab2-paste.png" alt="หน้าต่าง Claude Code Desktop วางพรอมต์ LAB 2 ให้ yolo1 ใช้ REA MCP เก็บหลักฐานเพิ่มให้ EXPLORATION.md" width="1200" height="929"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>เป้าหมาย:</b> เชื่อมต่อ Chrome พอร์ต 9222 ที่เปิดผลค้นหา กรุงเทพ → โตเกียว 15 พ.ย. 2026 ค้างไว้ แบบอ่านอย่างเดียว</span></div><div class="stp"><span class="n">2</span><span><b>งาน 3 ข้อ:</b> ดึงเที่ยวบินที่ฝังในหน้าเป็น <code>flights-full.json</code> · เติมคอลัมน์ "หลักฐาน [E]" ในส่วน B · เพิ่มส่วน D โมเดลข้อมูลใน <code>EXPLORATION.md</code></span></div><div class="stp"><span class="n">3</span><span><b>บันทึกหลักฐาน:</b> เก็บไฟล์ไว้ใน <code>evidence/</code> และถ้าเครื่องมือไหนล้มเหลวให้บอกตามจริง</span></div></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · LAB 2 ให้ REA MCP ดึง flights-full.json เติมคอลัมน์ [E] และส่วน D" data-group="LAB 2 · REA เก็บหลักฐานเพิ่ม" data-max="0.95"><header class="hd"><div class="kicker">LAB 2 · REA เก็บหลักฐานเพิ่มให้ EXPLORATION.md</div><h2><span class="tt">พรอมต์ · LAB 2 ให้ REA MCP ดึง flights-full.json เติมคอลัมน์ [E] และส่วน D</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop แล้วรอผล (รันจริง 5 นาที 59 วินาที)</span><span class="plabel">พรอมต์ทั้งหมด 8 บรรทัด</span><button class="copy big" data-full="prompt2">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">ถ้า Chrome พอร์ต 9222 ใน container ยังไม่เปิด ให้เปิดแบบเดียวกับบทที่ 1 ก่อน
+ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+ใช้ REA MCP เก็บหลักฐานเพิ่มให้ EXPLORATION.md (Chrome ที่ http://127.0.0.1:9222 เปิดผลค้นหา กรุงเทพ → โตเกียว 15 พ.ย. 2026 ไว้แล้ว) แบบอ่านอย่างเดียว
+1. ดึงข้อมูลเที่ยวบินทุกใบที่หน้าเว็บโหลดมา (รวมข้อมูลที่ฝังในหน้า ไม่ใช่แค่ที่เห็นบนจอ) พร้อมรายละเอียดแต่ละขา จุดแวะ เวลารอ และข้อมูลตัวกรอง (ช่วงราคา รายชื่อสายการบิน) เก็บเป็น flights-full.json
+2. ตรวจว่าฟีเจอร์แต่ละข้อในส่วน B มีหลักฐานจากระบบรองรับไหม แล้วเพิ่มคอลัมน์ "หลักฐาน [E]" ในส่วน B
+3. เพิ่มส่วน D ใน EXPLORATION.md: โมเดลข้อมูลเที่ยวบิน (ช่อง | ตัวอย่าง | ยืนยันแล้ว/อนุมาน)
+บันทึกหลักฐานไว้ที่ evidence/ ถ้าเครื่องมือไหนล้มเหลวให้บอกตามจริง ตอบสรุปเป็นตาราง</span></pre></div></section>
+<section class="slide " data-title="LAB 2 · ผลจริง (5 นาที 59 วินาที): flights-full.json 22 ใบ และตัวอย่างส่วน D" data-group="LAB 2 · REA เก็บหลักฐานเพิ่ม" data-max="1.18"><header class="hd"><div class="kicker">LAB 2 · ผลจริง (5 นาที 59 วินาที)</div><h2><span class="tt">LAB 2 · ผลจริง: <code>flights-full.json</code> 22 ใบ และตัวอย่างส่วน D (SL 394)</span></h2></header><div class="body"><div class="cols"><div class="col"><table><thead><tr><th>งาน</th><th>ผลที่ได้จริง</th></tr></thead><tbody><tr><td>1. <code>flights-full.json</code></td><td><b>22 ใบ</b> (ยอดนิยม 3 + อื่น ๆ 19) ครบทุกขา · เวลารอ (TPE 60, HAK 520, HKG 240, TPE 135 นาที) · ตัวกรอง: ราคา ฿7,635–194,610 · 64 สายการบิน · 3 พันธมิตร · 33 สนามบินต่อเครื่อง · แวะ 55–2010 นาที · รวม 340–2495 นาที</td></tr><tr><td>ข้อจำกัด</td><td>อีก <b>278 ใบไม่ได้ฝังในหน้า</b> ต้องกด "ดูเที่ยวบินเพิ่มเติม" → ไม่ได้ดึงเพราะห้ามคลิก</td></tr><tr><td>2. คอลัมน์ [E]</td><td>35 ฟีเจอร์ ติด ✅ / ◐ / ✗ อ้างหลักฐาน E1–E4</td></tr><tr><td>3. ส่วน D</td><td>ราว <b>40 ช่อง</b> · ช่องที่ไม่รู้เขียนว่า <b>"ยังไม่รู้ (ไม่เดา)"</b></td></tr></tbody></table></div><div class="col"><table><thead><tr><th>ตัวอย่างส่วน D (SL 394)</th><th>ตัวอย่าง</th><th>สถานะ</th></tr></thead><tbody><tr><td>ราคา <code>item[1][0][1]</code></td><td><code>7635</code></td><td class="yes">ยืนยันแล้ว</td></tr><tr><td>เวลารวม <code>f[9]</code></td><td><code>485</code> นาที (8 ชม. 5 นาที)</td><td class="yes">ยืนยันแล้ว</td></tr><tr><td>เวลาบินของขา <code>leg[11]</code></td><td><code>230</code> (230+60+195=485)</td><td class="yes">ยืนยันแล้ว</td></tr><tr><td>เครื่องบิน <code>leg[17]</code></td><td><code>"Boeing 737"</code></td><td>อนุมาน</td></tr><tr><td>ระดับ CO2 <code>f[22][2]</code></td><td>1=ต่ำ · 2=เฉลี่ย · 3=สูง</td><td class="yes">ยืนยันครบ 22 ใบ</td></tr><tr><td>สิ่งอำนวยความสะดวก <code>leg[12]</code></td><td><code>[null,1,…,1,null,3]</code></td><td class="no"><b>ยังไม่รู้ (ไม่เดา)</b></td></tr></tbody></table><div class="note"><span class="lbl">สิ่งที่ REA เจอเพิ่ม</span><span>ช่วงปกติ ฿4,950–7,200 มีจริงพร้อมประวัติ 61 จุด · SL 394 ใช้เลขเดียวกันทั้ง 2 ขา · NH 878/808/806 บินจริงโดย Air Japan</span></div></div></div></div></section>
+<section class="slide " data-title="LAB 2 · เครื่องมือ REA ที่ใช้ (รวมที่ล้มเหลว) และข้อสังเกตสำคัญ" data-group="LAB 2 · REA เก็บหลักฐานเพิ่ม" data-max="1.22"><header class="hd"><div class="kicker">LAB 2 · เครื่องมือและข้อสังเกต</div><h2><span class="tt">LAB 2 · เครื่องมือ REA ที่ใช้ (รวมที่ล้มเหลว) และข้อสังเกตสำคัญ</span></h2></header><div class="body"><table><thead><tr><th>เครื่องมือ</th><th>สถานะ</th><th>หมายเหตุจากรันจริง</th></tr></thead><tbody><tr><td><code>list_browser_targets</code></td><td class="yes">✅</td><td>เจอแท็บผลค้นหา 1 แท็บ (URL แบบ <code>?q=Flights from Bangkok…</code>)</td></tr><tr><td><code>inspect_web_page</code></td><td>⚠️ บางส่วน</td><td>ได้ accessibility tree แต่ <b>ไม่ได้ข้อมูลฝังในหน้า</b> เพราะ policy ของ REA ตัดสคริปต์ไม่มี URL ออก <b>82 ตัว</b></td></tr><tr><td><code>capture_browser_scenario</code></td><td>✅ โหลดซ้ำ 1 ครั้ง</td><td>ได้ DOM เต็ม <b>3.25 MB</b> ที่มีข้อมูล <code>ds:0</code>–<code>ds:4</code> (รายงานใน <code>meta.caveat</code>)</td></tr><tr><td><code>capture_web_screenshot</code> · <code>export_evidence_bundle</code></td><td class="yes">✅</td><td>ตรวจ sha256 ตรง · ส่งออก <b>4 records</b></td></tr><tr><td><code>jq</code></td><td class="no">❌ ไม่มีในเครื่อง</td><td>เปลี่ยนมาใช้ Python แทน</td></tr></tbody></table><div class="note eye"><span class="lbl">2 ข้อสังเกตสำคัญ</span><span><b>1) ตรวจตัวเลขที่ AI สรุปเสมอ:</b> <code>yolo1</code> สรุปว่า [E] ได้ ✅ 16 · ◐ 15 · ✗ 4 แต่นับจากไฟล์ <code>EXPLORATION.md</code> จริงได้ <b>✅ 14 · ◐ 17 · ✗ 4</b> (รวม 35 เท่ากัน) → ไฟล์คือหลักฐาน คำสรุปคือความเห็น · <b>2) ✗ 4 ข้อไม่ใช่ "ไม่มีฟีเจอร์":</b> แค่ REA อยู่คนละหน้าและไม่ได้กด → <b>หาไม่เจอ ≠ ไม่มี</b></span></div></div></section>
+<section class="slide " data-title="LAB 3 · สร้าง SkyThai Plus (v2) ด้วย Next.js + PostgreSQL + cyolo1" data-group="LAB 3 · สร้าง SkyThai Plus" data-max="1.25"><header class="hd"><div class="kicker">LAB 3 · ทฤษฎี T8</div><h2><span class="tt">LAB 3 · สร้าง SkyThai Plus (v2) ด้วย Next.js + PostgreSQL + <code>cyolo1</code></span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab3-paste.png" alt="หน้าต่าง Claude Code Desktop วางพรอมต์ LAB 3 สร้างแอป SkyThai Plus เวอร์ชัน 2" width="1200" height="1336"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>วัตถุดิบ:</b> <code>EXPLORATION.md</code> (B ฟีเจอร์ · C กฎ · D โมเดลข้อมูล) + <code>flights-full.json</code> จาก LAB 1–2</span></div><div class="stp"><span class="n">2</span><span><b>เทคโนโลยี:</b> Next.js (TypeScript) + PostgreSQL รันด้วย <code>docker compose up -d --build</code> พอร์ต <b>5082</b></span></div><div class="stp"><span class="n">3</span><span><b>ภาพประกอบ:</b> ใช้ skill <code>cyolo</code> สั่ง <code>cyolo1</code> สร้างโลโก้และภาพหน้าแรกธีมญี่ปุ่น ห้ามใช้โลโก้หรือแบรนด์ของ Google</span></div><div class="stp"><span class="n">4</span><span><b>คัดลอกออกมาเปิดบนเครื่อง:</b> ชั้นท้ายของพรอมต์ให้ Claude Code Desktop คัดลอก <code>skythai-plus/</code> ออกมารันแล้วเปิด <code>http://localhost:5082</code></span></div></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · LAB 3 สร้างเว็บแอป SkyThai Plus เวอร์ชัน 2 และเปิดที่ localhost:5082" data-group="LAB 3 · สร้าง SkyThai Plus" data-max="0.95"><header class="hd"><div class="kicker">LAB 3 · สร้าง SkyThai Plus แล้วเปิดดู</div><h2><span class="tt">พรอมต์ · LAB 3 สร้างเว็บแอป SkyThai Plus เวอร์ชัน 2 และเปิดที่ localhost:5082</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop แล้วรอผล (รันจริง 14 นาที 6 วินาที)</span><span class="plabel">พรอมต์ทั้งหมด 16 บรรทัด</span><button class="copy big" data-full="prompt3">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+สร้างเว็บแอปจองตั๋วเครื่องบินเวอร์ชัน 2 ชื่อ "SkyThai Plus" ในโฟลเดอร์ skythai-plus/ จาก EXPLORATION.md (ส่วน B ฟีเจอร์ · C กฎ · D โมเดลข้อมูล) และ flights-full.json
+ข้อกำหนด:
+- โจทย์เดิม: กรุงเทพ → ญี่ปุ่น เที่ยวเดียว วันที่ 15 ของเดือนหน้า ผู้ใหญ่ 1 คน ค่าเริ่มต้นเรียงราคาจากถูกไปแพง
+- เทคโนโลยี: Next.js (TypeScript) + PostgreSQL รันด้วย docker compose คำสั่งเดียว (docker compose up -d --build) เว็บเปิดที่พอร์ต 5082
+- ออกแบบตารางในฐานข้อมูลตามส่วน D (เช่น เที่ยวบิน · ขาบิน · การจอง) และใส่ข้อมูลจาก flights-full.json ตอนเริ่ม
+- ทำฟีเจอร์จากส่วน B ให้ได้มากที่สุดเท่าที่ทำได้ด้วยข้อมูลจำลอง และทำตามกฎในส่วน C
+- เลือกเที่ยวบิน → กรอกชื่อและอีเมล → ยืนยัน → บันทึกลงฐานข้อมูล → หน้าสรุปพร้อมรหัสจอง (ไม่จ่ายเงินจริง) และบอกผู้ใช้ว่าเป็นข้อมูลจำลอง ณ วันที่เก็บ
+- มี /api/health ตอบ {"ok":true} เมื่อเชื่อมฐานข้อมูลได้ และใส่ data-testid ให้ส่วนสำคัญ
+- ภาพประกอบในเว็บ (โลโก้ของเรา และภาพหน้าแรกธีมเดินทางไปญี่ปุ่น) ให้ใช้ skill cyolo สั่ง cyolo1 สร้างภาพ แล้วเก็บไว้ใน public/ ของแอป
+- ออกแบบหน้าตาเอง ห้ามคัดลอกโลโก้ ชื่อ แบรนด์ หรือโค้ดของ Google ห้ามแก้ EXPLORATION.md และไฟล์ใน evidence/
+- เสร็จแล้วรัน docker compose up -d --build ใน container นี้ และลองจองจริง 1 ครั้งให้แน่ใจว่าทำงาน
+ตอบเป็นตาราง: ฟีเจอร์ในส่วน B | ทำแล้ว / ไม่ได้ทำ | เหตุผล
+---
+เสร็จแล้วคัดลอกโฟลเดอร์ /workspace/rea-flight-v2/skythai-plus ออกมาไว้ในโฟลเดอร์นี้ (ไม่เอา node_modules และ .next) แล้วรัน docker compose up -d --build ในโฟลเดอร์นั้น จากนั้นเปิด http://localhost:5082 ให้ฉันดู</span></pre></div></section>
+<section class="slide " data-title="LAB 3 · ผลจริงหน้าแรก SkyThai Plus บน http://localhost:5082" data-group="LAB 3 · สร้าง SkyThai Plus" data-max="1.25"><header class="hd"><div class="kicker">LAB 3 · ผลจริง (14 นาที 6 วินาที · Docker Desktop บน Windows 29 วินาที)</div><h2><span class="tt">LAB 3 · ผลจริงหน้าแรก SkyThai Plus บน <code>http://localhost:5082</code></span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/real-skythai-plus-home.png" alt="หน้าแรก SkyThai Plus บน localhost:5082 แบนเนอร์ภาพซากุระ เจดีย์ ฟอร์มค้นหา ป้ายข้อมูลจำลอง และดีลยอดนิยม" width="1366" height="900"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>ทำงานครบวงจร:</b> build ผ่าน web + db (<code>postgres:16-alpine</code>) ขึ้น healthy · <code>/api/health</code> ตอบ <code>{"ok":true}</code> · console ไม่มี error</span></div><div class="stp"><span class="n">2</span><span><b>จองจริงในเบราว์เซอร์ 1 ครั้ง:</b> SL 394 ฿7,635 → ได้รหัสจอง <b><code>UNB7CJ</code></b> และพบแถวนี้ในตาราง <code>bookings</code> จริง</span></div><div class="stp"><span class="n">3</span><span><b>ตรงกับบันทึก:</b> บินตรงเหลือ <b>18 รายการ</b> เริ่มต้น <b>฿8,172</b> (C14) · "การบินไทย เท่านั้น" ได้ <b>5 รายการ</b> (C15) · DB มี <b>22 เที่ยวบิน 26 ขาบิน</b></span></div><div class="stp"><span class="n">4</span><span><b>ภาพจาก <code>cyolo1</code>:</b> <code>logo.png</code> และ <code>hero-japan.png</code> ไม่มีแบรนด์อื่น · ป้ายบอกชัดว่าข้อมูลเป็นของ 15 พ.ย. ที่เก็บเมื่อ 31 ต.ค. 2569</span></div></div></div></div></section>
+<section class="slide " data-title="LAB 3 · สรุปสิ่งที่ทำแล้ว/บางส่วน/ไม่ได้ทำ และผล Playlist v2 (8/8)" data-group="LAB 3 · สร้าง SkyThai Plus" data-max="1.15"><header class="hd"><div class="kicker">LAB 3 · รายละเอียดความสามารถและผลทดสอบแอป</div><h2><span class="tt">LAB 3 · สรุปสิ่งที่ทำแล้ว/บางส่วน/ไม่ได้ทำ และผล Playlist v2 (8/8)</span></h2></header><div class="body"><div class="cols"><div class="col" style="flex:1.15"><table><thead><tr><th>กลุ่มส่วน B</th><th>สถานะ</th><th>หมายเหตุสำคัญ (จาก <code>out-q3.md</code>)</th></tr></thead><tbody><tr><td>ผู้โดยสาร · ช่องค้นหา · แท็บ · เรียง 6 แบบ</td><td class="yes">ทำแล้ว</td><td>ครบ C1–C5, C11 · ⚠ แวะพักนาน ≥ 6 ชม. (กำหนดเอง)</td></tr><tr><td>ตัวกรอง 8 ตัว + ทั้งหมด + ล้างตัวกรอง</td><td class="yes">ทำแล้ว*</td><td>AND (C13), HKG+บินตรง (C16) · *สัมภาระยังไม่ตัดรายการ</td></tr><tr><td>ปฏิทิน · ขยายรายละเอียด · โหลดเพิ่ม · ตารางวันที่</td><td>บางส่วน</td><td>ไม่มีราคารายวัน · ไม่มี Wi-Fi/USB · โหลด 10→22 (ขาด 278 ใบ) · ตาราง 8 วันมีราคา 2 วัน</td></tr><tr><td>กราฟราคา (B30)</td><td class="no">ไม่ได้ทำ</td><td>ไม่มีข้อมูลราคารายวัน ทำไปก็เป็นกราฟเปล่า</td></tr><tr><td>จอง + ตรวจสอบการจอง</td><td class="yes">ทำแล้ว</td><td>ผู้ขายรายเดียว (SkyThai Plus) · เพิ่มหน้า <code>bookings/lookup</code></td></tr></tbody></table></div><div class="col" style="flex:0.95"><table><thead><tr><th>Playlist v2</th><th>ตรวจอะไร (ผ่าน 8/8 บน :5082)</th></tr></thead><tbody><tr><td>P1–P2</td><td>ค้นจริง 22 ใบ ฿7,635 → แพง · กฎผู้โดยสาร C1–C4</td></tr><tr><td>P3–P4</td><td>แท็บ + เรียง 6 แบบ (C11) · บินตรง 18 · TG 5 · ล้างกลับ 22</td></tr><tr><td>P5–P6</td><td>ขยาย 2 ขา + TPE · ข้อมูลราคาเฉพาะเรียงยอดนิยม (C12) · 13 พ.ย. ฿5,255</td></tr><tr><td>P7–P8</td><td>จองจริงได้รหัส <b><code>GTQRS9</code></b> ค้นเจอใน DB · <code>/api/flights</code> ฿7,635–฿41,760</td></tr></tbody></table><div class="note eye"><span class="lbl">ข้อสังเกต</span><span>ไม่เห็นกล่องราคาตอนเปิดหน้าเป็นเรื่องปกติ เพราะค่าเริ่มต้นเรียงราคา (ต้องเปลี่ยนเป็น "เที่ยวบินยอดนิยม" ตามกฎ C12) · <code>data-testid</code> ใช้ใน playlist แอปเดียวได้ แต่ LAB 4 ห้ามใช้</span></div></div></div></div></section>
+<section class="slide " data-title="LAB 4 · ให้ yolo2 เทียบ v1 กับ v2 ด้วย Playwright + GIF หลักฐาน" data-group="LAB 4 · เทียบ v1 vs v2 + GIF" data-max="1.25"><header class="hd"><div class="kicker">LAB 4 · ทฤษฎี T9, T10</div><h2><span class="tt">LAB 4 · ให้ <code>yolo2</code> เทียบ v1 กับ v2 ด้วย Playwright + GIF หลักฐาน</span></h2></header><div class="body"><div class="ex"><div class="fig"><img src="img/lab4-paste.png" alt="หน้าต่าง Claude Code Desktop วางพรอมต์ LAB 4 ให้ yolo2 เทียบ v1 กับ v2 ด้วย Playwright และทำ GIF หลักฐาน" width="1200" height="1299"></div><div class="side fitbox"><div class="stp"><span class="n">1</span><span><b>ทำไมให้ <code>yolo2</code> ไม่ใช่ <code>yolo1</code>:</b> <code>yolo1</code> เป็นคนสร้าง v2 จึงแยกบัญชีผู้ตรวจกันเข้าข้างตัวเอง (แต่ยังใช้ <code>EXPLORATION.md</code> เล่มเดียวกัน ดู T9 ข้อ 3)</span></div><div class="stp"><span class="n">2</span><span><b>กติกาการเทียบ:</b> เขียน 35 test จากส่วน B รันชุดเดียวกันกับ v1 (<code>:5081</code>) และ v2 (<code>:5082</code>) ห้ามใช้ <code>data-testid</code> ห้ามแก้โค้ดแอป</span></div><div class="stp"><span class="n">3</span><span><b>ผลลัพธ์:</b> <code>COMPARE.md</code> + ตารางฟีเจอร์ที่ยังขาดทั้งคู่ + GIF เคียงข้าง 8 ฟีเจอร์พร้อมกรอบแดงและ <code>INDEX.md</code></span></div></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · LAB 4 เทียบ v1 กับ v2 ครบ 35 ฟีเจอร์และสร้าง GIF เคียงข้าง 8 ไฟล์" data-group="LAB 4 · เทียบ v1 vs v2 + GIF" data-max="0.95"><header class="hd"><div class="kicker">LAB 4 · yolo2 เทียบ v1 กับ v2 ด้วย Playwright + GIF หลักฐาน</div><h2><span class="tt">พรอมต์ · LAB 4 เทียบ v1 กับ v2 ครบ 35 ฟีเจอร์และสร้าง GIF เคียงข้าง 8 ไฟล์</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop แล้วรอผล (รันจริง 22 นาที 31 วินาที)</span><span class="plabel">พรอมต์ทั้งหมด 13 บรรทัด</span><button class="copy big" data-full="prompt4">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo2 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo2 -p) แล้วแสดงคำตอบของ yolo2 ให้ฉันดู
+---
+ใช้ Playwright เปรียบเทียบว่าแอป 2 เวอร์ชันเก็บฟีเจอร์ของ Google Flights ได้ครบแค่ไหน (ทำงานในโฟลเดอร์ /workspace/rea-flight-v2)
+- v1 = SkyThai Mini http://localhost:5081 (LAB ก่อน · สร้างจาก REA อย่างเดียว)
+- v2 = SkyThai Plus http://localhost:5082 (สร้างจาก Playwright + REA)
+(ถ้าเวอร์ชันไหนยังไม่เปิด ให้รัน docker compose up -d ใน /workspace/rea-flight/skythai-mini หรือ /workspace/rea-flight-v2/skythai-plus)
+1. อ่านส่วน B ใน EXPLORATION.md แล้วเขียน Playwright test 1 ข้อต่อ 1 ฟีเจอร์ ในโฟลเดอร์ compare/ ใช้ test ชุดเดียวกันกับทั้งสองแอป หาปุ่มและข้อความจากสิ่งที่ผู้ใช้เห็น (ข้อความ role label) ห้ามผูกกับ data-testid หรือโค้ดของแอปใดแอปหนึ่ง และห้ามแก้โค้ดของแอปทั้งสอง
+2. รันกับ v1 และ v2 แล้วเขียน COMPARE.md: ตาราง ฟีเจอร์ | v1 ผ่าน/ไม่ผ่าน | v2 ผ่าน/ไม่ผ่าน | หมายเหตุ และสรุปเปอร์เซ็นต์ที่ครอบคลุมของแต่ละเวอร์ชัน
+3. ฟีเจอร์ที่ Google Flights มีแต่แอปเรายังไม่มีทั้งคู่ ให้แยกไว้อีกตาราง
+4. ทำหลักฐานภาพ: เลือก 8 ฟีเจอร์ที่เห็นความต่างชัดที่สุด รัน test ของมันอีกครั้งแบบบันทึกวิดีโอทั้ง v1 และ v2 (ไฮไลต์จุดที่ตรวจด้วยกรอบสีแดง ค้างภาพผลลัพธ์ 3 วินาที) แล้วรวมเป็น GIF เคียงข้าง ซ้าย v1 | ขวา v2 เก็บที่ evidence-gif/&lt;ฟีเจอร์&gt;.gif (กว้างไม่เกิน 1280px ไฟล์ละไม่เกิน 3 MB) พร้อม evidence-gif/INDEX.md
+ตอบสรุปเป็นตาราง และบอกว่าเวอร์ชันไหนเก็บฟีเจอร์ได้ละเอียดกว่า เพราะอะไร
+---
+เสร็จแล้วคัดลอก COMPARE.md และโฟลเดอร์ evidence-gif ออกมาไว้ในโฟลเดอร์นี้</span></pre></div></section>
+<section class="slide " data-title="LAB 4 · ผลจริง (22 นาที 31 วินาที): v1 4/35 (11.4%) vs v2 33/35 (94.3%)" data-group="LAB 4 · เทียบ v1 vs v2 + GIF" data-max="1.18"><header class="hd"><div class="kicker">LAB 4 · ผลจริง (00:14:05 → 00:36:36 · รันซ้ำ 2 รอบได้ผลตรงกัน)</div><h2><span class="tt">LAB 4 · ผลจริง: v1 4/35 (11.4%) vs v2 33/35 (94.3%)</span></h2></header><div class="body"><div class="bars"><div class="bar"><div class="lb"><b>v1 SkyThai Mini</b><small>REA อย่างเดียว (ไม่คลิก)</small></div><div class="tr"><div class="fl low" style="width:11.4%"></div></div><div class="vl">4/35 · 11.4%</div></div><div class="bar"><div class="lb"><b>v2 SkyThai Plus</b><small>Playwright สำรวจ + REA หลักฐาน</small></div><div class="tr"><div class="fl" style="width:94.3%"></div></div><div class="vl">33/35 · 94.3%</div></div></div><table><thead><tr><th>กลุ่มฟีเจอร์ (ส่วน B)</th><th>v1</th><th>v2</th><th>หมายเหตุจาก <code>out-q4.md</code> / <code>COMPARE.md</code></th></tr></thead><tbody><tr><td>ฟอร์มค้นหา B01–B09</td><td class="no">0/9</td><td class="yes">8/9</td><td>v2 ขาด B07 ปฏิทินไม่มีราคาใต้วันที่</td></tr><tr><td>ผลการค้นหา B10–B15</td><td>1/6</td><td class="yes">6/6</td><td>v1 ผ่าน B12 แบบหลวม (มีแค่ 4 ลิงก์) · v2 โหลดเพิ่ม 10→22</td></tr><tr><td>ตัวกรอง B16–B25</td><td>1/10</td><td class="yes">10/10</td><td>v1 มีแค่บินตรง · v2 ผ่านครบ (B18 สัมภาระยังไม่ตัดรายการ)</td></tr><tr><td>เครื่องมือราคา B26–B30</td><td class="no">0/5</td><td class="yes">4/5</td><td>ทั้งสองแอปไม่มี B30 กราฟราคา</td></tr><tr><td>การจอง B31–B33 · หน้าแรก/ตั้งค่า B34–B35</td><td>2/3 · 0/2</td><td class="yes">3/3 · 2/2</td><td>B31 เลือกเที่ยวบินราคา ฿8,172 ตรงกันทั้งคู่</td></tr></tbody></table></div></section>
+<section class="slide " data-title="LAB 4 · ฟีเจอร์ที่ทั้งสองแอปยังขาด และชุดหลักฐาน GIF เคียงข้าง 8 ไฟล์" data-group="LAB 4 · เทียบ v1 vs v2 + GIF" data-max="1.18"><header class="hd"><div class="kicker">LAB 4 · ช่องว่างที่เหลือและหลักฐานภาพเคลื่อนไหว</div><h2><span class="tt">LAB 4 · ฟีเจอร์ที่ Google Flights มีแต่ทั้งคู่ยังขาด และ GIF เคียงข้าง 8 ไฟล์</span></h2></header><div class="body"><div class="cols"><div class="col" style="flex:1.2"><table><thead><tr><th>ฟีเจอร์ของ Google Flights</th><th>ข้อ</th><th>สิ่งที่ v2 ยังขาด</th></tr></thead><tbody><tr><td>ราคาใต้วันที่ในปฏิทิน · กราฟราคา</td><td>B07, B30</td><td>ข้อมูลราคารายวัน · ทั้งหน้าจอกราฟราคา</td></tr><tr><td>โหลดเที่ยวบินครบ 300 รายการ</td><td>B15</td><td>ข้อมูลอีกประมาณ 278 รายการ</td></tr><tr><td>ตัวกรองสัมภาระที่ตัดรายการออกจริง</td><td>B18</td><td>ข้อมูลสัมภาระของแต่ละเที่ยวบิน</td></tr><tr><td>ผู้ขายหลายราย + ค่าธรรมเนียมแยก (C23)</td><td>B32</td><td>รายชื่อผู้ขายและราคาแต่ละราย (ตอนนี้ผู้ขายเดียว)</td></tr><tr><td>สำรวจจุดหมาย/ดีล AI · เปลี่ยนภาษา/เงิน · ติดตามราคาจริง</td><td>B34, B35, B28</td><td>ทั้งสองส่วน · ภาษา/อัตราแลกเปลี่ยน · ระบบบัญชีผู้ใช้</td></tr></tbody></table></div><div class="col" style="flex:0.85"><div class="cardx navy"><h4>ชุดหลักฐาน GIF เคียงข้าง 8 ไฟล์</h4><p><b><code>B01</code></b> ประเภทตั๋ว · <b><code>B02</code></b> ผู้โดยสาร (กฎ C1)<br><b><code>B04</code></b> ต้นทาง/ปลายทาง · <b><code>B10</code></b> แท็บดีที่สุด/ถูกที่สุด (฿7,635)<br><b><code>B14</code></b> ขยายรายละเอียด · <b><code>B17</code></b> สายการบิน (TG 5 รายการ)<br><b><code>B26</code></b> ข้อมูลเชิงลึกด้านราคา · <b><code>B32</code></b> หน้าสรุปการเดินทาง</p></div><div class="note eye"><span class="lbl">อ่าน GIF อย่างรู้ทัน</span><span>ทั้ง 8 ไฟล์ (1280×400 px · 0.99–1.28 MB) เป็นแบบ <b>v1 ✘ / v2 ✔</b> เพราะพรอมต์ขอ "ความต่างชัดที่สุด" จึงไม่ใช่ตัวแทนทั้ง 35 ข้อ · ส่วนที่ v2 ยังขาดคือ <b>ข้อมูลจำลองไม่มี</b> ไม่ใช่การสำรวจตกหล่น · ชุดเทสต์ <code>compare/</code> ใช้ซ้ำต่อในบทที่ 3 ได้</span></div></div></div></div></section>
+<section class="slide " data-title="เช็กลิสต์ก่อนส่งงาน และการปิด Chrome พอร์ต 9222 / ปิดแอป" data-group="สรุปและปิดงาน" data-max="1.15"><header class="hd"><div class="kicker">✅ รูบริก · 🔁 รันซ้ำ / ปิดงาน</div><h2><span class="tt">เช็กลิสต์ก่อนส่งงาน และการปิด Chrome พอร์ต 9222 หลังจบงาน</span></h2></header><div class="body"><div class="cols"><div class="col" style="flex:1.15"><div class="checks"><label class="chk"><input type="checkbox" data-k="c1"><span>อธิบายได้ว่าทำไม REA อย่างเดียวไม่พอ (22 vs 300 ใบ · 4/35) และชี้ role/name/ref ได้</span></label><label class="chk"><input type="checkbox" data-k="c2"><span><code>EXPLORATION.md</code> ครบ 5 ส่วน A–E · ส่วน B มีคอลัมน์ [E] · ส่วน C ติด [O]/[R] · มี <code>flights-full.json</code></span></label><label class="chk"><input type="checkbox" data-k="c3"><span>SkyThai Plus เปิด <code>:5082</code> ได้ · ค้นหา→เลือก→จองได้รหัส · DB แยกตารางเที่ยวบิน/ขาบิน/การจอง · ไม่มีแบรนด์ Google</span></label><label class="chk"><input type="checkbox" data-k="c4"><span><code>COMPARE.md</code> ครบ 35 ฟีเจอร์ + ตารางยังขาดทั้งคู่ + GIF ≥ 8 ไฟล์พร้อมกรอบแดง · อธิบายเหตุผลความลำเอียงได้</span></label><label class="chk"><input type="checkbox" data-k="c5"><span>รายงานปัญหาเครื่องมือตามจริง (เช่น โหลดหน้าซ้ำ) และ <b>ปิด Chrome พอร์ต 9222 แล้วหลังจบงาน</b></span></label></div></div><div class="col" style="flex:0.9"><p><b>1. ปิด Chrome พอร์ต 9222 ทุกครั้งที่จบงาน</b> (Chromium ของ Playwright ปิดเอง)</p><pre class="code term"><button class="copy">คัดลอก</button><span class="t">docker exec multi-account-devtool pkill -f "[r]emote-debugging-port=9222"</span></pre><p><b>2. ปิดแอปบน Windows</b> (PowerShell ใน <code>skythai-plus/</code>)</p><pre class="code term"><button class="copy">คัดลอก</button><span class="t">docker compose down</span></pre><div class="note"><span class="lbl">อยากรันซ้ำ</span><span>ย้าย <code>/workspace/rea-flight-v2</code> เป็น <code>-old</code> แล้วเริ่ม LAB 1–4 ใหม่ (แก้ "15 พ.ย. 2026" เป็นวันที่ 15 ของเดือนหน้าถ้ารันหลังวันนั้น)</span></div></div></div></div></section>
+<section class="slide pslide" data-title="พรอมต์ · ถ้าเจอปัญหา (ตรวจสภาพแวดล้อมก่อนแก้)" data-group="สรุปและปิดงาน" data-max="0.95"><header class="hd"><div class="kicker">ภาคผนวก · แก้ปัญหา</div><h2><span class="tt">พรอมต์ · ถ้าเจอปัญหา (ตรวจสภาพแวดล้อมก่อนแก้)</span><span class="tag">Copy &amp; Paste</span></h2></header><div class="body"><div class="pbar"><span class="how">วางใน Claude Code Desktop เพื่อตรวจแบบอ่านอย่างเดียวก่อนแก้ (เจอ CAPTCHA ให้หยุด ห้ามหลบ)</span><span class="plabel">พรอมต์ทั้งหมด 9 บรรทัด</span><button class="copy big" data-full="prompt5">คัดลอกพรอมต์ทั้งหมด</button></div><pre class="code prompt"><span class="t">LAB บทที่ 2 (REA + Playwright) ใน container multi-account-devtool มีปัญหา ช่วยตรวจทีละข้อแบบอ่านอย่างเดียวก่อน แล้วบอกฉันว่าจะแก้อย่างไร ห้ามลบไฟล์ใน /workspace/rea-flight-v2 และห้ามแก้ EXPLORATION.md หรือไฟล์ใน evidence/
+1. container multi-account-devtool รันอยู่ไหม
+2. /root/ai-accounts/.Claude/shared/mcp/mcp.json เป็น JSON ที่ถูกต้องไหม มีทั้ง rea และ playwright ไหม
+3. ให้ yolo1 -p ตอบสั้น ๆ ว่าเห็น MCP playwright และ rea ไหม
+4. มี Chrome ที่เปิด --remote-debugging-port=9222 อยู่ไหม และ curl http://127.0.0.1:9222/json/version ใน container ตอบอะไร
+5. ใน /workspace/rea-flight-v2 มีไฟล์อะไรบ้าง (EXPLORATION.md, exploration/, flights-full.json, evidence/, skythai-plus/, compare/)
+6. curl http://localhost:5081/api/health และ http://localhost:5082/api/health ใน container ตอบอะไร
+7. ถ้าหน้า Google Flights ขึ้น CAPTCHA หรือหน้าบล็อก ให้บอกฉัน ห้ามพยายามหลบ
+สรุปเป็นตาราง ข้อ | ผล | วิธีแก้ที่แนะนำ แล้วรอให้ฉันยืนยันก่อนแก้</span></pre></div></section>
+<section class="slide divider photo" style="background-image:url(images/slides/s03-closing.jpg)" data-title="จบเนื้อหา · REA + Playwright: สำรวจ Google Flights แล้วสร้าง SkyThai Plus" data-group="สรุปและปิดงาน"><div class="shade"></div><div class="inner"><div class="small">บทที่ 2 · REA + Playwright Exploration</div><div class="big">จบเนื้อหา</div><h1>Playwright กดให้เห็น + REA ส่องให้รู้<br>→ SkyThai Plus 33/35 (94.3%)</h1><div class="sub">อย่าลืมปิด Chrome พอร์ต 9222 หลังจบงานทุกครั้ง</div><div class="imgnote">ภาพจำลอง</div></div></section>
+</div></div>
+<pre class="full" id="prompt0">ใน container multi-account-devtool ช่วยเช็กความพร้อมก่อนเริ่มบทที่ 2 แบบอ่านอย่างเดียว ห้ามแก้หรือลบอะไร
+1. container multi-account-devtool รันอยู่ไหม
+2. /root/ai-accounts/.Claude/shared/mcp/mcp.json มีทั้ง rea (rea-agents@6.7.0) และ playwright ไหม
+3. มีโฟลเดอร์ /workspace/rea-flight/skythai-mini (แอป v1 จากบทที่ 1) ไหม และ curl http://localhost:5081/api/health ใน container ตอบอะไร
+4. มี Chrome ที่เปิด --remote-debugging-port=9222 อยู่ไหม (curl http://127.0.0.1:9222/json/version ใน container)
+5. yolo1, yolo2 และ cyolo1 ล็อกอินอยู่ไหม
+สรุปเป็นตาราง ข้อ | ผล | ถ้าไม่ผ่านควรทำอะไร</pre>
+<pre class="full" id="prompt1">ใน container multi-account-devtool สร้างโฟลเดอร์ /workspace/rea-flight-v2 แล้วส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+ใช้ Playwright MCP สำรวจ Google Flights เหมือนลูกค้าคนหนึ่งที่อยากจองตั๋ว กรุงเทพ → โตเกียว เที่ยวเดียว วันที่ 15 พ.ย. 2026 ผู้ใหญ่ 1 คน
+เริ่มที่ https://www.google.com/travel/flights?hl=th&amp;gl=TH&amp;curr=THB (ห้ามล็อกอิน ห้ามจ่ายเงิน ห้ามกรอกข้อมูลส่วนตัว)
+1. ค้นหาเองจากช่องค้นหา (พิมพ์ต้นทาง ปลายทาง เลือกวันที่) แล้วลองกดทุกอย่างที่ลูกค้าใช้: ประเภทตั๋ว ผู้โดยสาร ชั้นโดยสาร ปุ่มสลับ แท็บ ดีที่สุด/ถูกที่สุด ปุ่มเรียงลำดับ ตัวกรองแต่ละตัว ขยายดูรายละเอียดเที่ยวบิน ดูเที่ยวบินเพิ่มเติม ตารางวันที่/กราฟราคา และกด "เลือก" เที่ยวบิน 1 ใบเพื่อดูหน้าถัดไป (หยุดก่อนไปเว็บสายการบิน)
+2. จับภาพจุดสำคัญเก็บใน exploration/ เช่น exploration/results.png
+เขียน EXPLORATION.md ภาษาไทย:
+- ส่วน A แผนผังหน้าจอ: หน้า/สถานะ | ไปถึงได้อย่างไร
+- ส่วน B รายการฟีเจอร์: ฟีเจอร์ | อยู่ตรงไหน | ลูกค้าทำอะไรได้ | ผลที่เห็น
+- ส่วน C กฎที่พบ: กฎ | ตัวอย่างที่ลอง | ผลที่เห็น | ที่มา [O] เห็นจากเว็บ หรือ [R] สามัญสำนึก
+- ส่วน E คำถามที่ยังไม่รู้ (อย่าเดา)</pre>
+<pre class="full" id="prompt2">ถ้า Chrome พอร์ต 9222 ใน container ยังไม่เปิด ให้เปิดแบบเดียวกับบทที่ 1 ก่อน
+ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+ใช้ REA MCP เก็บหลักฐานเพิ่มให้ EXPLORATION.md (Chrome ที่ http://127.0.0.1:9222 เปิดผลค้นหา กรุงเทพ → โตเกียว 15 พ.ย. 2026 ไว้แล้ว) แบบอ่านอย่างเดียว
+1. ดึงข้อมูลเที่ยวบินทุกใบที่หน้าเว็บโหลดมา (รวมข้อมูลที่ฝังในหน้า ไม่ใช่แค่ที่เห็นบนจอ) พร้อมรายละเอียดแต่ละขา จุดแวะ เวลารอ และข้อมูลตัวกรอง (ช่วงราคา รายชื่อสายการบิน) เก็บเป็น flights-full.json
+2. ตรวจว่าฟีเจอร์แต่ละข้อในส่วน B มีหลักฐานจากระบบรองรับไหม แล้วเพิ่มคอลัมน์ "หลักฐาน [E]" ในส่วน B
+3. เพิ่มส่วน D ใน EXPLORATION.md: โมเดลข้อมูลเที่ยวบิน (ช่อง | ตัวอย่าง | ยืนยันแล้ว/อนุมาน)
+บันทึกหลักฐานไว้ที่ evidence/ ถ้าเครื่องมือไหนล้มเหลวให้บอกตามจริง ตอบสรุปเป็นตาราง</pre>
+<pre class="full" id="prompt3">ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo1 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+---
+สร้างเว็บแอปจองตั๋วเครื่องบินเวอร์ชัน 2 ชื่อ "SkyThai Plus" ในโฟลเดอร์ skythai-plus/ จาก EXPLORATION.md (ส่วน B ฟีเจอร์ · C กฎ · D โมเดลข้อมูล) และ flights-full.json
+ข้อกำหนด:
+- โจทย์เดิม: กรุงเทพ → ญี่ปุ่น เที่ยวเดียว วันที่ 15 ของเดือนหน้า ผู้ใหญ่ 1 คน ค่าเริ่มต้นเรียงราคาจากถูกไปแพง
+- เทคโนโลยี: Next.js (TypeScript) + PostgreSQL รันด้วย docker compose คำสั่งเดียว (docker compose up -d --build) เว็บเปิดที่พอร์ต 5082
+- ออกแบบตารางในฐานข้อมูลตามส่วน D (เช่น เที่ยวบิน · ขาบิน · การจอง) และใส่ข้อมูลจาก flights-full.json ตอนเริ่ม
+- ทำฟีเจอร์จากส่วน B ให้ได้มากที่สุดเท่าที่ทำได้ด้วยข้อมูลจำลอง และทำตามกฎในส่วน C
+- เลือกเที่ยวบิน → กรอกชื่อและอีเมล → ยืนยัน → บันทึกลงฐานข้อมูล → หน้าสรุปพร้อมรหัสจอง (ไม่จ่ายเงินจริง) และบอกผู้ใช้ว่าเป็นข้อมูลจำลอง ณ วันที่เก็บ
+- มี /api/health ตอบ {"ok":true} เมื่อเชื่อมฐานข้อมูลได้ และใส่ data-testid ให้ส่วนสำคัญ
+- ภาพประกอบในเว็บ (โลโก้ของเรา และภาพหน้าแรกธีมเดินทางไปญี่ปุ่น) ให้ใช้ skill cyolo สั่ง cyolo1 สร้างภาพ แล้วเก็บไว้ใน public/ ของแอป
+- ออกแบบหน้าตาเอง ห้ามคัดลอกโลโก้ ชื่อ แบรนด์ หรือโค้ดของ Google ห้ามแก้ EXPLORATION.md และไฟล์ใน evidence/
+- เสร็จแล้วรัน docker compose up -d --build ใน container นี้ และลองจองจริง 1 ครั้งให้แน่ใจว่าทำงาน
+ตอบเป็นตาราง: ฟีเจอร์ในส่วน B | ทำแล้ว / ไม่ได้ทำ | เหตุผล
+---
+เสร็จแล้วคัดลอกโฟลเดอร์ /workspace/rea-flight-v2/skythai-plus ออกมาไว้ในโฟลเดอร์นี้ (ไม่เอา node_modules และ .next) แล้วรัน docker compose up -d --build ในโฟลเดอร์นั้น จากนั้นเปิด http://localhost:5082 ให้ฉันดู</pre>
+<pre class="full" id="prompt4">ใน container multi-account-devtool ส่งงานด้านล่างให้ yolo2 ทำในโฟลเดอร์ /workspace/rea-flight-v2 (yolo2 -p) แล้วแสดงคำตอบของ yolo2 ให้ฉันดู
+---
+ใช้ Playwright เปรียบเทียบว่าแอป 2 เวอร์ชันเก็บฟีเจอร์ของ Google Flights ได้ครบแค่ไหน (ทำงานในโฟลเดอร์ /workspace/rea-flight-v2)
+- v1 = SkyThai Mini http://localhost:5081 (LAB ก่อน · สร้างจาก REA อย่างเดียว)
+- v2 = SkyThai Plus http://localhost:5082 (สร้างจาก Playwright + REA)
+(ถ้าเวอร์ชันไหนยังไม่เปิด ให้รัน docker compose up -d ใน /workspace/rea-flight/skythai-mini หรือ /workspace/rea-flight-v2/skythai-plus)
+1. อ่านส่วน B ใน EXPLORATION.md แล้วเขียน Playwright test 1 ข้อต่อ 1 ฟีเจอร์ ในโฟลเดอร์ compare/ ใช้ test ชุดเดียวกันกับทั้งสองแอป หาปุ่มและข้อความจากสิ่งที่ผู้ใช้เห็น (ข้อความ role label) ห้ามผูกกับ data-testid หรือโค้ดของแอปใดแอปหนึ่ง และห้ามแก้โค้ดของแอปทั้งสอง
+2. รันกับ v1 และ v2 แล้วเขียน COMPARE.md: ตาราง ฟีเจอร์ | v1 ผ่าน/ไม่ผ่าน | v2 ผ่าน/ไม่ผ่าน | หมายเหตุ และสรุปเปอร์เซ็นต์ที่ครอบคลุมของแต่ละเวอร์ชัน
+3. ฟีเจอร์ที่ Google Flights มีแต่แอปเรายังไม่มีทั้งคู่ ให้แยกไว้อีกตาราง
+4. ทำหลักฐานภาพ: เลือก 8 ฟีเจอร์ที่เห็นความต่างชัดที่สุด รัน test ของมันอีกครั้งแบบบันทึกวิดีโอทั้ง v1 และ v2 (ไฮไลต์จุดที่ตรวจด้วยกรอบสีแดง ค้างภาพผลลัพธ์ 3 วินาที) แล้วรวมเป็น GIF เคียงข้าง ซ้าย v1 | ขวา v2 เก็บที่ evidence-gif/&lt;ฟีเจอร์&gt;.gif (กว้างไม่เกิน 1280px ไฟล์ละไม่เกิน 3 MB) พร้อม evidence-gif/INDEX.md
+ตอบสรุปเป็นตาราง และบอกว่าเวอร์ชันไหนเก็บฟีเจอร์ได้ละเอียดกว่า เพราะอะไร
+---
+เสร็จแล้วคัดลอก COMPARE.md และโฟลเดอร์ evidence-gif ออกมาไว้ในโฟลเดอร์นี้</pre>
+<pre class="full" id="prompt5">LAB บทที่ 2 (REA + Playwright) ใน container multi-account-devtool มีปัญหา ช่วยตรวจทีละข้อแบบอ่านอย่างเดียวก่อน แล้วบอกฉันว่าจะแก้อย่างไร ห้ามลบไฟล์ใน /workspace/rea-flight-v2 และห้ามแก้ EXPLORATION.md หรือไฟล์ใน evidence/
+1. container multi-account-devtool รันอยู่ไหม
+2. /root/ai-accounts/.Claude/shared/mcp/mcp.json เป็น JSON ที่ถูกต้องไหม มีทั้ง rea และ playwright ไหม
+3. ให้ yolo1 -p ตอบสั้น ๆ ว่าเห็น MCP playwright และ rea ไหม
+4. มี Chrome ที่เปิด --remote-debugging-port=9222 อยู่ไหม และ curl http://127.0.0.1:9222/json/version ใน container ตอบอะไร
+5. ใน /workspace/rea-flight-v2 มีไฟล์อะไรบ้าง (EXPLORATION.md, exploration/, flights-full.json, evidence/, skythai-plus/, compare/)
+6. curl http://localhost:5081/api/health และ http://localhost:5082/api/health ใน container ตอบอะไร
+7. ถ้าหน้า Google Flights ขึ้น CAPTCHA หรือหน้าบล็อก ให้บอกฉัน ห้ามพยายามหลบ
+สรุปเป็นตาราง ข้อ | ผล | วิธีแก้ที่แนะนำ แล้วรอให้ฉันยืนยันก่อนแก้</pre>
+<div id="bar"></div>
+<div id="hud"><button id="bo" title="สารบัญ (O)">☰</button><button id="bp" title="ก่อนหน้า (←)">‹</button><span id="count"></span><button id="bn" title="ถัดไป (→)">›</button><button id="bf" title="เต็มจอ (F)">⛶</button></div>
+<div id="ov"></div>
+<div id="lb"><img alt=""></div>
+<script>
+(function(){
+  const deck=document.getElementById('deck');
+  const slides=[...deck.querySelectorAll('.slide')];
+  const N=slides.length; let cur=0;
+  slides.forEach((s,k)=>{ if(!s.classList.contains('cover')){ const n=document.createElement('div'); n.className='no'; n.textContent=(k+1)+' / '+N; s.appendChild(n);} });
+  function fit(){ deck.style.transform='scale('+Math.min(innerWidth/1600,innerHeight/900)+')'; }
+  /* ปรับขนาดตัวอักษรของแต่ละสไลด์ให้พอดีหน้า: เริ่มที่ค่าสูงสุด แล้วลดจนไม่ล้น */
+  function fitSlide(s){
+    const body=s.querySelector('.body'); if(!body) return;
+    const on=s.classList.contains('active'); if(!on) s.classList.add('measure');
+    body.classList.remove('scroll');
+    let fs=parseFloat(s.dataset.max||'1.4');
+    const boxes=[body,...body.querySelectorAll('.fitbox')];
+    const over=()=>boxes.some(b=>b.scrollHeight>b.clientHeight+3||b.scrollWidth>b.clientWidth+1);
+    s.style.setProperty('--fs',fs);
+    while(over()&&fs>0.62){ fs=Math.round((fs-0.03)*100)/100; s.style.setProperty('--fs',fs); }
+    s.dataset.fs=fs; s.dataset.over=over()?'1':'0';
+    if(over()) body.classList.add('scroll');
+    if(!on) s.classList.remove('measure');
+  }
+  function fitAll(){ slides.forEach(fitSlide); document.documentElement.dataset.fitted='1'; }
+  function go(i,push){
+    cur=Math.max(0,Math.min(N-1,i));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===cur));
+    document.getElementById('count').textContent=(cur+1)+' / '+N;
+    document.getElementById('bar').style.width=((cur+1)/N*100)+'%';
+    if(push!==false){ try{ history.replaceState(null,'','#'+(cur+1)); }catch(e){} }
+    document.querySelectorAll('#ov .th').forEach((t,k)=>t.classList.toggle('cur',k===cur));
+  }
+  const next=()=>go(cur+1), prev=()=>go(cur-1);
+  function fs(){ if(!document.fullscreenElement){ const r=document.documentElement; r.requestFullscreen&&r.requestFullscreen(); } else document.exitFullscreen&&document.exitFullscreen(); }
+  const ovEl=document.getElementById('ov'); let grid=null,last=null;
+  slides.forEach((s,k)=>{
+    if(s.dataset.group!==last){ last=s.dataset.group; const h=document.createElement('h4'); h.textContent=last; ovEl.appendChild(h); grid=document.createElement('div'); grid.className='grid'; ovEl.appendChild(grid); }
+    const d=document.createElement('div'); d.className='th';
+    const n=document.createElement('span'); n.textContent=k+1; d.appendChild(n); d.appendChild(document.createTextNode(s.dataset.title||''));
+    d.onclick=()=>{ go(k); ov(false); }; grid.appendChild(d);
+  });
+  function ov(on){ const v=on===undefined?!document.body.classList.contains('ov'):on; document.body.classList.toggle('ov',v);
+    if(v){ const c=ovEl.querySelector('.th.cur'); c&&c.scrollIntoView({block:'center'}); } }
+  const lb=document.getElementById('lb'), lbi=lb.querySelector('img');
+  deck.addEventListener('click',e=>{ const im=e.target.closest('.fig img'); if(im){ lbi.src=im.src; lbi.alt=im.alt; lb.classList.add('on'); lb.scrollTop=0; } });
+  lb.addEventListener('click',()=>lb.classList.remove('on'));
+  document.addEventListener('keydown',e=>{
+    if(e.target.tagName==='INPUT'||e.ctrlKey||e.metaKey||e.altKey) return;
+    const k=e.key;
+    if(lb.classList.contains('on')){ if(k==='Escape'||k==='Enter'||k===' '){ e.preventDefault(); lb.classList.remove('on'); } return; }
+    if(['ArrowRight','PageDown',' ','Enter'].includes(k)){ e.preventDefault(); next(); }
+    else if(['ArrowLeft','PageUp','Backspace'].includes(k)){ e.preventDefault(); prev(); }
+    else if(k==='Home') go(0); else if(k==='End') go(N-1);
+    else if(k==='f'||k==='F') fs(); else if(k==='o'||k==='O') ov();
+    else if(k==='Escape'&&document.body.classList.contains('ov')) ov(false);
+  });
+  document.getElementById('bn').onclick=next; document.getElementById('bp').onclick=prev;
+  document.getElementById('bf').onclick=fs; document.getElementById('bo').onclick=()=>ov();
+  let tx=null;
+  document.addEventListener('touchstart',e=>{ tx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',e=>{ if(tx===null) return; const dx=e.changedTouches[0].clientX-tx; tx=null; if(Math.abs(dx)>60)(dx<0?next:prev)(); });
+  function copyText(text,btn,label){
+    const done=()=>{ btn.textContent='คัดลอกแล้ว ✓'; btn.classList.add('done'); setTimeout(()=>{ btn.textContent=label; btn.classList.remove('done'); },1600); };
+    const fallback=()=>{ const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); done(); };
+    if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(text).then(done,fallback); else fallback();
+  }
+  window.promptText=id=>document.getElementById(id).textContent;
+  document.querySelectorAll('.copy').forEach(b=>{
+    const label=b.textContent;
+    b.addEventListener('click',ev=>{ ev.stopPropagation();
+      const text=b.dataset.full?window.promptText(b.dataset.full):b.parentElement.querySelector('.t').textContent;
+      copyText(text,b,label); });
+  });
+  document.querySelectorAll('.chk input').forEach(c=>{
+    const key='slides:'+location.pathname+':'+c.dataset.k;
+    try{ c.checked=localStorage.getItem(key)==='1'; }catch(e){}
+    c.addEventListener('change',()=>{ try{ localStorage.setItem(key,c.checked?'1':'0'); }catch(e){} });
+  });
+  addEventListener('resize',fit);
+  addEventListener('hashchange',()=>{ const n=parseInt(location.hash.slice(1)); if(n) go(n-1,false); });
+  fit(); const start=parseInt(location.hash.slice(1)); go(start?start-1:0,false);
+  fitAll();
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+  addEventListener('load',fitAll);
+})();
+</script>
+
+<script id="hidden-notes-js">
+(function(){
+  function setup(){
+    document.querySelectorAll('section.slide').forEach(function(s){
+      if(!s.querySelector('.ex .side') || !s.querySelector('.ex .fig')) return;
+      s.classList.add('notes-off');
+      var b=document.createElement('button'); b.className='notesbtn'; b.type='button';
+      b.textContent='คำอธิบาย (N)';
+      b.addEventListener('click',function(e){ e.stopPropagation(); s.classList.toggle('notes-off'); s.classList.toggle('notes-on'); });
+      s.appendChild(b);
+    });
+  }
+  function wait(){ if(document.documentElement.dataset.fitted==='1') setup(); else setTimeout(wait,50); }
+  wait();
+  document.addEventListener('keydown',function(e){
+    if((e.key==='n'||e.key==='N') && !e.ctrlKey && !e.metaKey){
+      var s=document.querySelector('section.slide.active'); var b=s&&s.querySelector('.notesbtn'); if(b) b.click();
+    }
+  });
+})();
+</script>
+</body>
+</html>
