@@ -133,7 +133,7 @@ def build():
     # หน้า 1: ปก
     add(E.cover(
         "ทฤษฎี REA + " + "⁠".join("ติดตั้งและทดลองใช้"),   # word joiner: ไม่ให้ตัดบรรทัดกลางวลี
-        "ทฤษฎี Reverse Engineering 10 หัวข้อ แล้วติดตั้ง REA (Reverse Engineer Anything) และลองสืบเว็บฝึกหัด 1 หน้า",
+        "ทฤษฎี Reverse Engineering 10 หัวข้อ แล้วติดตั้ง REA (Reverse Engineer Anything) และลองสืบเว็บจริง 2 เว็บ",
         "images/slides/cover.jpg",
         small="",
     ))
@@ -461,7 +461,7 @@ def build():
     add(E.prompt_slides(
         E.prompt_code("② ทดสอบ", how="วางใน Claude Code Desktop แล้วรอผล"),
         CTX["kicker"],
-        "② ทดสอบ: ให้ AI ลองสืบหน้าเว็บ 1 หน้า",
+        "② ทดสอบเว็บที่ 1: ให้ AI ลองสืบเว็บฝึกหัด",
     ))
 
     # หน้า 30: ภาพหน้าเว็บจริง lab1-books-check.png
@@ -505,14 +505,46 @@ def build():
         post=note("ส่วนหนึ่งของภาพหน้าเว็บจริงในหน้า 30", label="ที่มา"),
     ))
 
+    # พรอมต์ ③: ทดสอบเว็บที่ 2 Google Flights (เพิ่มเมื่อ 2026-12-10 · ลำดับเดียวกับพรอมต์ ②)
+    p_r3 = ptext(para("③ ทดสอบ", "✅"))
+    dur_p3 = must_re(r"ใช้เวลา\s*([^)·]+)", p_r3).strip()
+    t_r3 = table("③ ทดสอบ", "#")
+    tools_seq3 = must_re(r"เลือกเอง:\s*([^·]+)", ptext(para("③ ทดสอบ", "เครื่องมือที่"))).strip()
+    CTX["kicker"] = "LAB 1 · พรอมต์ ③"
+    add(E.prompt_slides(
+        E.prompt_code("③ ทดสอบ", how="วางใน Claude Code Desktop แล้วรอผล"),
+        CTX["kicker"],
+        "③ ทดสอบเว็บที่ 2: ให้ AI ลองสืบ Google Flights",
+    ))
+    CTX["kicker"] = "LAB 1 · ผลจริงของพรอมต์ ③"
+    add(fig(
+        "เทียบคำตอบของ `yolo1` กับ Google Flights จริง: 9 กรอบตอบถูก ปุ่มดูเที่ยวบินเพิ่มเติมตอบว่าไม่ทราบ",
+        "img/lab1-gflights-check.png",
+        "ภาพหน้าเว็บจริง ถ่าย 10 ธันวาคม 2569 · **กรอบเขียว** = REA ตอบถูก · **กรอบเทา** = REA บอกว่า \"ไม่ทราบ\" · ราคาเปลี่ยนตามวันที่ค้น",
+        tag="รัน 10 ธ.ค. 2569 · REA %s · %s" % (ver_rea, dur_p3),
+    ))
+    head3 = ("1", "2", "3", "4")
+    add(tbl(
+        "โครงของหน้าผลค้นหา: `yolo1` ตอบตรงกับหน้าจริงทั้ง 4 กรอบ",
+        {"head": t_r3["head"], "rows": [r for r in t_r3["rows"] if r[0].strip() in head3]},
+        post=note("เครื่องมือที่ `yolo1` เลือกเอง %s" % tools_seq3),
+    ))
+    rows3b = [r for r in t_r3["rows"] if r[0].strip() not in head3]
+    add(hi_tbl(
+        "เที่ยวบินใบแรก: ตอบตรง 5 ช่อง ปุ่มดูเที่ยวบินเพิ่มเติมตอบว่าไม่ทราบ",
+        {"head": t_r3["head"], "rows": rows3b},
+        hi_rows=(len(rows3b) - 2, len(rows3b) - 1),
+        post=note("คำถามชุดเดียวกับพรอมต์ ② แต่หน้าเว็บซับซ้อนกว่ามาก `yolo1` จึงใช้เครื่องมือมากกว่า และส่วนที่ไม่ได้กดดู REA บอกไม่ได้"),
+    ))
+
     # หน้า 34: เว็บฝึกหัด vs Google Flights (versus)
     add(S(
-        "เว็บฝึกหัดอ่านง่ายกว่า Google Flights ที่ฝังข้อมูลใน `ds:1` และบีบชื่อในโค้ด",
+        "คำถามชุดเดียวกัน Google Flights ซับซ้อนกว่าเว็บฝึกหัด แต่ REA ตอบได้ทั้งคู่",
         versus(
             "ข้อมูลอยู่ตรงไหนของหน้าเว็บ",
-            ("บทที่ 1 · Google Flights", "ฝังข้อมูลไว้ในชุด ds:1 และบีบชื่อในโค้ด", "อ่านยาก", "งานของบทถัดไป"),
-            ("บทที่ 0 · books.toscrape.com", "ข้อมูลอยู่ในหน้าเว็บตรง ๆ", "อ่านง่าย", "เว็บฝึกหัดที่ใช้ยืนยันว่า REA ใช้ได้จริง"),
-        ) + note("บทที่ 1 ใช้ REA ชุดเดียวกันนี้สืบ Google Flights แล้วสร้างแอป"),
+            ("พรอมต์ ③ · Google Flights", "ฝังข้อมูลไว้ในชุด ds:1 ใน <script> ของหน้า", "ซับซ้อน", "เครื่องมือ REA 5 ตัว"),
+            ("พรอมต์ ② · books.toscrape.com", "ข้อมูลอยู่ในหน้าเว็บตรง ๆ", "อ่านง่าย", "เครื่องมือ REA 3 ตัว"),
+        ) + note("บทที่ 1 ใช้ REA ชุดเดียวกันนี้สืบ Google Flights ต่อจนสร้างแอปของเราเอง"),
         cls="mid",
     ))
 
@@ -522,7 +554,7 @@ def build():
     CTX.update(kicker="สรุปบทที่ 0", group="จบบท")
     # หน้า 35: สรุปหัวใจของบท
     add(S(
-        "จบบทที่ 0 มีครบ 3 อย่าง: เข้าใจทฤษฎี มี REA ใน container และลองใช้กับเว็บฝึกหัดแล้ว",
+        "จบบทที่ 0 มีครบ 3 อย่าง: เข้าใจทฤษฎี มี REA ใน container และลองสืบเว็บจริง 2 เว็บแล้ว",
         '<div style="margin:auto 0">' + '<p class="bigq">ไม่มีโค้ด ไม่ได้แปลว่าไม่มีข้อมูล<br>สิ่งที่ได้คือ<em>ความเข้าใจ</em> ไม่ใช่สำเนาโค้ด</p>'
         + note("Reverse Engineering = สังเกต → วิเคราะห์ → สร้างของเราเอง ยืมแนวคิด ไม่ลอก ไม่เจาะ ไม่แก้") + "</div>",
         cls="",
@@ -542,14 +574,60 @@ def build():
     return E.SL
 
 
+# หน้า "ภาพ + ขั้นตอน": ซ่อนคำอธิบายไว้ก่อนให้ภาพเต็มหน้า กดปุ่ม "คำอธิบาย" (หรือคีย์ N) จึงแสดง
+# (ผู้สอนสั่งเมื่อ 2026-12-10: ภาพอธิบายได้เองอยู่แล้ว ข้อความเยอะทำให้ดูยาก)
+NOTES_CSS = """
+<style id="hidden-notes">
+.slide.notes-off .ex .side{display:none}
+.slide.notes-off .ex .fig{flex:1 1 0}
+.notesbtn{position:absolute;left:72px;bottom:26px;z-index:5;font:600 15px/1 inherit;font-family:inherit;
+  padding:9px 16px;border-radius:8px;border:1px solid #c9d3e3;background:#fff;color:#12305e;cursor:pointer}
+.notesbtn:hover{background:#eef3fb}
+.slide.notes-on .notesbtn{background:#12305e;color:#fff;border-color:#12305e}
+</style>
+"""
+NOTES_JS = """
+<script id="hidden-notes-js">
+(function(){
+  function setup(){
+    document.querySelectorAll('section.slide').forEach(function(s){
+      if(!s.querySelector('.ex .side') || !s.querySelector('.ex .fig')) return;
+      s.classList.add('notes-off');
+      var b=document.createElement('button'); b.className='notesbtn'; b.type='button';
+      b.textContent='คำอธิบาย (N)';
+      b.addEventListener('click',function(e){ e.stopPropagation(); s.classList.toggle('notes-off'); s.classList.toggle('notes-on'); });
+      s.appendChild(b);
+    });
+  }
+  function wait(){ if(document.documentElement.dataset.fitted==='1') setup(); else setTimeout(wait,50); }
+  wait();
+  document.addEventListener('keydown',function(e){
+    if((e.key==='n'||e.key==='N') && !e.ctrlKey && !e.metaKey){
+      var s=document.querySelector('section.slide.active'); var b=s&&s.querySelector('.notesbtn'); if(b) b.click();
+    }
+  });
+})();
+</script>
+"""
+
+
+def add_hidden_notes(path):
+    """ฉีด CSS/JS ซ่อนคำอธิบายลงไฟล์สไลด์ที่สร้างแล้ว (ไม่แก้ slides_engine.py)"""
+    h = open(path, encoding="utf-8").read()
+    assert "</head>" in h and "</body>" in h
+    h = h.replace("</head>", NOTES_CSS + "</head>", 1).replace("</body>", NOTES_JS + "</body>", 1)
+    open(path, "w", encoding="utf-8").write(h)
+
+
 if __name__ == "__main__":
     for st in (sys.stdout, sys.stderr):
         if hasattr(st, "reconfigure"):
             st.reconfigure(encoding="utf-8", errors="replace")
     slides = build()
     # หน้าที่ผู้สอนสั่งตัด (เลขหน้าของเด็ค 36 หน้าฉบับแรก · สั่งเมื่อ 2026-12-10)
-    DROP_PAGES = {2, 4, 11, 19, 21, 22, 23, 25, 26, 27, 28}
-    assert len(slides) == 36, "จำนวนหน้าก่อนตัดเปลี่ยนไป (%d) ตรวจ DROP_PAGES ใหม่" % len(slides)
+    # 9 = T4 (.exe / Ghidra ไม่ใช่เว็บ) · 13 = T6 · หน้า 34 เป็นต้นไปเลื่อนไป 4 หน้าเพราะเพิ่มพรอมต์ ③
+    DROP_PAGES = {2, 4, 9, 11, 13, 19, 21, 22, 23, 25, 26, 27, 28}
+    assert len(slides) == 40, "จำนวนหน้าก่อนตัดเปลี่ยนไป (%d) ตรวจ DROP_PAGES ใหม่" % len(slides)
     slides = [x for i, x in enumerate(slides, 1) if i not in DROP_PAGES]
     # คำที่เบราว์เซอร์ชอบตัดกลางคำ: ใส่ word joiner (U+2060) ให้อยู่บรรทัดเดียวกัน (ไม่แตะหน้าพรอมต์)
     KEEP = ["เครื่องมือ", "ที่สุด", "ชั่วโมง", "นาที", "วินาที"]
@@ -562,3 +640,5 @@ if __name__ == "__main__":
                 x["body"] = x["body"].replace(w, "⁠".join(w))
             x["body"] = re.sub(r"(\d) (นาที|วินาที|ชั่วโมง)", lambda m: m.group(1) + " " + m.group(2), x["body"])
     E.write(slides, out=OUT, title="ทฤษฎี REA + ติดตั้งและทดลองใช้")
+    add_hidden_notes(OUT)
+
