@@ -1,6 +1,22 @@
 # ใช้ REA สืบ Google Flights แล้วสร้างแอปจองตั๋วของเราเอง
 
-## LAB 2 · เปิด Chrome ผ่าน CDP พอร์ต 9222 แล้วเชื่อมต่อ (prompt 1)
+## 🧭 5 ขั้นโคลน Google Flights
+
+![5 ขั้นโคลน Google Flights ด้วย REA 1 เชื่อมต่อ LAB 2 Chrome CDP 9222 2 สำรวจหน้าจอ LAB 3 ได้ flights-snapshot.json 3 วิเคราะห์ JavaScript LAB 4 ได้ code-analysis.json 4 สร้างโคลน LAB 5 SkyThai Mini พอร์ต 5081 5 วัดความเหมือน LAB 6 ไม้บรรทัด 5 อัน ขั้น 1 ถึง 3 อ่านอย่างเดียว ขั้น 4 ถึง 5 สร้างของเราและวัดผล](img/lab1-pipeline.png)
+
+| ขั้น | LAB | ทำอะไร | ได้อะไร (ส่งต่อขั้นถัดไป) | AI ใช้เวลา |
+|---|---|---|---|---|
+| 1 · เชื่อมต่อ | 2 | เปิด Chrome แบบ headless ผ่าน CDP พอร์ต 9222 ให้ REA เข้าถึงแท็บ Google Flights | ยืนยันว่าเข้าถึงแท็บได้ | 22 วินาที |
+| 2 · สำรวจหน้าจอ | 3 | อ่าน accessibility tree + ภาพหน้าจอ (อ่านอย่างเดียว) | `flights-snapshot.json` (22 ใบ) · `ui-evidence.json` | 2 นาที 39 วินาที |
+| 3 · วิเคราะห์ JavaScript | 4 | อ่านสคริปต์ที่หน้าโหลดมาเป็นข้อความ ไม่รัน | `code-analysis.json` (framework, data model, การเรียง) | 5 นาที 40 วินาที |
+| 4 · สร้างโคลน | 5 | สร้าง SkyThai Mini จากหลักฐาน 3 ไฟล์ (Next.js + PostgreSQL) | แอปที่ http://localhost:5081 | 5 นาที 56 วินาที |
+| 5 · วัดความเหมือน | 6 | เทียบกับต้นฉบับด้วยไม้บรรทัด 5 อัน | ตารางคะแนน acceptance · differential · โครงสร้าง · visual diff · เที่ยวบิน | 10 นาที 55 วินาที |
+
+ขั้น 1–3 **อ่านอย่างเดียว** (ไม่คลิก ไม่ล็อกอิน) · ทุกขั้นส่งต่อกันเป็นไฟล์ใน `/workspace/rea-flight` จึงไม่ต้องเปิด Google ซ้ำ
+
+---
+
+## LAB 2 · ขั้น 1 เชื่อมต่อ: เปิด Chrome ผ่าน CDP พอร์ต 9222
 
 > ก่อนเริ่ม: ทำ [บทที่ 0](../00_REA_Theory_Setup/README.md) ให้เสร็จก่อน (ติดตั้ง REA = LAB 1) · บทนี้ **อ่านอย่างเดียว** ไม่คลิก ไม่ล็อกอิน เจอ CAPTCHA ให้หยุด
 
@@ -57,7 +73,7 @@ docker exec -d multi-account-devtool \
 
 ---
 
-## LAB 3 · ตรวจหน้าจอแบบอ่านอย่างเดียว (prompt 2)
+## LAB 3 · ขั้น 2 สำรวจหน้าจอ: เก็บโครงสร้างหน้าและเที่ยวบิน (อ่านอย่างเดียว)
 
 🎯 ให้ REA เก็บโครงสร้างหน้า + เที่ยวบินที่เห็น เป็นไฟล์หลักฐาน (ทฤษฎี บทที่ 0: T5)
 
@@ -134,7 +150,7 @@ docker exec -d multi-account-devtool \
 
 ---
 
-## LAB 4 · วิเคราะห์ JavaScript ที่หน้าโหลดมา (prompt 3)
+## LAB 4 · ขั้น 3 วิเคราะห์ JavaScript: อ่านสคริปต์ที่หน้าโหลดมา
 
 🎯 หาว่าหน้านี้สร้างด้วยอะไร ส่วนไหนทำอะไร ข้อมูล 1 ใบหน้าตาอย่างไร และการเรียงทำงานอย่างไร (ทฤษฎี บทที่ 0: T9)
 
@@ -375,7 +391,7 @@ LAB 3 (ตรวจหน้าจอ) และ LAB 4 (วิเคราะห
 
 ---
 
-## LAB 5 · สร้าง SkyThai Mini แล้วเปิดดู (prompt 4)
+## LAB 5 · ขั้น 4 สร้างโคลน: SkyThai Mini (Next.js + PostgreSQL)
 
 🎯 ให้ yolo1 ใช้หลักฐานทั้งหมดสร้างแอปจองตั๋วจำลองของเราเองด้วย **Next.js (TypeScript) + PostgreSQL** รันด้วย `docker compose` ให้ `cyolo1` สร้างโลโก้และภาพหน้าแรก แล้วเปิดดูบนเครื่องที่ http://localhost:5081
 
@@ -475,7 +491,7 @@ LAB 3 (ตรวจหน้าจอ) และ LAB 4 (วิเคราะห
 
 ---
 
-## LAB 6 · วัด SkyThai Mini ด้วยไม้บรรทัด 5 อัน (prompt 5)
+## LAB 6 · ขั้น 5 วัดความเหมือน: เทียบกับต้นฉบับด้วยไม้บรรทัด 5 อัน
 
 🎯 แอปทำงานได้แล้ว (LAB 5) แต่ **เหมือน Google Flights แค่ไหน?** LAB นี้วัด v1 ด้วย "ไม้บรรทัด" 5 อัน ชุดเดียวกับที่บทที่ 3–4 ใช้วัดทุกเวอร์ชัน ผลจึงเทียบกันได้ตรง ๆ
 
@@ -1031,7 +1047,7 @@ docker compose up -d --build
 ```text
 01_REA_Basics_Flight/
 ├── README.md                     ← ไฟล์นี้
-├── img/                          ← ภาพประกอบ (lab1-1x ไฟล์ json · lab2–6-paste.png · real-skythai-mini-home.png)
+├── img/                          ← ภาพประกอบ (lab1-pipeline 5 ขั้น · lab1-1x ไฟล์ json · lab2–6-paste.png · real-skythai-mini-home.png)
 ├── skythai-mini/                 ← (สร้างใน LAB 5) แอปของเราที่คัดลอกออกจาก container
 └── _solution/
     ├── run/
