@@ -33,7 +33,15 @@ fs.copyFileSync(path.join(ROOT, 'structure', 'original.yml'), path.join(SNAP, 'o
 const src = fs.readFileSync(path.join(ROOT, 'structure', 'compare.mjs'), 'utf8');
 const patched = src.replace("const VERSIONS = ['v1', 'v2', 'v3'];", "const VERSIONS = ['v1'];");
 if (patched === src) throw new Error('compare.mjs เปลี่ยนรูป: หา VERSIONS ไม่เจอ');
-fs.writeFileSync(path.join(OUT, 'compare.mjs'), patched);
+// compare.mjs ตั้ง visualDiff ของ v1 ไว้ที่ค่าบทที่ 3 (27.88) → ใช้ค่าของรอบนี้จาก visual.json แทน (run-all.sh รัน visual ก่อน structure)
+const visualFile = path.join(OUT, '..', 'visual.json');
+let finalSrc = patched;
+if (fs.existsSync(visualFile)) {
+  const v1Visual = Math.round(JSON.parse(fs.readFileSync(visualFile, 'utf8')).percent * 100) / 100;
+  finalSrc = patched.replace(/const VISUAL = \{ v1: [\d.]+,/, `const VISUAL = { v1: ${v1Visual},`);
+  if (finalSrc === patched && !patched.includes(`v1: ${v1Visual},`)) throw new Error('compare.mjs เปลี่ยนรูป: หา VISUAL ไม่เจอ');
+}
+fs.writeFileSync(path.join(OUT, 'compare.mjs'), finalSrc);
 const log = execFileSync(process.execPath, [path.join(OUT, 'compare.mjs')], { encoding: 'utf8' });
 fs.writeFileSync(path.join(OUT, 'compare.log'), log);
 const m = JSON.parse(fs.readFileSync(path.join(OUT, 'metrics.json'), 'utf8')).versions.v1;

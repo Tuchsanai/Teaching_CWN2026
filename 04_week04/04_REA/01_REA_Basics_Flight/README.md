@@ -1,82 +1,16 @@
-# Week 03 · บทที่ 1 · ใช้ REA สืบ Google Flights แล้วสร้างแอปจองตั๋วของเราเอง (Copy & Paste)
+# ใช้ REA สืบ Google Flights แล้วสร้างแอปจองตั๋วของเราเอง
 
-บทนี้เราจะรู้จัก **REA (Reverse Engineer Anything)** เครื่องมือที่ทำให้ AI "สืบ" แอปของคนอื่นได้ โดยไม่ต้องมีโค้ดของเขา
+## LAB 2 · เปิด Chrome ผ่าน CDP พอร์ต 9222 แล้วเชื่อมต่อ (prompt 1)
 
-![บทนี้ทำ 3 ขั้น 1 ดูของเขาแบบอ่านอย่างเดียว เปิด Google Flights ค้นกรุงเทพไปโตเกียว 15 พ.ย. ไม่คลิก ไม่ล็อกอิน 2 ให้ AI สืบ yolo1 ใช้ REA ดูว่าหน้านี้มีเที่ยวบิน 22 ใบ เรียงยังไง ข้อมูล 1 ใบมีอะไร แล้วจดหลักฐาน 3 สร้างของเรา แอป SkyThai Mini เรียงราคาถูกสุดไปแพงสุด ใบแรก 7,635 บาท เป็นข้อมูลจำลอง ยืมแนวคิด ไม่ลอกโค้ด](img/lab1-00a-goal.png)
-*ภาพ 1 · บทนี้ทำอะไร: ดูของเขา → ให้ AI สืบ → สร้างของเรา*
+> ก่อนเริ่ม: ทำ [บทที่ 0](../00_REA_Theory_Setup/README.md) ให้เสร็จก่อน (ติดตั้ง REA = LAB 1) · บทนี้ **อ่านอย่างเดียว** ไม่คลิก ไม่ล็อกอิน เจอ CAPTCHA ให้หยุด
 
-| ขั้น | ทำอะไร | ได้อะไร |
-|---|---|---|
-| 1. ดูของเขา | เปิด Google Flights ค้นเที่ยวบิน กรุงเทพ → โตเกียว เที่ยวเดียว วันที่ 15 ของเดือนหน้า | หน้าผลค้นหาให้ AI สืบ (ดูอย่างเดียว) |
-| 2. ให้ AI สืบ | AI ใช้ REA ส่องหน้าเว็บและโค้ด | หลักฐาน: เที่ยวบิน 22 ใบ · หน้าแบ่งเป็นส่วนอะไร · เรียงยังไง |
-| 3. สร้างของเรา | AI ใช้ความรู้นั้นสร้างแอปจองตั๋วจำลอง | **SkyThai Mini** เรียงเที่ยวบินจากถูกไปแพง เปิดได้บนเครื่องเรา |
+🎯 เปิด Google Flights ใน Chrome แบบ headless ที่เปิด **CDP (Chrome DevTools Protocol)** ไว้ที่พอร์ต **9222** แล้วให้ REA ทดสอบ **การเชื่อมต่อเท่านั้น** (ทฤษฎี บทที่ 0: T10)
 
-![ใครทำอะไร เราวางพรอมต์และอ่านผล Claude Code Desktop บนเครื่องเรารับพรอมต์แล้วส่งงานเข้า container yolo1 ใน container ทำงานจริง สืบเว็บด้วย REA และสร้างแอป SkyThai Mini แล้วส่งผลลัพธ์และแอปกลับมาเปิดบนเครื่องเรา เราไม่ต้องพิมพ์คำสั่งเอง](img/lab1-00b-who-does-what.png)
-*ภาพ 2 · ใครทำอะไร: เราแค่วางพรอมต์ ที่เหลือ AI ทำ*
-
-| ใคร | อยู่ที่ไหน | หน้าที่ |
-|---|---|---|
-| **เรา** | หน้าจอเรา | วางพรอมต์ แล้วอ่านผล |
-| **Claude Code Desktop** | บนเครื่องเรา | รับพรอมต์ แล้วส่งงานเข้า container |
-| **`yolo1`** (AI อีกตัว) | ใน container `multi-account-devtool` | ทำงานจริง: สืบเว็บด้วย REA และสร้างแอป |
-
-> 📚 **ต้องทำ [บทที่ 0 · ทฤษฎี REA + ติดตั้ง](../00_REA_Theory_Setup/README.md) ก่อน** (container พร้อม และติดตั้ง REA แล้ว) · ตรงไหนเขียนว่า "ทฤษฎี: T…" ให้เปิดดูในบทที่ 0
-
-> ⚠️ บทนี้ **ดู Google Flights อย่างเดียว** ไม่คลิก ไม่ล็อกอิน ไม่ลอกโลโก้หรือโค้ด เจอ CAPTCHA ให้หยุด
-
----
-
-## 🗺️ เส้นทาง LAB
-
-ก่อนลงมือ ดู 3 ภาพนี้ให้เข้าใจภาพรวม: **ไปไหนบ้าง** · **พรอมต์ทำงานยังไง** · **ผลส่งต่อกันยังไง**
-
-### ภาพ 1 · แผนที่การเดินทาง LAB 0 → 5
-
-![เส้นทาง LAB 0 ถึง 5 แบ่ง 3 โซน เตรียมของ LAB 0 เตรียม container LAB 1 ติดตั้ง REA สืบแบบอ่านอย่างเดียว LAB 2 เชื่อมต่อ Chrome 9222 ใช้ 22 วินาที LAB 3 ตรวจหน้าจอ ได้ flights-snapshot.json และ ui-evidence.json ใช้ 2 นาที 39 วินาที LAB 4 วิเคราะห์ JavaScript ได้ code-analysis.json ใช้ 5 นาที 40 วินาที สร้างของเรา LAB 5 สร้าง SkyThai Mini ที่ localhost:5081 ใช้ 5 นาที 56 วินาที](img/lab1-r01-journey.png)
-*เตรียมของ (LAB 1 ทำไปแล้วในบทที่ 0) → สืบแบบอ่านอย่างเดียว (LAB 2–4) → สร้างของเรา (LAB 5) · บทนี้ต่อด้วย LAB 6 วัดผล*
-
-| โซน | LAB | ทำอะไร | ได้อะไร | AI ใช้เวลา (รันจริง) |
-|---|---|---|---|---|
-| ⚙️ เตรียมของ | 1 | ติดตั้ง REA + ลองสืบเว็บฝึกหัด → **อยู่ใน [บทที่ 0](../00_REA_Theory_Setup/README.md)** | ห้องทดลองพร้อม · ทุกบัญชีเห็น REA | — |
-| 👁️ สืบ (อ่านอย่างเดียว) | 2 | เปิด Chrome แล้วเชื่อมต่อ | เห็นแท็บ Google Flights | 22 วินาที |
-| | 3 | ตรวจหน้าจอ | ข้อมูลเที่ยวบิน 22 ใบ + หน้าจอมีอะไร | 2 นาที 39 วินาที |
-| | 4 | วิเคราะห์ JavaScript | เบื้องหลังหน้าเว็บ + แนวทางสร้างเอง | 5 นาที 40 วินาที |
-| 🔨 สร้างของเรา | 5 | สร้าง SkyThai Mini | แอปจองตั๋วที่ http://localhost:5081 | 5 นาที 56 วินาที |
-| 📏 วัดผล | 6 | วัด SkyThai Mini ด้วยไม้บรรทัด 5 อัน | ตารางผลทดสอบ acceptance · differential · โครงสร้าง · visual diff · เที่ยวบิน | 10 นาที 55 วินาที |
-
-### ภาพ 2 · พรอมต์ 1 อันมี 2 ชั้น
-
-![พรอมต์ 1 อัน มี 2 ชั้น ชั้นนอกบนเส้น --- เช่น เปิด Chrome พอร์ต 9222 และส่งงานด้านล่างให้ yolo1 ทำ ส่งให้ Claude Code Desktop บน Windows ทำงานเตรียม ชั้นในใต้เส้น --- เช่น ตรวจหน้า Google Flights แบบอ่านอย่างเดียว ส่งผ่าน docker exec เข้า container ให้ yolo1 -p ทำ แล้วคำตอบของ yolo1 กลับมาที่เรา](img/lab1-r02-two-layers.png)
-*เราวางทั้งก้อนครั้งเดียว Claude Code แยกส่งให้เอง*
-
-| ชั้น | อยู่ตรงไหนในพรอมต์ | ใครทำ | ตัวอย่าง |
-|---|---|---|---|
-| **ชั้นนอก** | บนเส้น `---` | Claude Code Desktop (บนเครื่องเรา) | "เปิด Chrome พอร์ต 9222" · "ส่งงานด้านล่างให้ yolo1 ทำ" |
-| **ชั้นใน** | ใต้เส้น `---` | `yolo1` ใน container | "ตรวจหน้า Google Flights แบบอ่านอย่างเดียว…" |
-
-💡 เราแค่ **คัดลอกทั้งก้อนแล้ววางครั้งเดียว** ไม่ต้องแยกเอง
-
-### ภาพ 3 · ผลของแต่ละ LAB ส่งต่อเป็นไฟล์
-
-![การวิ่งผลัดของไฟล์ในโฟลเดอร์ /workspace/rea-flight LAB 2 ส่งต่อผลว่าเชื่อมต่อได้ LAB 3 ส่งต่อ flights-snapshot.json ui-evidence.json viewport.png LAB 4 ส่งต่อ code-analysis.json LAB 5 อ่านทุกไฟล์แล้วสร้าง skythai-mini แล้วคัดลอกออกมาที่ Windows เปิดที่ localhost:5081](img/lab1-r03-files-relay.png)
-*เหมือนวิ่งผลัด: ไฟล์คือไม้ผลัด LAB ถัดไปอ่านไฟล์ของ LAB ก่อน จึงไม่ต้องเปิด Google ซ้ำ*
-
-| LAB | ส่งไม้ผลัดอะไรต่อ | ใครรับไปใช้ |
-|---|---|---|
-| 2 | ยืนยันว่าเชื่อมต่อแท็บ Google Flights ได้ | LAB 3 |
-| 3 | `flights-snapshot.json` (เที่ยวบิน 22 ใบ) · `ui-evidence.json` (หน้าจอมีอะไร) · `viewport.png` (ภาพหน้าจอ) | LAB 4 และ LAB 5 |
-| 4 | `code-analysis.json` (เบื้องหลังหน้าเว็บ + แนวทางสร้างเอง) | LAB 5 |
-| 5 | แอป `skythai-mini/` → คัดลอกออกมาเปิดบน Windows | เรา 🎉 |
-
-(ข้างในแต่ละไฟล์มีอะไร ดูหัวข้อ 📦 หลัง LAB 4)
-
-> 🔒 ผลจริงทุกพรอมต์อยู่ใน [`_solution/run/`](_solution/run/) ลองทำเองก่อน แล้วค่อยเปิดเทียบ
-
----
-
-## LAB 2 · เปิด Chrome พอร์ต 9222 แล้วเชื่อมต่อ (prompt 1)
-
-🎯 เปิด Google Flights ใน Chrome ที่ REA เข้าถึงได้ แล้วทดสอบ **แค่การเชื่อมต่อ** (ทฤษฎี บทที่ 0: T10)
+| ศัพท์ | ความหมาย |
+|---|---|
+| headless | Chrome ที่ทำงานโดยไม่แสดงหน้าต่าง |
+| CDP พอร์ต 9222 | ช่องทางให้โปรแกรมภายนอก (REA) อ่านและสั่งงานเบราว์เซอร์ |
+| target | แท็บหรือส่วนประกอบของเบราว์เซอร์ที่ CDP มองเห็น |
 
 ![หน้าต่าง Claude Code Desktop วางพรอมต์ LAB 2 เปิด Chrome พอร์ต 9222 และส่ง prompt 1 ให้ yolo1 ไว้ในช่องข้อความ กรอบสีแดง](img/lab2-paste.png)
 *วางพรอมต์ LAB 2*
@@ -85,13 +19,21 @@
 
 ```text
 ใน container multi-account-devtool ช่วยทำ 2 อย่าง
-1. เปิด Chrome แบบ headless พร้อม --remote-debugging-port=9222 (ใช้ Chrome ใน /ms-playwright) ไปที่ Google Flights ค้นหาเที่ยวบิน กรุงเทพ → โตเกียว เที่ยวเดียว วันที่ 15 ของเดือนหน้า ภาษาไทย สกุลเงินบาท
-2. สร้างโฟลเดอร์ /workspace/rea-flight แล้วส่งงานด้านล่างให้ yolo1 ทำ (yolo1 -p) แล้วแสดงคำตอบของ yolo1 ให้ฉันดู
+1. เปิด Chrome แบบ headless (ตัวที่มากับ Playwright) โดยเปิด CDP ที่พอร์ต 9222 ให้ค้างไว้ แล้วค้นหาเที่ยวบินใน Google Flights: กรุงเทพ → โตเกียว เที่ยวเดียว วันที่ 15 ของเดือนหน้า ภาษาไทย สกุลเงินบาท
+2. สร้างโฟลเดอร์ /workspace/rea-flight แล้วส่งงานใต้เส้นให้ yolo1 ทำ (yolo1 -p) และแสดงคำตอบให้ฉันดู
 ---
-ใช้ REA MCP เชื่อมต่อ Chrome ที่ http://127.0.0.1:9222 แล้วแสดงรายการแท็บที่เปิดอยู่
-หาแท็บ Google Flights (ผลค้นหาเที่ยวบิน กรุงเทพ → โตเกียว)
-ยังไม่ต้องตรวจหรือแก้อะไร แค่บอกว่าเข้าถึงแท็บนี้ได้ไหม ตอบเป็นตาราง
+ใช้ REA MCP เชื่อมต่อ CDP ที่ http://127.0.0.1:9222 แล้วหาแท็บผลค้นหา Google Flights (กรุงเทพ → โตเกียว)
+อ่านอย่างเดียว ยังไม่ต้องตรวจเนื้อหา แค่บอกว่าเข้าถึงแท็บนี้ได้ไหม
+ตอบเป็นตาราง: Target ID | ชื่อแท็บ | origin | เข้าถึงได้ไหม
 ```
+
+✅ **ผลจริง** (yolo1 ใช้เวลา **22 วินาที**) เชื่อมต่อได้ และเจอแท็บ Google Flights · เบราว์เซอร์ HeadlessChrome 155 (CDP 1.3)
+
+| Target ID | ชื่อแท็บ | Origin | เข้าถึงได้ไหม |
+|---|---|---|---|
+| `A4C056B802BF14B09D2695173957DEE9` | กรุงเทพมหานคร ไปยัง โตเกียว \| Google Flights | `https://www.google.com` | ✅ ได้ |
+
+ไฟล์เต็ม: [`_solution/run/out-p1.md`](_solution/run/out-p1.md)
 
 <details>
 <summary>เบื้องหลัง: คำสั่ง Chrome ที่ถูกรันจริงใน container</summary>
@@ -104,32 +46,14 @@ docker exec -d multi-account-devtool \
   "https://www.google.com/travel/flights?q=Flights%20from%20Bangkok%20to%20Tokyo%20on%202026-11-15%20one%20way&hl=th&gl=TH&curr=THB"
 ```
 
-`-d` = รันเบื้องหลัง Chrome จึงเปิดค้างไว้ให้ LAB 3–4 ใช้ต่อ · วันที่ในลิงก์ถูกคำนวณจาก "วันที่ 15 ของเดือนหน้า" (รันวันที่ 31 ต.ค. 2026 → 2026-11-15)
+`-d` = รันเบื้องหลัง Chrome จึงค้างไว้ให้ LAB 3–4 ใช้ต่อ · วันที่คำนวณจาก "วันที่ 15 ของเดือนหน้า" (รัน 31 ต.ค. 2026 → 2026-11-15)
 
 </details>
 
-✅ **ผลจริง** (yolo1 ใช้เวลา **22 วินาที**) เชื่อมต่อ Chrome ผ่าน REA ได้ และเจอแท็บ Google Flights
-
-**เบราว์เซอร์:** HeadlessChrome 155.0.8059.12 (CDP 1.3)
-
-| # | Target ID | ชื่อแท็บ | Origin | เข้าถึงได้ไหม |
-|---|---|---|---|---|
-| 1 | `A4C056B802BF14B09D2695173957DEE9` | กรุงเทพมหานคร ไปยัง โตเกียว \| Google Flights | `https://www.google.com` | ✅ ได้ |
-
-| รายการ | ค่า |
-|---|---|
-| เส้นทาง | กรุงเทพ → โตเกียว |
-| วันเดินทาง | 15 พ.ย. 2026 (เที่ยวเดียว) |
-| ภาษา / ประเทศ / สกุลเงิน | th / TH / THB |
-
-ไฟล์เต็ม: [`_solution/run/out-p1.md`](_solution/run/out-p1.md)
-
 👀 **สังเกต**
-- มี `page` **1 แท็บ** + target อื่นอีก **3 ตัว** ที่ไม่ใช่ page (yolo1 ไม่แสดงในตาราง) → ตรงกับ T10
-- ค่า "attached" = **ไม่ทราบ** yolo1 บอกตรง ๆ ไม่เดา นี่คือนิสัยที่ดี
-- yolo1 **ไม่ได้แตะเนื้อหาหน้าเว็บ** ตามที่สั่ง
-- ถ้าได้ผลว่า "เชื่อมต่อไม่ได้" ส่วนใหญ่เพราะ Chrome ยังไม่ได้เปิด หรือปิดไปแล้ว → ให้ Claude Code เช็กด้วย `curl http://127.0.0.1:9222/json/version` **ใน container**
-- ถ้าหน้าแสดง CAPTCHA หรือหน้า "ยืนยันว่าไม่ใช่โปรแกรม" **ให้หยุด** ห้ามหลบ (ดูกติกาจริยธรรม)
+- CDP เห็น target แบบ `page` 1 แท็บ และ target อื่นอีก 3 ตัว (yolo1 ไม่แสดง) → ตรงกับ T10
+- yolo1 ตอบค่า "attached" ว่า **ไม่ทราบ** แทนการเดา และไม่แตะเนื้อหาหน้าเว็บ
+- เชื่อมต่อไม่ได้ ส่วนใหญ่เพราะ Chrome ยังไม่เปิดหรือปิดไปแล้ว → ให้ Claude Code ตรวจ `http://127.0.0.1:9222/json/version` ใน container
 
 ---
 
@@ -161,7 +85,7 @@ docker exec -d multi-account-devtool \
 | `flights-snapshot.json` | เที่ยวบิน **22 ใบ** (ยอดนิยม 3 + อื่น ๆ 19) |
 | `evidence/ui-evidence.json` | โครงสร้างหน้า สัญญาณเทคโนโลยี `evidence_id` และ sha256 ของไฟล์ |
 | `evidence/viewport.png` | ภาพหน้าจอ 1366×857 |
-| `evidence/rea-evidence-bundle.json` | bundle ดิบจาก REA |
+| `evidence/rea-evidence-bundle.json` | bundle ดิบจาก REA (อยู่ใน container เท่านั้น ไม่ได้เก็บใน `_solution/`) |
 
 ![ภาพหน้าจอ Google Flights ที่ REA ถ่ายจาก Chrome แบบ headless ผลค้นหาเที่ยวบินกรุงเทพไปโตเกียว 15 พฤศจิกายน ภาษาไทย แท็บ ดีที่สุด ถูกเลือกอยู่ และแท็บ ถูกที่สุด แสดงราคาเริ่มต้น 7,635 บาท](_solution/run/evidence/viewport.png)
 *ภาพจริงจาก `capture_web_screenshot` (เฉพาะส่วนที่เห็นบนจอ 1366×857) · ใช้เพื่อการเรียนเท่านั้น*
@@ -297,9 +221,9 @@ LAB 3 (ตรวจหน้าจอ) และ LAB 4 (วิเคราะห
 
 | ไฟล์ | ตอบคำถาม | ได้จาก | ขนาด | กลุ่มข้อมูลหลัก (ชั้นบนสุด) |
 |---|---|---|---:|---|
-| [`flights-snapshot.json`](_solution/run/flights-snapshot.json) | เที่ยวบินมีอะไรบ้าง | LAB 3 | 21 KB | `captured_at` · `page` · `query` · `sort` · `count` · `notes` · `flights` |
-| [`evidence/ui-evidence.json`](_solution/run/evidence/ui-evidence.json) | หน้าจอแบ่งเป็นส่วนอะไร | LAB 3 | 8 KB | `method` · `target` · `evidence_records` · `files` · `ui_structure` · `technology_signals` · `limitations` |
-| [`evidence/code-analysis.json`](_solution/run/evidence/code-analysis.json) | JavaScript บอกอะไร | LAB 4 | 27 KB | `target` · `method` · `coverage` · `findings` · `artifacts` · `safety` |
+| [`flights-snapshot.json`](_solution/run/flights-snapshot.json) | เที่ยวบินมีอะไรบ้าง | LAB 3 | 27 KB | `captured_at` · `page` · `query` · `sort` · `count` · `notes` · `flights` |
+| [`evidence/ui-evidence.json`](_solution/run/evidence/ui-evidence.json) | หน้าจอแบ่งเป็นส่วนอะไร | LAB 3 | 11 KB | `method` · `target` · `evidence_records` · `files` · `ui_structure` · `technology_signals` · `limitations` |
+| [`evidence/code-analysis.json`](_solution/run/evidence/code-analysis.json) | JavaScript บอกอะไร | LAB 4 | 34 KB | `target` · `method` · `coverage` · `findings` · `artifacts` · `safety` |
 
 ทั้ง 3 ไฟล์มี `schema` บรรทัดแรก (เช่น `rea-flight/flights-snapshot@1`) = ป้ายบอกว่าไฟล์นี้เป็นแบบไหน รุ่นที่เท่าไร
 
@@ -416,7 +340,7 @@ LAB 3 (ตรวจหน้าจอ) และ LAB 4 (วิเคราะห
 `not_run` บอกตรง ๆ อีก 3 อย่างที่ **ไม่ได้ทำ** เช่น ไม่ได้ดึง source map · ไม่ได้วัดว่าโค้ดส่วนไหนถูกรันจริง
 
 **ชั้น 2 · `coverage`: ตรวจครบแค่ไหน**
-- ตรวจได้ **28 สคริปต์** (จาก `www.gstatic.com`)
+- ตรวจได้ **28 สคริปต์**: จาก `www.gstatic.com` 22 ตัว และ inline จาก `www.google.com` 6 ตัว
 - **82 สคริปต์ไม่มี URL บอกที่มา** → ถูกตัดออก ไม่ได้ตรวจ
 - โค้ดที่โหลดทีหลัง (เช่นหน้ารายละเอียด/หน้าจอง) ไม่อยู่ในรอบนี้
 - → ถ้าไฟล์นี้บอกว่า "ไม่พบ" ให้อ่านว่า "ไม่พบใน 28 สคริปต์ที่ตรวจ" (**หาไม่เจอ ≠ ไม่มี**)
@@ -866,7 +790,7 @@ $$
 - **4 จาก 5 ค่าตรงกับบทที่ 3–4 เป๊ะ** → ชุดทดสอบ **วัดซ้ำได้** ใครรันก็ได้เลขเดิม
 - **visual diff ไวต่อการเลื่อนแม้แค่บรรทัดเดียว** และ v1 ที่ไม่มีฟอร์มค้นหาเลยยัง "เหมือน" 72% (พื้นขาวตรงกับพื้นขาว) → ต้องดูคู่กับ ③ โครงสร้างหน้า (3.8%) เสมอ
 - เครื่องมือบางไฟล์ของบทที่ 4 ต้องใช้ต้นฉบับแช่แข็ง (ไม่ได้เก็บไว้เพราะมี cookie) yolo1 จึงเขียนตัวแทนที่ **ไม่ต่อ Google และไม่แก้เกณฑ์** แล้วจดเหตุผลไว้ใน `NOTES.md`
-- **รันซ้ำได้ด้วยคำสั่งเดียว:** `measure/run-all.sh` (ผลแต่ละรอบเก็บแยกโฟลเดอร์ตามเวลา)
+- **รันซ้ำได้ด้วยคำสั่งเดียว:** `measure/run-all.sh` (ใน container ผลแต่ละรอบเก็บแยกที่ `measure/results/<เวลา>/` และ `results/latest` ชี้รอบล่าสุด · ใน `_solution/measure/results/` เก็บไว้เฉพาะรอบ 1 พ.ย. 2569 แบบไม่มีโฟลเดอร์เวลา)
 
 ไฟล์เต็ม: [`_solution/run/out-p5.md`](_solution/run/out-p5.md) · ชุดเครื่องมือ + ผล [`_solution/measure/`](_solution/measure/) · สรุป [`SUMMARY.md`](_solution/measure/results/SUMMARY.md) · เหตุผลที่ต่าง [`NOTES.md`](_solution/measure/results/NOTES.md)
 
@@ -1107,14 +1031,14 @@ docker compose up -d --build
 ```text
 01_REA_Basics_Flight/
 ├── README.md                     ← ไฟล์นี้
-├── img/                          ← ภาพประกอบ (lab1-00 ภาพรวม · lab1-r* เส้นทาง LAB · lab1-1x ไฟล์ json · lab2–6-paste.png · real-skythai-mini-home.png)
+├── img/                          ← ภาพประกอบ (lab1-1x ไฟล์ json · lab2–6-paste.png · real-skythai-mini-home.png)
 ├── skythai-mini/                 ← (สร้างใน LAB 5) แอปของเราที่คัดลอกออกจาก container
 └── _solution/
     ├── run/
     │   ├── p1.txt … p5.txt       ← พรอมต์ชั้นในที่ส่งให้ yolo1
     │   ├── out-p1.md … out-p5.md ← คำตอบจริงของ yolo1
     │   ├── flights-snapshot.json ← เที่ยวบิน 22 ใบ (31 ต.ค. 2569)
-    │   └── evidence/             ← ui-evidence.json · code-analysis.json · viewport.png · bundle ดิบ
+    │   └── evidence/             ← ui-evidence.json · code-analysis.json · viewport.png · rea-evidence-bundle-code.json (bundle ดิบของ LAB 4)
     ├── skythai-mini/             ← SkyThai Mini ฉบับเฉลย · docker compose up -d --build → http://localhost:5081
     │   ├── Dockerfile · docker-compose.yml  ← web (5081) + db (postgres:16-alpine)
     │   ├── db/ · data/ · scripts/          ← SQL ตอนเริ่ม · snapshot · สคริปต์สร้าง seed

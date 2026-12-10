@@ -47,11 +47,11 @@ cp -r accept/results.json accept/REPORT.md accept/screenshots accept/evidence ac
 # 2) differential 8 สถานการณ์ — เฉลยแช่แข็ง + scenarios.mjs/compare เดิม
 step diff node --import ./runner/stub-frozen.mjs runner/diff-v1.mjs "$R" "$BASE_URL"
 
+# 4) visual diff 1366×900 เทียบ visual/reference.png (pixelmatch threshold 0.1) — รันก่อนข้อ 3 เพราะข้อ 3 ใช้ visual.json ของรอบนี้
+step visual node runner/visual-v1.cjs "$R" "$BASE_URL"
+
 # 3) โครงสร้างหน้า — ariaSnapshot หน้าแรก + structure/compare.mjs (Jaccard + 38 องค์ประกอบสำคัญ)
 step structure node runner/structure-v1.mjs "$R" "$BASE_URL"
-
-# 4) visual diff 1366×900 เทียบ visual/reference.png (pixelmatch threshold 0.1)
-step visual node runner/visual-v1.cjs "$R" "$BASE_URL"
 
 # 5) เที่ยวบินทั้งหมดที่แอปแสดงได้
 step flights node runner/flights-v1.mjs "$R" "$BASE_URL"
