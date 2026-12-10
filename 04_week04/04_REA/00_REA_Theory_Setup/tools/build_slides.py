@@ -548,7 +548,7 @@ if __name__ == "__main__":
             st.reconfigure(encoding="utf-8", errors="replace")
     slides = build()
     # หน้าที่ผู้สอนสั่งตัด (เลขหน้าของเด็ค 36 หน้าฉบับแรก · สั่งเมื่อ 2026-12-10)
-    DROP_PAGES = {2, 4, 11, 19, 21, 22, 23, 26, 27, 28}
+    DROP_PAGES = {2, 4, 11, 19, 21, 22, 23, 25, 26, 27, 28}
     assert len(slides) == 36, "จำนวนหน้าก่อนตัดเปลี่ยนไป (%d) ตรวจ DROP_PAGES ใหม่" % len(slides)
     slides = [x for i, x in enumerate(slides, 1) if i not in DROP_PAGES]
     # คำที่เบราว์เซอร์ชอบตัดกลางคำ: ใส่ word joiner (U+2060) ให้อยู่บรรทัดเดียวกัน (ไม่แตะหน้าพรอมต์)
