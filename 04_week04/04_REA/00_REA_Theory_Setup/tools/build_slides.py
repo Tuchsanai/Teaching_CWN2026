@@ -560,14 +560,12 @@ def build():
         cls="",
     ))
 
-    # หน้า 36: จบบทที่ 0
+    # หน้า 36: จบเนื้อหา (ผู้สอนสั่งให้เหลือแค่ข้อความนี้ · 2026-12-10)
     CTX.update(kicker="", group="จบบท")
     add(E.divider(
-        "จบบทที่ 0",
-        "พร้อมแล้ว → บทที่ 1 · ใช้ REA สืบ Google Flights แล้วสร้างแอป",
-        '<p>อ่านเพิ่มเติม: <a href="README.md" target="_blank" rel="noopener">README.md ของบทนี้</a>'
-        ' · ถัดไป: <a href="../01_REA_Basics_Flight/README.md" target="_blank" rel="noopener">บทที่ 1 · ใช้ REA สืบ Google Flights แล้วสร้างแอป</a></p>'
-        '<p>แหล่งที่มาทฤษฎี: Code With Aarohi · REA MCP Explained + Live Demo · REA: <code>github.com/morluto/rea</code> (npm <code>rea-agents</code>)</p>',
+        "จบเนื้อหา",
+        "ใช้ REA สืบ Google Flights และสร้างแอป",
+        "",
         "images/slides/s03-closing.jpg",
     ))
 
@@ -626,7 +624,7 @@ if __name__ == "__main__":
     slides = build()
     # หน้าที่ผู้สอนสั่งตัด (เลขหน้าของเด็ค 36 หน้าฉบับแรก · สั่งเมื่อ 2026-12-10)
     # 9 = T4 (.exe / Ghidra ไม่ใช่เว็บ) · 13 = T6 · หน้า 34 เป็นต้นไปเลื่อนไป 4 หน้าเพราะเพิ่มพรอมต์ ③
-    DROP_PAGES = {2, 4, 9, 11, 13, 19, 21, 22, 23, 25, 26, 27, 28}
+    DROP_PAGES = {2, 4, 9, 11, 13, 19, 21, 22, 23, 25, 26, 27, 28, 33, 38, 39}
     assert len(slides) == 40, "จำนวนหน้าก่อนตัดเปลี่ยนไป (%d) ตรวจ DROP_PAGES ใหม่" % len(slides)
     slides = [x for i, x in enumerate(slides, 1) if i not in DROP_PAGES]
     # คำที่เบราว์เซอร์ชอบตัดกลางคำ: ใส่ word joiner (U+2060) ให้อยู่บรรทัดเดียวกัน (ไม่แตะหน้าพรอมต์)
