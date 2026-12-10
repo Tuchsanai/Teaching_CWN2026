@@ -523,9 +523,9 @@ def build():
     # หน้า 35: สรุปหัวใจของบท
     add(S(
         "จบบทที่ 0 มีครบ 3 อย่าง: เข้าใจทฤษฎี มี REA ใน container และลองใช้กับเว็บฝึกหัดแล้ว",
-        '<p class="bigq">ไม่มีโค้ด ไม่ได้แปลว่าไม่มีข้อมูล<br>สิ่งที่ได้คือ<em>ความเข้าใจ</em> ไม่ใช่สำเนาโค้ด</p>'
-        + note("Reverse Engineering = สังเกต → วิเคราะห์ → สร้างของเราเอง ยืมแนวคิด ไม่ลอก ไม่เจาะ ไม่แก้"),
-        cls="mid",
+        '<div style="margin:auto 0">' + '<p class="bigq">ไม่มีโค้ด ไม่ได้แปลว่าไม่มีข้อมูล<br>สิ่งที่ได้คือ<em>ความเข้าใจ</em> ไม่ใช่สำเนาโค้ด</p>'
+        + note("Reverse Engineering = สังเกต → วิเคราะห์ → สร้างของเราเอง ยืมแนวคิด ไม่ลอก ไม่เจาะ ไม่แก้") + "</div>",
+        cls="",
     ))
 
     # หน้า 36: จบบทที่ 0
@@ -551,7 +551,14 @@ if __name__ == "__main__":
     DROP_PAGES = {2, 4, 11, 19, 21, 22, 23, 26, 27, 28}
     assert len(slides) == 36, "จำนวนหน้าก่อนตัดเปลี่ยนไป (%d) ตรวจ DROP_PAGES ใหม่" % len(slides)
     slides = [x for i, x in enumerate(slides, 1) if i not in DROP_PAGES]
-    for x in slides:                       # พรอมต์: ตัวอักษรเล็กลง อ่านง่ายขึ้น
-        if x.get("cls") == "pslide":
+    # คำที่เบราว์เซอร์ชอบตัดกลางคำ: ใส่ word joiner (U+2060) ให้อยู่บรรทัดเดียวกัน (ไม่แตะหน้าพรอมต์)
+    KEEP = ["เครื่องมือ", "ที่สุด", "ชั่วโมง", "นาที", "วินาที"]
+    for x in slides:
+        if x.get("cls") == "pslide":       # พรอมต์: ตัวอักษรเล็กลง อ่านง่ายขึ้น
             x["maxfs"] = 0.95
+            continue
+        if "body" in x:
+            for w in KEEP:
+                x["body"] = x["body"].replace(w, "⁠".join(w))
+            x["body"] = re.sub(r"(\d) (นาที|วินาที|ชั่วโมง)", lambda m: m.group(1) + " " + m.group(2), x["body"])
     E.write(slides, out=OUT, title="ทฤษฎี REA + ติดตั้งและทดลองใช้")
