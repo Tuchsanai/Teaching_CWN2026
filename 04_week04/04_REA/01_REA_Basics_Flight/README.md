@@ -1,5 +1,7 @@
 # ใช้ REA สืบ Google Flights แล้วสร้างแอปจองตั๋วของเราเอง
 
+🎞️ **สไลด์ประกอบการสอน:** [01_REA_Basics_Flight_Slides.html](01_REA_Basics_Flight_Slides.html)
+
 ## 🧭 5 ขั้นโคลน Google Flights
 
 ![5 ขั้นโคลน Google Flights ด้วย REA 1 เชื่อมต่อ LAB 2 Chrome CDP 9222 2 สำรวจหน้าจอ LAB 3 ได้ flights-snapshot.json 3 วิเคราะห์ JavaScript LAB 4 ได้ code-analysis.json 4 สร้างโคลน LAB 5 SkyThai Mini พอร์ต 5081 5 วัดความเหมือน LAB 6 ไม้บรรทัด 5 อัน ขั้น 1 ถึง 3 อ่านอย่างเดียว ขั้น 4 ถึง 5 สร้างของเราและวัดผล](img/lab1-pipeline.png)
