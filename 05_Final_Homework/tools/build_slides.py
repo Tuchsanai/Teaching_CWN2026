@@ -8,7 +8,7 @@
 - ภาพอธิบายและขั้นตอนข้างภาพ: tools/slides_figures.py (ภาพอยู่ที่ image/slides/)
 - ภาพปกของโจทย์ ภาพตัวอย่างข้อมูลจริง และแผนภาพระบบ: ภาพเดิมของการบ้าน (image/ และ problems/image/)
 """
-import os, re, sys
+import html, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import slides_engine as E
@@ -154,12 +154,72 @@ def build():
     add(E.hero(CTX["kicker"], "งานรายบุคคล ตรวจจากหลักฐานใน GitHub เท่านั้น", photo("p07-grading"), [
         ("ข้อที่ต้องส่งต่อ 1 คน", "2", "แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ ผู้สอนสุ่มให้", ""),
         ("คะแนนเต็ม", "100", "เฉลี่ยของ 2 ข้อ · แต่ละข้อตรวจ 7 หมวด: A · B · M · C · D · V · E", ""),
-        ("ครั้งที่ผู้ตรวจเช่า GPU", "0", "ผู้ตรวจไม่เช่า Vast.ai และไม่รันโมเดล", "")],
+        ],
         post=note("หลักฐานไม่ครบ = ไม่ได้คะแนนหัวข้อนั้น ไม่มีการให้คะแนนจากคำอธิบายแทนหลักฐาน", label="กติกาข้อแรก")))
     add(nfig("n27-assign"))
+    rm = codes("README.md ของ repository ที่ส่ง")
+    cols = "".join('<div class="col"><p><code>cwn-id3-track-%s/README.md</code> · แทร็ก %s</p>%s</div>'
+                   % (k.lower(), k, E.pre_html(c["text"], "text")) for k, c in zip("AB", rm))
+    add(E.slide("README.md ของทั้ง 2 repository: ชื่อ-นามสกุลของพนักงาน และข้อที่ทำทั้ง 2 แทร็ก",
+                '<p>ตัวอย่าง: พนักงานเลขผู้สอบ 3 ได้ข้อ 7 SiteGate (แทร็ก A) และข้อ 4 ShopSnap (แทร็ก B)</p>'
+                '<div class="cols">%s</div>' % cols +
+                note("ข้อความเหมือนกันทั้ง 2 repository ต่างกันแค่บรรทัด \"repository นี้\" · ชื่อ-นามสกุลและรหัสพนักงานตรงกับทะเบียนพนักงาน · "
+                     "ข้อของแทร็ก A และแทร็ก B ตรงกับผลสุ่มที่ประกาศในวัน T0", label="กติกา")))
+    # โจทย์ 10 ข้อ (แทร็ก A 4 · แทร็ก B 6) ต่อจากหน้าวิธีส่ง README.md ทันที
+    # ภาพและคำอธิบายของแต่ละข้ออ่านจากตารางภาพของ README (ช่อง <td> ละ 1 ข้อ)
+    readme = open("README.md", encoding="utf-8").read()
+    cells = {}
+    for c in re.findall(r"<td[^>]*>(.*?)</td>", readme, re.S):
+        img = re.search(r'<img src="([^"]+)"', c)
+        num = re.search(r"<h3>.*?ข้อ (\d+) · ", c)
+        model = re.search(r"<b>แทร็ก ([AB])</b> · ([^<]+)<br>", c)
+        if img and num and model:
+            cells[int(num.group(1))] = {"img": img.group(1), "track": model.group(1), "model": model.group(2).strip()}
+
+    def problem_grid(track, ncols):
+        items = []
+        for p in probs:
+            c = cells[p["n"]]
+            if c["track"] != track:
+                continue
+            items.append(
+                '<div><img src="%s" alt="ภาพจำลองของโจทย์ข้อ %d %s" style="width:100%%;height:%dpx;object-fit:cover;border-radius:8px">'
+                '<p style="margin:.35em 0 0"><b>ข้อ %d · %s</b></p>'
+                '<p style="margin:.1em 0 0;font-size:.82em;line-height:1.35">%s</p>'
+                '<p style="margin:.2em 0 0;font-size:.78em;color:var(--muted)">%s<br><code>%s</code> ≥ %s</p></div>'
+                % (c["img"], p["n"], p["name"], 250 if ncols == 4 else 150, p["n"], p["name"], html.escape(p["what"]),
+                   html.escape(c["model"]), p["metric"], p["target"]))
+        return ('<div style="display:grid;grid-template-columns:repeat(%d,minmax(0,1fr));gap:22px 26px">%s</div>'
+                % (ncols, "".join(items)), len(items))
+
+    grid_a, na = problem_grid("A", 4)
+    grid_b, nb = problem_grid("B", 3)
+    add(E.slide("โจทย์ 10 ข้อ · แทร็ก A %d ข้อ: ตรวจจับและนับวัตถุในภาพด้วย YOLO11s" % na,
+                "<p>แต่ละคนได้แทร็ก A 1 ข้อจากนี้ · กดที่ชื่อข้อใน README เพื่อเปิดไฟล์โจทย์เต็ม</p>" + grid_a,
+                tag="README.md · โจทย์ 10 ข้อ"))
+    add(E.slide("โจทย์ 10 ข้อ · แทร็ก B %d ข้อ: อ่านภาพหรือข้อความด้วย Qwen3 + LoRA" % nb,
+                "<p>แต่ละคนได้แทร็ก B 1 ข้อจากนี้</p>" + grid_b, tag="README.md · โจทย์ 10 ข้อ"))
+    GH = "https://github.com/Tuchsanai/Teaching_CWN2026/tree/main/03_week03/02_VastAi_Application/"
+    # ภาพ 2 แทร็ก + ลิงก์บทเรียนใต้ภาพ (ซ้าย = แทร็ก A → LAB 6 · ขวา = แทร็ก B → LAB 7)
+    f = FIG["n03-tracks"]
+    side = "".join('<div class="stp"><span class="n">%d</span><span>%s</span></div>' % (k + 1, E.md(x)) for k, x in enumerate(f["steps"]))
+    links = ('<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:10px;font-size:.8em;text-align:center">'
+             '<div>แทร็ก A อ่านต่อ: <a href="%slab6_microbatch_lb" target="_blank" rel="noopener"><b>LAB 6</b> · Micro-batching</a></div>'
+             '<div>แทร็ก B อ่านต่อ: <a href="%slab7_llm_serving_lb" target="_blank" rel="noopener"><b>LAB 7</b> · LLM Serving</a></div>'
+             '</div>') % (GH, GH)
+    img = E.img_tag({"t": "img", "src": IMG % "n03-tracks", "alt": E.plain(f["title"])})
+    add(E.slide(f["title"], '<div class="ex"><div class="fig" style="flex-direction:column">%s%s</div><div class="side fitbox">%s</div></div>'
+                % (img, links, side), maxfs=1.25))
     add(nfig("n01-goals"))
+    add(explain("พิสูจน์ว่าทำจริง: Playwright จับหน้า Vast.ai + log การเทรนทุก 20 วินาที",
+                "image/live-dashboard.jpg", [
+        "**เช่า GPU จริง**: Playwright จับหน้า **Instances** ของ Vast.ai ที่เห็นป้ายเครื่องของข้อนั้นและ 2 GPU (ช่องซ้ายบน) · หลังลบเครื่องอัดหน้า Billing เป็น `vast_backcheck.mp4`",
+        "**เทรนจริง**: ภาพเดียวกันต้องเห็น `nvidia-smi` และกราฟ loss กับตัวชี้วัดของโจทย์จาก log การเทรน",
+        "Playwright จับภาพ **ทุก 20 วินาที** ตลอดการเทรน แล้วรวมเป็นวิดีโอ `train.mp4` · **เทรนได้ไม่เกิน 1 ชั่วโมงต่อข้อ** (≤ 180 ภาพ)",
+        "**เว็บใช้งานได้จริง**: Playwright อัดการใช้งานเว็บเป็น GIF ทุกฉาก (`gpu-e2e.gif` · `gpu-load.gif` · `gpu-failover.gif` · GIF ของทุก Test Case)"],
+        post=note("ทำครบทั้งข้อแทร็ก A และข้อแทร็ก B · หลักฐานไม่ครบ = ไม่ได้คะแนนหัวข้อนั้น", label="สำคัญ")))
     add(nfig("n02-flow"))
-    add(fig("ส่งงานด้วย repository แบบ Private และ tag `hw-final`", "image/submit-steps.jpg",
+    add(fig("ส่งงานด้วย repository แบบ Public 2 อัน และ tag `hw-final`", "image/submit-steps.jpg",
             "ทำกับ repository ของทั้ง 2 ข้อ · ผู้ตรวจดู 3 อย่างของแต่ละ repository ณ เวลากำหนดส่ง: commit ของ tag `hw-final` · branch `evidence-live` · asset ของ Release `hw-final`"))
 
     # ===== โจทย์ 10 ข้อ
@@ -167,14 +227,6 @@ def build():
     add(E.divider("ภาค 1", "โจทย์ 10 ข้อ ต่างกันที่ข้อมูล โมเดล และกติกา",
                   "<p>ทุกข้อมีโครงเดียวกัน · กดที่ชื่อข้อใน README เพื่อเปิดไฟล์โจทย์เต็ม</p>", photo("p01-problems")))
     CTX["kicker"] = "ภาค 1 · โจทย์ 10 ข้อ"
-    t = table("โจทย์ 10 ข้อ", "ข้อ")
-    rows = []
-    for r, p in zip(t["rows"], probs):
-        rows.append([r[0], "**%s** · %s" % (p["name"], p["what"]), r[2], "`%s` ≥ %s" % (p["metric"], p["target"])])
-    add(tbl("10 โจทย์: แทร็ก A 4 ข้อ · แทร็ก B 6 ข้อ · แต่ละคนได้แทร็กละ 1 ข้อ",
-            {"t": "table", "head": ["ข้อ", "โจทย์", "แทร็ก", "ตัวชี้วัดหลัก · ค่าเป้าหมาย"], "rows": rows},
-            tag="README.md · โจทย์ 10 ข้อ"))
-    add(nfig("n03-tracks"))
     for p in probs:
         problem_slides(p)
 

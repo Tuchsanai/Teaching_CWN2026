@@ -1,21 +1,21 @@
 # แบบทดสอบจบการศึกษา Teaching CWN · เทรนโมเดล เปิดบริการบน 2 GPU และพิสูจน์ด้วยหลักฐาน
 
-![นักศึกษา 3 คนทำงานร่วมกันที่แล็ปท็อปซึ่งแสดงหน้าสถานะงานเป็นแถบสีเขียว เหลือง แดง ด้านหลังเป็นตู้เซิร์ฟเวอร์ GPU](image/cover.jpg)
+![พนักงาน 3 คนทำงานร่วมกันที่แล็ปท็อปซึ่งแสดงหน้าสถานะงานเป็นแถบสีเขียว เหลือง แดง ด้านหลังเป็นตู้เซิร์ฟเวอร์ GPU](image/cover.jpg)
 *ภาพจำลอง*
 
-เป็น **งานรายบุคคล** · นักศึกษา **1 คนส่ง 2 ข้อ: แทร็ก A 1 ข้อ และแทร็ก B 1 ข้อ** ส่งพร้อมกันภายในกำหนดส่งเดียวกัน
+เป็น **งานรายบุคคล** · พนักงาน **1 คนส่ง 2 ข้อ: แทร็ก A 1 ข้อ และแทร็ก B 1 ข้อ** ส่งพร้อมกันภายในกำหนดส่งเดียวกัน
 
 | | แทร็ก A | แทร็ก B |
 |---|---|---|
 | ข้อที่ผู้สอนสุ่มให้ | 1 ข้อจาก ข้อ 1 · 7 · 9 · 10 | 1 ข้อจาก ข้อ 2 · 3 · 4 · 5 · 6 · 8 |
-| repository ที่ส่ง | `cwn-w03-hw-s<เลข 2 หลัก>a` | `cwn-w03-hw-s<เลข 2 หลัก>b` |
+| repository ที่ส่ง | `cwn-id<เลขผู้สอบ>-track-a` | `cwn-id<เลขผู้สอบ>-track-b` |
 | nonce และเครื่องที่เช่า | ของข้อนี้ | ของข้อนี้ (คนละ nonce · เช่าแยกกัน) |
 | คะแนนเต็ม | 100 | 100 |
 | คะแนนสุดท้าย | (คะแนนข้อ A + คะแนนข้อ B) ÷ 2 · เต็ม 100 | |
 
-- ผู้สอน **สุ่ม** ข้อของแต่ละคนแยกกันทีละแทร็ก แล้วประกาศพร้อมเลขประจำตัว 2 หลัก (`s01`, `s02`, …) ในวัน T0 · คนในชั้นอาจได้ข้อซ้ำกัน
+- ผู้สอน **สุ่ม** ข้อของแต่ละคนแยกกันทีละแทร็ก แล้วประกาศพร้อม **เลขผู้สอบ** ซึ่งเป็นจำนวนเต็ม (`1`, `2`, `3`, …) ในวัน T0 · คนในชั้นอาจได้ข้อซ้ำกัน
 - ทั้ง 2 ข้อทำครบทุกขั้นตามเอกสารนี้แยกกัน: repository · nonce · การเช่าเครื่อง · หลักฐาน · tag `hw-final` · Release · ส่งข้อใดข้อหนึ่งไม่ครบ ข้อนั้นได้คะแนนตามหลักฐานที่มี · ไม่ส่งข้อใด ข้อนั้นได้ 0 แล้วยังหารด้วย 2
-- ทุกที่ในเอกสารนี้ที่เขียน `s03a` หมายถึงตัวอย่างของนักศึกษาเลข 03 ข้อแทร็ก A · ข้อแทร็ก B ใช้ `s03b`
+- ตัวอย่างในเอกสารนี้ใช้พนักงานเลขผู้สอบ 3: repository `cwn-id3-track-a` และ `cwn-id3-track-b` · ป้ายเครื่องและชื่อ token ใช้ `3a` (แทร็ก A) และ `3b` (แทร็ก B)
 
 ## เป้าหมาย
 
@@ -28,11 +28,11 @@
 
 ## วิธีส่งงาน
 
-![ขั้นตอนส่งงาน 5 ขั้นเรียงจากซ้ายไปขวา: สร้าง repository แบบ Private เพิ่มผู้สอนเป็นผู้อ่าน push งานและหลักฐาน ติด tag hw-final แล้วส่ง URL กับรหัส commit](image/submit-steps.jpg)
+![ขั้นตอนส่งงาน 5 ขั้นเรียงจากซ้ายไปขวา: สร้าง repository แบบ Public 2 อัน เขียน README.md ที่มีชื่อ-นามสกุลและข้อที่ทำ push งานและหลักฐาน ติด tag hw-final แล้วส่ง URL 2 อันกับรหัส commit](image/submit-steps.jpg)
 *ภาพจำลอง*
 
-1. สร้าง GitHub repository แบบ **Private** ข้อละ 1 repository: `cwn-w03-hw-s<เลข 2 หลัก>a` (แทร็ก A) และ `cwn-w03-hw-s<เลข 2 หลัก>b` (แทร็ก B) · ทำขั้น 2–5 กับทั้ง 2 repository
-2. เชิญบัญชี GitHub ของผู้สอน (ประกาศในชั้นเรียน) เป็น Collaborator สิทธิ์ Read
+1. สร้าง GitHub repository แบบ **Public** ข้อละ 1 repository: `cwn-id<เลขผู้สอบ>-track-a` (แทร็ก A) และ `cwn-id<เลขผู้สอบ>-track-b` (แทร็ก B) · ทั้ง 2 repository ต้องเป็น **Public** ตลอดจนผู้สอนประกาศผล ผู้ตรวจเปิดได้โดยไม่ต้องเชิญ · ทำขั้น 2–5 กับทั้ง 2 repository
+2. เขียน `README.md` ที่ root ของ repository ให้มี **ชื่อ-นามสกุลของพนักงาน** และ **ข้อที่ทำของทั้งแทร็ก A และแทร็ก B** ตาม [README.md ของ repository ที่ส่ง](#readmemd-ของ-repository-ที่ส่ง)
 3. push งานตาม [โครงของ repository ที่ส่ง](#โครงของ-repository-ที่ส่ง) ขึ้น branch `main` · หลักฐานสดขึ้น branch `evidence-live` ระหว่างเช่าเครื่อง ตาม [ระบบหลักฐาน](#ระบบหลักฐาน)
 4. ติด tag `hw-final` ที่ commit ของ `main` ที่ต้องการให้ตรวจ แล้วสร้าง GitHub Release ชื่อ `hw-final` แนบไฟล์ weights เป็น asset
 5. ส่ง **URL ของทั้ง 2 repository** และ **รหัส commit ของ tag `hw-final` ของแต่ละ repository** ในช่องทางที่ผู้สอนประกาศ ก่อนกำหนดส่ง
@@ -41,12 +41,71 @@
 
 วันสำคัญที่ผู้สอนประกาศ: **T0** (วันเริ่มงาน ประกาศผลสุ่มข้อ แจก nonce และชุดวัดผลลับของทั้ง 2 ข้อ) และ **กำหนดส่ง**
 
+### README.md ของ repository ที่ส่ง
+
+ทั้ง 2 repository ต้องมี `README.md` ที่ root และบนสุดของไฟล์ต้องมีข้อความนี้ **เหมือนกันทั้ง 2 repository ยกเว้นบรรทัด "repository นี้"**
+
+ตัวอย่าง: พนักงานเลขผู้สอบ 3 ได้ข้อ 7 SiteGate (แทร็ก A) และข้อ 4 ShopSnap (แทร็ก B)
+
+**`cwn-id3-track-a/README.md`** · repository ของแทร็ก A
+
+```text
+แบบทดสอบจบการศึกษา Teaching CWN
+
+ชื่อ-นามสกุล: <ชื่อ> <นามสกุล>
+รหัสพนักงาน: <รหัสพนักงาน>
+เลขผู้สอบ: 3
+repository นี้: แทร็ก A ข้อ 7 SiteGate
+
+แทร็ก A: ข้อ 7 SiteGate
+github.com/<owner>/cwn-id3-track-a
+
+แทร็ก B: ข้อ 4 ShopSnap
+github.com/<owner>/cwn-id3-track-b
+```
+
+**`cwn-id3-track-b/README.md`** · repository ของแทร็ก B
+
+```text
+แบบทดสอบจบการศึกษา Teaching CWN
+
+ชื่อ-นามสกุล: <ชื่อ> <นามสกุล>
+รหัสพนักงาน: <รหัสพนักงาน>
+เลขผู้สอบ: 3
+repository นี้: แทร็ก B ข้อ 4 ShopSnap
+
+แทร็ก A: ข้อ 7 SiteGate
+github.com/<owner>/cwn-id3-track-a
+
+แทร็ก B: ข้อ 4 ShopSnap
+github.com/<owner>/cwn-id3-track-b
+```
+
+- **ชื่อ-นามสกุล** และ **รหัสพนักงาน** ตรงกับทะเบียนพนักงาน · ใช้ชื่อจริง ไม่ใช้ชื่อเล่นหรือชื่อบัญชี GitHub
+- **แทร็ก A** และ **แทร็ก B** บอกเลขข้อและชื่อโจทย์ที่ผู้สอนสุ่มให้ พร้อมลิงก์ของ repository ข้อนั้น · ตรงกับประกาศผลสุ่มในวัน T0
+- ค่าในไฟล์ตรงกับ `submission.json` (`full_name` · `employee_id` · `problem` · `track`)
+- ใต้ข้อความนี้เขียนต่อได้ เช่น วิธีเปิดโหมดจำลอง 3 คำสั่ง และลิงก์ไปเอกสารใน `hw/`
+
+
+### หลักฐานที่พิสูจน์ว่าทำจริง
+
+ผู้ตรวจไม่ได้เห็นการทำงานสด จึงต้องพิสูจน์ด้วยภาพที่ Playwright จับระหว่างทำงาน · **ทำแยกกันทั้งข้อแทร็ก A และข้อแทร็ก B**
+
+| # | ต้องพิสูจน์ว่า | Playwright จับอะไร | ไฟล์ |
+|---|---|---|---|
+| 1 | เช่า GPU บน Vast.ai จริง | หน้า **Instances** ของ Vast.ai ที่เห็นป้ายเครื่องของข้อนั้น และ 2 GPU กำลังทำงาน · หลังลบเครื่องอัดหน้า **Billing** และหน้า Instances ที่ว่าง | ช่อง 1 ของ timelapse · `vast_backcheck.mp4` |
+| 2 | เทรนโมเดลจริงบนเครื่องนั้น | หน้า Live Training Dashboard ที่มีหน้า Vast.ai · `nvidia-smi` · กราฟ loss และตัวชี้วัดของโจทย์จาก log การเทรน **อยู่ในภาพเดียวกัน** จับ **ทุก 20 วินาที** ตลอดการเทรน แล้วรวมเป็นวิดีโอ | `timelapse/train.mp4` |
+| 3 | สร้างเว็บและใช้งานได้จริง | การใช้งานเว็บจริงทุกฉาก เป็น GIF | `evidence/gif/*.gif` · `test/evidence/` |
+
+- **เทรนได้ไม่เกิน 1 ชั่วโมงต่อข้อ** (ช่วง `train` ไม่เกิน 60 นาที จึงมีภาพไม่เกิน 180 ภาพ) · เทรนเกิน 60 นาที หรือไม่มีวิดีโอ = ไม่ได้คะแนน M2a / M2c ของข้อนั้น
+- วิธีทำทีละขั้นอยู่ใน [ระบบหลักฐาน](#ระบบหลักฐาน) (ขั้นที่ 4 timelapse · ขั้นที่ 6 ฉาก GPU · ขั้นที่ 7 ปิดงาน) และระยะ D4 (GIF ของทุก Test Case)
+
 ## โจทย์ 10 ข้อ
 
 ทุกโจทย์มีโครงเดียวกัน ต่างกันที่ข้อมูล โมเดล และกติกา
 
 1. ผู้ส่งงานส่งรายการเข้าเว็บเป็นชุด (ภาพหรือข้อความ)
-2. โมเดลที่นักศึกษาเทรนเองประมวลผลทีละรายการบน GPU ที่เช่า
+2. โมเดลที่พนักงานเทรนเองประมวลผลทีละรายการบน GPU ที่เช่า
 3. เว็บแปลงผลของโมเดลเป็นสถานะ `OK` · `WARN` · `ALERT` · `INVALID` ตามกติกาของโจทย์
 4. ผู้ตรวจทานดูรายการที่ต้องจัดการก่อน และแก้ผลที่โมเดลตอบผิดได้
 5. เว็บสรุปเป็นรายงานรายวันของแต่ละหน่วยงาน
@@ -249,7 +308,7 @@ sequenceDiagram
 | ส่วน | ข้อกำหนด |
 |---|---|
 | เว็บ | Next.js + PostgreSQL รันด้วย `docker compose` บนเครื่องเรา · พอร์ต **3430** |
-| เครื่องที่เช่า | 1 เครื่อง มี GPU รุ่นเดียวกัน **2 ใบ** VRAM ใบละ ≥ 24 GB · ป้าย (label) `hw-s<เลข 2 หลัก><a|b>-<nonce6>` โดย `nonce6` = 6 ตัวแรกของ nonce ของข้อนั้น เช่น `hw-s03a-k7m2qx` · เช่า 1 ครั้งต่อเนื่องตั้งแต่ระยะ M ถึงจบระยะ C |
+| เครื่องที่เช่า | 1 เครื่อง มี GPU รุ่นเดียวกัน **2 ใบ** VRAM ใบละ ≥ 24 GB · ป้าย (label) `hw-<เลขผู้สอบ><a|b>-<nonce6>` โดย `nonce6` = 6 ตัวแรกของ nonce ของข้อนั้น เช่น `hw-3a-k7m2qx` · เช่า 1 ครั้งต่อเนื่องตั้งแต่ระยะ M ถึงจบระยะ C |
 | โมเดล | โมเดลตั้งต้นและวิธีเทรนตามไฟล์โจทย์ · เทรนบนเครื่องที่เช่าในช่วง `train` **ไม่เกิน 60 นาที** · seed ตาม [ค่าที่ได้จาก nonce](#ค่าที่ได้จาก-nonce) · ระบบต้องใช้โมเดลที่เทรนเองนี้ |
 | ห้าม | ส่งรายการของชุดวัดผลลับไปยังบริการภายนอกเครื่องที่เช่า · ใช้รายการของชุดวัดผลลับหรือ split ที่ไฟล์โจทย์ห้ามในการเทรนหรือเลือก checkpoint |
 | วิธีสร้าง | ทีม AI เขียนโค้ดทั้งหมด (รวมสคริปต์เทรน) ด้วยสกิล `dag-planner` และ `agent-team` · 10–14 บล็อก · ใช้ ≥ 4 สกิล · มีบล็อก `review` ≥ 1 บล็อก |
@@ -262,7 +321,7 @@ sequenceDiagram
 | ชุด (batch) | รายการที่ส่งพร้อมกันในการกดส่ง 1 ครั้ง |
 | หน่วยงาน (unit) | กลุ่มของผู้ส่งงาน มี 2 หน่วย: `U1` และ `U2` |
 | nonce | รหัส 12 ตัวอักษร (`a–z` `0–9`) ที่ผู้สอนแจกในวัน T0 ข้อละ 1 ค่า |
-| ป้ายเครื่อง (`tag`) | `hw-s<เลข 2 หลัก><a|b>-<nonce6>` ใช้เป็น label ของเครื่องที่เช่า และเป็นช่อง `tag` ในทุกล็อก |
+| ป้ายเครื่อง (`tag`) | `hw-<เลขผู้สอบ><a|b>-<nonce6>` ใช้เป็น label ของเครื่องที่เช่า และเป็นช่อง `tag` ในทุกล็อก |
 | ชุดวัดผลลับ | รายการที่ผู้สอนแจกเฉพาะ input ไม่แจกเฉลย ใช้คิดคะแนนคุณภาพ |
 | `hw_checker` | สคริปต์ตรวจของผู้สอน (Python ไม่ใช้โมเดล ไม่ใช้ GPU) ตรวจรหัส K1–K15 |
 
@@ -380,8 +439,8 @@ ORDER = sorted(IDS, key=lambda i: hashlib.sha256(f"{NONCE}:{i}".encode()).hexdig
 3. ทำ 2 รอบ: โมเดล Baseline ของโจทย์ → `baseline_predictions.jsonl` · โมเดลที่เทรน → `predictions.jsonl` · ใช้ prompt · ขนาดภาพ · confidence threshold · `temperature = 0` ชุดเดียวกันทั้ง 2 รอบ
 4. แต่ละไฟล์มี 1 บรรทัดต่อ 1 `id` ครบทุกรายการใน `manifest.csv` ไม่ซ้ำ ตาม [schema ของ predictions.jsonl](#schema-ของ-predictionsjsonl)
 5. รายการที่ระบบตอบไม่สำเร็จ (HTTP ไม่ใช่ 200 · เกิน 60 วินาที · คำตอบแปลงไม่ได้) ให้บันทึกช่อง `error` และ `answer` เป็น `null` **นับเป็นตอบผิด ห้ามตัดทิ้ง ห้ามส่งซ้ำ**
-6. `hw_checker` คำนวณตัวชี้วัดจากเฉลยลับ นักศึกษาไม่ต้องส่งคะแนน · ผู้สอนแจ้งค่าบนชุดลับกลับหลังตรวจ
-7. นักศึกษาคำนวณตัวชี้วัดเดียวกันบน **validation ของตัวเอง** (ขั้น M3) แล้วรายงานใน `COMPARE.md`
+6. `hw_checker` คำนวณตัวชี้วัดจากเฉลยลับ พนักงานไม่ต้องส่งคะแนน · ผู้สอนแจ้งค่าบนชุดลับกลับหลังตรวจ
+7. พนักงานคำนวณตัวชี้วัดเดียวกันบน **validation ของตัวเอง** (ขั้น M3) แล้วรายงานใน `COMPARE.md`
 
 ## การวัด Serving
 
@@ -428,7 +487,7 @@ protocol นี้ตายตัว · ไฟล์โจทย์ระบุ�
 ![แผนภาพระบบหลักฐาน 5 กล่องเรียงจากซ้ายไปขวา: GPU machine ส่ง heartbeat ทุก 60 วินาทีให้ recorder.py ซึ่ง push ทุก 10 นาทีขึ้น evidence-live branch จากนั้น hw_checker K1 ถึง K15 ตรวจผ่าน GitHub Actions แล้วส่งรายงาน PASS หรือ FAIL ให้ Grader](image/evidence-system.jpg)
 *ภาพจำลอง*
 
-ล็อกเป็นข้อความที่แก้ได้ ระบบนี้จึงไม่ได้ทำให้ปลอมไม่ได้ แต่ทำให้ **การปลอมให้ผ่านทุกจุดตรวจยากและใช้เวลามากกว่าทำจริง** ด้วย 4 อย่าง: ข้อมูลที่ไม่รู้ล่วงหน้า (nonce · ชุดวัดผลลับ) · เวลาฝั่ง server ของ GitHub ที่ย้อนไม่ได้ · ความสอดคล้องข้ามไฟล์ · การเทียบข้ามงานของนักศึกษาทุกคน
+ล็อกเป็นข้อความที่แก้ได้ ระบบนี้จึงไม่ได้ทำให้ปลอมไม่ได้ แต่ทำให้ **การปลอมให้ผ่านทุกจุดตรวจยากและใช้เวลามากกว่าทำจริง** ด้วย 4 อย่าง: ข้อมูลที่ไม่รู้ล่วงหน้า (nonce · ชุดวัดผลลับ) · เวลาฝั่ง server ของ GitHub ที่ย้อนไม่ได้ · ความสอดคล้องข้ามไฟล์ · การเทียบข้ามงานของพนักงานทุกคน
 
 ### ของที่ผู้สอนแจกในวัน T0
 
@@ -461,15 +520,15 @@ protocol นี้ตายตัว · ไฟล์โจทย์ระบุ�
 
 ```bash
 git switch --orphan evidence-live
-mkdir -p evidence/live && echo "hw-s03a-k7m2qx" > evidence/live/TAG    # ใส่ป้ายเครื่องของข้อนี้
+mkdir -p evidence/live && echo "hw-3a-k7m2qx" > evidence/live/TAG    # ใส่ป้ายเครื่องของข้อนี้
 git add evidence/live/TAG && git commit -m "evidence-live: init" && git push -u origin evidence-live
 git switch main
 ```
 
 2. สร้าง **fine-grained token** ที่เขียนได้เฉพาะ repository นี้
    1. GitHub → รูปโปรไฟล์ → **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens** → **Generate new token**
-   2. **Token name:** `hw-evidence-s03a` · **Expiration:** 7 วัน
-   3. **Repository access:** **Only select repositories** → เลือก `cwn-w03-hw-s03a` เพียง repository เดียว (ข้อแทร็ก B สร้าง token แยกอีกอัน)
+   2. **Token name:** `hw-evidence-3a` · **Expiration:** 7 วัน
+   3. **Repository access:** **Only select repositories** → เลือก `cwn-id3-track-a` เพียง repository เดียว (ข้อแทร็ก B สร้าง token แยกอีกอัน)
    4. **Permissions** → **Repository permissions** → **Contents:** **Read and write** (ช่องอื่นไม่ต้องเปิด)
    5. กด **Generate token** แล้วคัดลอกค่า (ขึ้นต้น `github_pat_`) เก็บในไฟล์ `.env` ของเครื่องเราในชื่อ `GH_EVIDENCE_TOKEN` · **ห้าม commit ค่านี้**
 3. ดาวน์โหลด `recorder.py` จาก repository ตรวจ แล้วตรวจว่า `sha256sum recorder.py` ตรงกับค่าที่ผู้สอนประกาศ
@@ -483,15 +542,15 @@ git switch main
 ```bash
 export GH_EVIDENCE_TOKEN=github_pat_...        # พิมพ์ใน shell ไม่เขียนลงไฟล์ใน repository
 git clone --branch evidence-live --single-branch \
-  https://x-access-token:${GH_EVIDENCE_TOKEN}@github.com/<owner>/cwn-w03-hw-s03a.git ~/evidence
+  https://x-access-token:${GH_EVIDENCE_TOKEN}@github.com/<owner>/cwn-id3-track-a.git ~/evidence
 mkdir -p ~/hw/results && echo setup > ~/hw/PHASE
-nohup python3 recorder.py --nonce "$NONCE" --student s03a \
+nohup python3 recorder.py --nonce "$NONCE" --examinee 3a \
   --repo ~/evidence --watch ~/hw/results --phase-file ~/hw/PHASE > ~/recorder.log 2>&1 &
 ```
 
 3. วาง `vast_instance_start.json` ไว้ที่ `~/evidence/evidence/live/` recorder จะ push ให้เอง
 
-**สิ่งที่ recorder ทำ** (นักศึกษาไม่ต้องเขียนเอง)
+**สิ่งที่ recorder ทำ** (พนักงานไม่ต้องเขียนเอง)
 
 | เรื่อง | ค่า |
 |---|---|
@@ -587,7 +646,7 @@ ffmpeg -framerate 1 -i frames/eval_%04d.jpg  -vf scale=1280:-2 -c:v libx264 -crf
 | 4 | **ภายใน 60 นาทีหลังลบเครื่อง** อัดวิดีโอต่อเนื่อง 1 ไฟล์ด้วย Playwright (storage state ของตัวเอง · เบลออีเมล ยอดเงินคงเหลือ และ API key): หน้า **Billing** ที่เห็นรายการของ instance ป้ายเครื่องของข้อนี้ (เวลาเริ่ม เวลาจบ ยอด) → หน้า **Instances** ที่ว่าง · มุมจอมีนาฬิกา UTC และ nonce | เครื่องเรา | `vast_backcheck.mp4` |
 | 5 | export รายการค่าใช้จ่ายจากหน้า Billing เป็น CSV **หลังลบเครื่อง 1–24 ชั่วโมง** (บิลของ Vast.ai ออกช้า) | เครื่องเรา | `vast_billing.csv` |
 | 6 | push ไฟล์ของลำดับ 3–5 ขึ้น `evidence-live` จากเครื่องเรา (commit ปิดงาน แก้ไฟล์อื่นไม่ได้) | เครื่องเรา | — |
-| 7 | ลบ fine-grained token: GitHub → **Settings** → **Developer settings** → **Fine-grained tokens** → `hw-evidence-s03a` → **Delete** | เครื่องเรา | — |
+| 7 | ลบ fine-grained token: GitHub → **Settings** → **Developer settings** → **Fine-grained tokens** → `hw-evidence-3a` → **Delete** | เครื่องเรา | — |
 | 8 | เขียน `results/cost.md` จากแถวของ instance นี้ใน `vast_billing.csv` (GPU · disk · รับส่งข้อมูล · รวม) | เครื่องเรา | — |
 | 9 | ติด tag และสร้าง Release: `git tag hw-final && git push origin main hw-final` แล้ว `gh release create hw-final <ไฟล์ weights> --title hw-final --notes "weights"` | เครื่องเรา | — |
 
@@ -598,7 +657,7 @@ ffmpeg -framerate 1 -i frames/eval_%04d.jpg  -vf scale=1280:-2 -c:v libx264 -crf
 ใช้ทั้งโหมด GPU และโหมดจำลอง · ช่องสุดท้ายเป็นป้ายเครื่องของข้อนี้ (ข้อความตายตัวใน `nginx.conf`)
 
 ```nginx
-log_format hw '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status|$request_method|$uri|hw-s03a-k7m2qx';
+log_format hw '$request_id|$msec|$upstream_addr|$upstream_response_time|$request_time|$status|$request_method|$uri|hw-3a-k7m2qx';
 access_log /root/hw/results/serving/nginx_access.log hw;
 error_log  /root/hw/results/serving/nginx_error.log warn;
 add_header X-Request-Id $request_id always;
@@ -629,13 +688,13 @@ add_header X-Upstream   $upstream_addr always;
 
 | แทร็ก | ช่องใน `raw` |
 |---|---|
-| A | `boxes`: รายการของ `{"cls": ชื่อคลาส, "conf": 0–1 ทศนิยม 4 ตำแหน่ง, "xyxy": [x1, y1, x2, y2] พิกเซลของภาพต้นฉบับ}` **ทุกกรอบที่ `conf` ≥ 0.10** · `conf_threshold`: ค่าเดียวที่นักศึกษาเลือกและใช้ตลอด (0.10–0.90) · `imgsz` · `answer` ต้องนับจากกรอบที่ `conf` ≥ `conf_threshold` เท่านั้น |
+| A | `boxes`: รายการของ `{"cls": ชื่อคลาส, "conf": 0–1 ทศนิยม 4 ตำแหน่ง, "xyxy": [x1, y1, x2, y2] พิกเซลของภาพต้นฉบับ}` **ทุกกรอบที่ `conf` ≥ 0.10** · `conf_threshold`: ค่าเดียวที่พนักงานเลือกและใช้ตลอด (0.10–0.90) · `imgsz` · `answer` ต้องนับจากกรอบที่ `conf` ≥ `conf_threshold` เท่านั้น |
 | B | `text`: ข้อความเต็มที่โมเดลตอบ · `logprobs`: รายการของ `{"token": "...", "logprob": −x}` (top 1) ของ token ที่ประกอบเป็นค่าของช่องคำตอบหลักตามลำดับ · `completion_tokens` · เรียก vLLM ด้วย `logprobs: true` และ `top_logprobs: 1` |
 
 ตัวอย่าง 1 บรรทัดของแทร็ก A (ขึ้นบรรทัดใหม่เพื่อให้อ่านง่าย ในไฟล์จริงอยู่บรรทัดเดียว)
 
 ```json
-{"tag": "hw-s03a-k7m2qx", "id": "f3a91c0d", "model": "trained", "request_id": "5b1e0c7a9d2f4e6b8a1c3d5e7f901234",
+{"tag": "hw-3a-k7m2qx", "id": "f3a91c0d", "model": "trained", "request_id": "5b1e0c7a9d2f4e6b8a1c3d5e7f901234",
  "x_upstream": "127.0.0.1:8201", "t_send": "2026-12-20T08:15:30.123Z", "t_recv": "2026-12-20T08:15:30.171Z", "status": 200,
  "raw": {"boxes": [{"cls": "car", "conf": 0.9134, "xyxy": [12, 40, 118, 96]}, {"cls": "truck", "conf": 0.2210, "xyxy": [300, 210, 420, 330]}],
          "conf_threshold": 0.25, "imgsz": 640},
@@ -729,7 +788,7 @@ V2–V5: ถูกครบ 3 จุดได้ 2 · ผิด 1 จุดไ�
 
 ## รูปแบบของไฟล์ผล
 
-**`submission.json`** — `student` (เช่น `s03`) · `student_id` · `full_name` · `problem` (1–10) · `track` (`A`/`B`) · `tag` · `hw_final_commit`
+**`submission.json`** — `examinee` (เลขผู้สอบ จำนวนเต็ม เช่น `3`) · `employee_id` · `full_name` · `problem` (1–10) · `track` (`A`/`B`) · `tag` · `hw_final_commit`
 
 **`results/train/split.json`** — `train` และ `val` แต่ละค่าเป็นรายการของ `{"id", "sha256"}` (ภาพ: sha256 ของไฟล์ภาพ · ข้อความ: sha256 ของข้อความ UTF-8 หลังตัดช่องว่างหัวท้าย) · จำนวนต้องเท่ากับที่ไฟล์โจทย์กำหนด
 
@@ -754,7 +813,7 @@ V2–V5: ถูกครบ 3 จุดได้ 2 · ผิด 1 จุดไ�
 | `t_start` · `t_first` · `t_end` | เวลา UTC ละเอียดถึงมิลลิวินาที: ส่ง · byte แรกของคำตอบ · จบ (`null` เมื่อไม่เกิด) |
 | `completion_tokens` · `stream_broken` | เฉพาะแทร็ก B |
 
-**`results/serving/summary.json`** — ค่าที่นักศึกษารายงาน
+**`results/serving/summary.json`** — ค่าที่พนักงานรายงาน
 
 | key | ค่า |
 |---|---|
@@ -771,7 +830,8 @@ V2–V5: ถูกครบ 3 จุดได้ 2 · ผิด 1 จุดไ�
 ## โครงของ repository ที่ส่ง
 
 ```text
-cwn-w03-hw-s<เลข 2 หลัก><a|b>/        branch main (tag hw-final) · 1 repository ต่อ 1 ข้อ
+cwn-id<เลขผู้สอบ>-track-<a|b>/   branch main (tag hw-final) · 1 repository ต่อ 1 ข้อ
+├── README.md       ชื่อ-นามสกุล · รหัสพนักงาน · ข้อแทร็ก A และแทร็ก B
 ├── submission.json
 └── hw/
     ├── PROMPTS.md · DELIVERY.md
@@ -797,7 +857,7 @@ branch evidence-live (ไม่มีประวัติร่วมกับ 
 Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็ก B: adapter.tar.gz
 ```
 
-นักศึกษา 1 คนมี repository ตามโครงนี้ 2 ชุด: ชุดของข้อแทร็ก A และชุดของข้อแทร็ก B · แต่ละชุดมี `hw/` · branch `evidence-live` · tag และ Release `hw-final` ของตัวเอง
+พนักงาน 1 คนมี repository ตามโครงนี้ 2 ชุด: ชุดของข้อแทร็ก A และชุดของข้อแทร็ก B · แต่ละชุดมี `hw/` · branch `evidence-live` · tag และ Release `hw-final` ของตัวเอง
 
 ## สิ่งที่ hw_checker ตรวจ (K1–K15)
 
@@ -815,7 +875,7 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 | K10 | คำนวณ p95 · throughput · error · ความจุ · error ของ Failover ใหม่จาก `loadgen_raw.jsonl` เทียบ `summary.json` | ต่างเกิน 1% |
 | K11 | `nginx_error.log` · `failover_timeline.json` · heartbeat สอดคล้องกันตามตาราง Failover | ไม่มีเหตุการณ์ / เวลาไม่ตรง |
 | K12 | ยอดรวมใน `cost.md` ต่างจากแถวของ instance ใน `vast_billing.csv` ไม่เกิน **1%** · เวลาใน `instances_empty.txt` หลัง heartbeat สุดท้าย (ส่วนต่างกับ ราคาต่อชั่วโมง × ช่วงเวลาใน heartbeat เกิน 20% เป็นเพียงคำเตือน) | ต่างเกิน 1% / ไม่มีหลักฐานลบ |
-| K13 | เทียบข้ามงานของนักศึกษาทุกคนในเทอมเดียวกัน: instance id · GPU uuid ที่ช่วงเวลาซ้อนกัน · sha256 ของ weights · รูปแบบของ latency ใน `loadgen_raw.jsonl` และ `nginx_access.log` | ซ้ำหรือคล้ายผิดปกติ |
+| K13 | เทียบข้ามงานของพนักงานทุกคนในเทอมเดียวกัน: instance id · GPU uuid ที่ช่วงเวลาซ้อนกัน · sha256 ของ weights · รูปแบบของ latency ใน `loadgen_raw.jsonl` และ `nginx_access.log` | ซ้ำหรือคล้ายผิดปกติ |
 | K14 | ผลชุดทดสอบเว็บโหมดจำลองของผู้สอนใน GitHub Actions (V1–V17) | — (ให้คะแนนตามรายการ) |
 | K15 | sha256 ของทุกภาพ timelapse อยู่ใน heartbeat · เวลาเรียงต่อเนื่อง ห่างกัน 20 วินาที (คลาดได้ ±5 วินาที) อยู่ในช่วง `train` / `eval` · ผู้ตรวจสุ่ม 3 ภาพเทียบ loss และ util กับ `train-log.csv` และ heartbeat | ภาพไม่อยู่ในโซ่ / ตัวเลขในภาพไม่ตรงล็อก |
 
@@ -900,7 +960,7 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 
 ตามตาราง [สิ่งที่ชุดทดสอบของผู้สอนตรวจ](#5--สิ่งที่ชุดทดสอบของผู้สอนตรวจ-หมวด-v--22-คะแนน--k14) · ตรวจด้วย K14 ทั้งหมวด
 
-- `/api/health` ไม่ตอบ 200 ภายใน 600 วินาที → หมวด V ได้ 0 · นักศึกษาแก้ได้ **1 ครั้ง** ภายใน 48 ชั่วโมงหลังผู้สอนแจ้ง (ติด tag `hw-final-fix`) แล้วหมวด V ถูกตรวจใหม่และ **หัก 3 คะแนน**
+- `/api/health` ไม่ตอบ 200 ภายใน 600 วินาที → หมวด V ได้ 0 · พนักงานแก้ได้ **1 ครั้ง** ภายใน 48 ชั่วโมงหลังผู้สอนแจ้ง (ติด tag `hw-final-fix`) แล้วหมวด V ถูกตรวจใหม่และ **หัก 3 คะแนน**
 
 ### E · ปิดงานและหลักฐานสด (10)
 
@@ -932,8 +992,8 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 
 | สถานการณ์ | ผล |
 |---|---|
-| ธงแดง 1–2 ข้อ ที่ไม่ใช่ K1 · K5 · K7 · K8 · K13 | นักศึกษาส่งคำชี้แจงพร้อมหลักฐานเพิ่มภายใน **48 ชั่วโมง** หลังผู้สอนแจ้ง · ผู้สอนรับคำชี้แจง → คิดคะแนนตามเกณฑ์ (แถวที่ `FAIL` ยังได้ 0 เว้นแต่ผู้สอนบันทึกเหตุผลที่ให้คะแนน) |
-| ธงแดง K1 · K5 · K7 · K8 หรือ K13 หรือธงแดงรวมเกิน 2 ข้อ | **สาธิตสด 10 นาที** บนเครื่องของนักศึกษาเองผ่านการแชร์จอ: เช่าเครื่อง GPU 1 ใบ โหลด weights จาก Release `hw-final` แล้วรันกับรายการลับใหม่ 10 รายการที่ผู้สอนส่งให้ตอนนั้น · ค่าเช่าเป็นของนักศึกษา · ผู้ตรวจดูอย่างเดียว |
+| ธงแดง 1–2 ข้อ ที่ไม่ใช่ K1 · K5 · K7 · K8 · K13 | พนักงานส่งคำชี้แจงพร้อมหลักฐานเพิ่มภายใน **48 ชั่วโมง** หลังผู้สอนแจ้ง · ผู้สอนรับคำชี้แจง → คิดคะแนนตามเกณฑ์ (แถวที่ `FAIL` ยังได้ 0 เว้นแต่ผู้สอนบันทึกเหตุผลที่ให้คะแนน) |
+| ธงแดง K1 · K5 · K7 · K8 หรือ K13 หรือธงแดงรวมเกิน 2 ข้อ | **สาธิตสด 10 นาที** บนเครื่องของพนักงานเองผ่านการแชร์จอ: เช่าเครื่อง GPU 1 ใบ โหลด weights จาก Release `hw-final` แล้วรันกับรายการลับใหม่ 10 รายการที่ผู้สอนส่งให้ตอนนั้น · ค่าเช่าเป็นของพนักงาน · ผู้ตรวจดูอย่างเดียว |
 | สาธิตสดแล้วคำตอบสอดคล้องกับ `predictions.jsonl` (ตัวชี้วัดหลักบน 10 รายการไม่ต่ำกว่าค่าบนชุดวัดผลลับเกิน 20 จุดร้อยละ) | ถอนธงแดงข้อที่เกี่ยวกับโมเดล |
 | ไม่มาสาธิต หรือยืนยันว่าปลอม | 0 ทั้งการบ้าน |
 
@@ -946,7 +1006,7 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 | ช่องโหว่ | ทำไมยังเหลือ | ลดความเสี่ยงด้วย |
 |---|---|---|
 | ส่งชุดวัดผลลับไปให้ API ภายนอกตอบ แล้วแต่งล็อกให้ดูเหมือนผ่าน NGINX | ล็อกเป็นข้อความ | ต้องแต่ง `request_id` · upstream · latency · logprobs · util ใน heartbeat ให้สอดคล้องกันทั้งหมดและ push สดตามเวลาจริง (K7 · K8 · K9) · สาธิตสดเมื่อมีธงแดง |
-| เขียน recorder ปลอมที่สร้างตัวเลข GPU เอง | สคริปต์รันบนเครื่องของนักศึกษา | ตรวจ sha256 (K1) · ต้อง push สดตลอดช่วง (K3) · ต้องตรงกับบิลจริงและวิดีโอย้อนตรวจ (K12) |
+| เขียน recorder ปลอมที่สร้างตัวเลข GPU เอง | สคริปต์รันบนเครื่องของพนักงาน | ตรวจ sha256 (K1) · ต้อง push สดตลอดช่วง (K3) · ต้องตรงกับบิลจริงและวิดีโอย้อนตรวจ (K12) |
 | ให้ AI เขียนเอกสารวิเคราะห์แทน | ห้ามไม่ได้ และบทเรียนก็ใช้ AI | ให้คะแนนเฉพาะสิ่งที่ผูกกับหลักฐานดิบ (M4b ต้องอ้าง `id` ที่ผิดจริง) |
 
 ## ตรวจตัวเองก่อนส่ง

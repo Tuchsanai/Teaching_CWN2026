@@ -16,24 +16,26 @@ import json, os, sys
 
 FIGS = [
     {"img": "n27-assign", "title": "1 คนส่ง 2 ข้อ: แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ ที่ผู้สอนสุ่มให้",
-     "labels": ["แทร็ก A", "ข้อ 1 · 7 · 9 · 10", "แทร็ก B", "ข้อ 2 · 3 · 4 · 5 · 6 · 8", "สุ่ม", "repository ข้อ A", "repository ข้อ B", "ส่งพร้อมกัน"],
-     "scene": "One student seen from behind stands in the middle. On the left a blue box holds 4 face-down cards; on the right an orange "
-              "box holds 6 face-down cards; a dice icon labelled with the word for random sits above each box. One blue card and one "
-              "orange card fly from the boxes to the student. Below the student two separate folders (one blue, one orange), each a "
-              "repository, both move together into one submission tray. Exactly 4 blue cards and 6 orange cards in the boxes.",
-     "steps": ["ผู้สอน **สุ่ม** ให้แต่ละคน 1 ข้อจาก **แทร็ก A** (ข้อ 1 · 7 · 9 · 10) และ 1 ข้อจาก **แทร็ก B** (ข้อ 2 · 3 · 4 · 5 · 6 · 8) ประกาศในวัน T0",
-               "แต่ละข้อมี repository · nonce · เครื่องที่เช่า และหลักฐานของตัวเอง: `cwn-w03-hw-s<เลข>a` และ `cwn-w03-hw-s<เลข>b`",
-               "ทำทั้ง 2 ข้อครบทุกขั้นตามเอกสาร แล้วส่ง **พร้อมกัน** ภายในกำหนดส่งเดียวกัน",
-               "ตรวจแยกกัน ข้อละเต็ม 100 · **คะแนนสุดท้าย = (ข้อ A + ข้อ B) ÷ 2 เต็ม 100** · ไม่ส่งข้อใด ข้อนั้นได้ 0"]},
+     "labels": ["แทร็ก A", "ข้อ 1 · 7 · 9 · 10", "แทร็ก B", "ข้อ 2 · 3 · 4 · 5 · 6 · 8", "สุ่ม",
+                "Public repository ข้อ A", "Public repository ข้อ B", "ส่งพร้อมกัน"],
+     "scene": "One person seen from behind stands in the middle. On the left a blue box holds 4 face-down cards; on the right an orange "
+              "box holds 6 face-down cards; a dice icon with the label for random sits above each box. One blue card and one orange "
+              "card fly from the boxes to the person. Below the person are two GitHub-style public repository cards (one blue, one "
+              "orange), each drawn as a code repository window with a branch icon, a small globe icon and an open (unlocked) badge "
+              "to show it is public, no padlock. Both repository cards move together into one green submission tray. "
+              "Exactly 4 blue cards and 6 orange cards in the boxes.",
+     "steps": ["ผู้สอนสุ่มให้คนละ 1 ข้อ: **แทร็ก A** 1 ข้อ · **แทร็ก B** 1 ข้อ",
+               "ทำทั้ง 2 ข้อ **ครบทุกขั้นตอน** ตามเอกสาร",
+               "ตรวจแยกกัน ข้อละเต็ม 100 · **คะแนน = (แทร็ก A + แทร็ก B) ÷ 2** เต็ม 100"]},
     {"img": "n01-goals", "title": "การบ้านนี้มี 4 เป้าหมาย",
      "labels": ["1 เทรนโมเดล", "2 เปิดบริการบน 2 GPU", "3 สร้างเว็บและทดสอบ", "4 เก็บหลักฐานบน GitHub"],
      "scene": "Four large panels left to right connected by arrows: (1) a GPU card with a loss curve going down on a small screen; "
               "(2) one server box with an NGINX switch splitting arrows into two GPU cards; (3) a browser window being tested by a small "
               "robot holding a checklist; (4) a GitHub-style repository folder full of log files and a video file, with a magnifying glass.",
-     "steps": ["**เทรนโมเดล** จากโมเดลสำเร็จรูปบน GPU ที่เช่า แล้ววัดว่าดีกว่าก่อนเทรนเท่าไร บนชุดวัดผลที่ไม่เคยเห็นเฉลย",
-               "**เปิดบริการ** บน 1 โหนด × 2 GPU หลัง NGINX `least_conn` + Failover แล้ววัดความจุด้วย protocol ที่กำหนด",
+     "steps": ["**เทรนโมเดล**: Fine-tune โมเดลสำเร็จรูปบน GPU ที่เช่า แล้ววัดว่าดีกว่าก่อนเทรนเท่าไรบนชุดวัดผลลับ",
+               "**เปิดบริการ** แบบ Data Parallelism บน 1 เครื่อง × 2 GPU หลัง NGINX `least_conn` + Failover แล้ววัดความจุ",
                "**สร้างเว็บ** ด้วยทีม AI หลายบัญชี และ **ทดสอบ** ด้วย Playwright",
-               "**เก็บหลักฐาน** ให้ผู้ตรวจยืนยันทุกข้อจาก GitHub โดยไม่รันโมเดล"]},
+               "**เก็บหลักฐาน** บน GitHub ให้ผู้ตรวจยืนยันทุกข้อได้โดยไม่รันโมเดล · ทำครบทั้ง 4 ข้อนี้กับทั้งข้อแทร็ก A และข้อแทร็ก B"]},
     {"img": "n02-flow", "title": "ทุกโจทย์มีโครงเดียวกัน 5 ขั้น",
      "labels": ["1 ส่งรายการเป็นชุด", "2 โมเดลประมวลผลบน GPU", "3 แปลงผลเป็นสถานะ", "4 ผู้ตรวจทานแก้ผล", "5 รายงานรายวัน",
                 "OK", "WARN", "ALERT", "INVALID"],
@@ -41,20 +43,27 @@ FIGS = [
               "processing them; a sorting machine dropping each item into four colored trays labelled OK (green), WARN (yellow), "
               "ALERT (red), INVALID (gray); a reviewer with a pen correcting one item; a daily report sheet with two unit rows.",
      "steps": ["ผู้ส่งงานส่งรายการเข้าเว็บเป็น **ชุด** (ภาพหรือข้อความ)",
-               "โมเดลที่นักศึกษา **เทรนเอง** ประมวลผลทีละรายการบน GPU ที่เช่า",
+               "โมเดลที่พนักงาน **เทรนเอง** ประมวลผลทีละรายการบน GPU ที่เช่า",
                "เว็บแปลงผลของโมเดลเป็น `OK` · `WARN` · `ALERT` · `INVALID` ตามกติกา R1–R4 ของโจทย์",
                "ผู้ตรวจทานดูรายการที่ต้องจัดการก่อน และ **แก้ผล** ที่โมเดลตอบผิดได้",
                "เว็บสรุปเป็น **รายงานรายวัน** ของแต่ละหน่วยงาน"]},
-    {"img": "n03-tracks", "title": "โจทย์แบ่งเป็น 2 แทร็กตามชนิดโมเดล",
-     "labels": ["แทร็ก A", "YOLO11s Fine-tune", "FastAPI + Micro-batching", "ข้อ 1 · 7 · 9 · 10",
-                "แทร็ก B", "Qwen3-VL / Qwen3 + LoRA", "vLLM 1 replica ต่อ GPU", "ข้อ 2 · 3 · 4 · 5 · 6 · 8"],
-     "scene": "Two side-by-side halves divided by a vertical line. Left half (blue): a camera photo with bounding boxes around objects, "
-              "flowing into a small web server that groups several photos into one batch tray. Right half (orange): a chat bubble and a "
-              "document photo flowing into a language model brain with a small adapter plug (LoRA), then into a server streaming tokens.",
-     "steps": ["**แทร็ก A** (ข้อ 1 · 7 · 9 · 10): Fine-tune `yolo11s.pt` บน GPU 1 ใบ",
-               "แทร็ก A เปิดบริการด้วย **FastAPI + Micro-batching** หลาย process ต่อ GPU (LAB 6)",
-               "**แทร็ก B** (ข้อ 2 · 3 · 4 · 5 · 6 · 8): `Qwen3-VL-2B-Instruct` หรือ `Qwen3-4B-Instruct-2507` + LoRA/QLoRA",
-               "แทร็ก B เปิดบริการด้วย **vLLM 1 replica ต่อ GPU** (Data Parallelism) + Continuous Batching (LAB 7)"]},
+    {"img": "n03-tracks", "title": "ทั้ง 2 แทร็กใช้ Data Parallelism บน 2 GPU",
+     "labels": ["แทร็ก A · YOLO11s", "แทร็ก B · Qwen3 + LoRA", "NGINX least_conn", "GPU 0", "GPU 1",
+                "FastAPI :8101–8104", "FastAPI :8201–8204", "vLLM :8001", "vLLM :8002",
+                "GPU ละ 4 process = 4 โมเดลเต็ม", "GPU ละ 1 replica = 1 โมเดลเต็ม",
+                "Data Parallelism: ทุก process / replica มีโมเดลเต็ม · ไม่แบ่งโมเดลข้าม GPU"],
+     "scene": "Two side-by-side halves divided by a vertical dashed line, same layout in both halves. Each half: on the left a gate box "
+              "labelled NGINX least_conn with two arrows going right to two stacked GPU cards labelled GPU 0 (top) and GPU 1 (bottom). "
+              "LEFT half (blue, track A): inside EACH GPU card sit 4 small identical service boxes in a row, every box holding its own "
+              "complete small camera-eye robot (a full YOLO model copy); the top card is labelled FastAPI :8101–8104 and the bottom "
+              "card FastAPI :8201–8204. RIGHT half (orange, track B): inside EACH GPU card sits ONE big complete friendly robot "
+              "(the whole language model, not split), the top card labelled vLLM :8001 and the bottom card vLLM :8002. "
+              "The two GPU cards are NOT connected to each other (no sync arrow between GPUs). Under the left column a small caption with the 4-process label; under the right column a small caption with the 1-replica label. A wide green banner along the bottom "
+              "spanning both halves says the Data Parallelism label. Style like a cute classroom diagram with robots inside GPU cards.",
+     "steps": ["**แทร็ก A** (ข้อ 1 · 7 · 9 · 10): Fine-tune `yolo11s.pt` · เปิดบริการด้วย FastAPI + Micro-batching 1–4 process ต่อ GPU (LAB 6)",
+               "**แทร็ก B** (ข้อ 2 · 3 · 4 · 5 · 6 · 8): Qwen3-VL-2B / Qwen3-4B + LoRA · เปิดบริการด้วย vLLM 1 replica ต่อ GPU + Continuous Batching (LAB 7)",
+               "**Data Parallelism**: ทุก process (แทร็ก A) และทุก replica (แทร็ก B) โหลดโมเดลเต็มของตัวเอง ไม่แบ่งโมเดลข้าม GPU · GPU 0 และ GPU 1 ตอบคำขอแยกกัน",
+               "NGINX `least_conn` ส่งคำขอใหม่ไป GPU ที่งานค้างน้อยกว่า · GPU ใบหนึ่งหยุด อีกใบรับงานต่อ (Failover)"]},
     {"img": "n04-path", "title": "เส้นทางของงาน 1 ชุด",
      "labels": ["1 ส่งชุด", "2 บันทึก QUEUED", "3 Dispatcher หยิบงาน", "4 HTTP + API key", "5 ผล + X-Upstream",
                 "6 บันทึกผล", "7 หน้า /results", "เว็บคิดสถานะ R1–R4", "เครื่องเรา", "เครื่องที่เช่า", "GPU 0", "GPU 1", "least_conn"],
