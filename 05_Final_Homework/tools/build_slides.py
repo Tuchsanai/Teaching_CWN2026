@@ -149,17 +149,18 @@ def build():
     # ===== เปิด
     CTX.update(kicker="", group="เริ่มต้น")
     add(E.cover("แบบทดสอบจบการศึกษา Teaching CWN", "เทรนโมเดล เปิดบริการบน 2 GPU และพิสูจน์ด้วยหลักฐาน", "image/cover.jpg",
-                small="CWN · Week 03 · งานกลุ่ม"))
+                small="CWN · งานรายบุคคล · แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ"))
     CTX["kicker"] = "ภาพรวมของการบ้าน"
-    add(E.hero(CTX["kicker"], "งานกลุ่ม 10 โจทย์ ตรวจจากหลักฐานใน GitHub เท่านั้น", photo("p07-grading"), [
-        ("โจทย์ กลุ่มละ 1 ข้อไม่ซ้ำกัน", "10", "ผู้สอนประกาศว่ากลุ่มไหนทำข้อไหน", ""),
-        ("คะแนนเต็มต่อข้อ", "100", "7 หมวด: A · B · M · C · D · V · E", ""),
+    add(E.hero(CTX["kicker"], "งานรายบุคคล ตรวจจากหลักฐานใน GitHub เท่านั้น", photo("p07-grading"), [
+        ("ข้อที่ต้องส่งต่อ 1 คน", "2", "แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ ผู้สอนสุ่มให้", ""),
+        ("คะแนนเต็ม", "100", "เฉลี่ยของ 2 ข้อ · แต่ละข้อตรวจ 7 หมวด: A · B · M · C · D · V · E", ""),
         ("ครั้งที่ผู้ตรวจเช่า GPU", "0", "ผู้ตรวจไม่เช่า Vast.ai และไม่รันโมเดล", "")],
         post=note("หลักฐานไม่ครบ = ไม่ได้คะแนนหัวข้อนั้น ไม่มีการให้คะแนนจากคำอธิบายแทนหลักฐาน", label="กติกาข้อแรก")))
+    add(nfig("n27-assign"))
     add(nfig("n01-goals"))
     add(nfig("n02-flow"))
     add(fig("ส่งงานด้วย repository แบบ Private และ tag `hw-final`", "image/submit-steps.jpg",
-            "ผู้ตรวจดู 3 อย่าง ณ เวลากำหนดส่ง: commit ของ tag `hw-final` · branch `evidence-live` · asset ของ Release `hw-final`"))
+            "ทำกับ repository ของทั้ง 2 ข้อ · ผู้ตรวจดู 3 อย่างของแต่ละ repository ณ เวลากำหนดส่ง: commit ของ tag `hw-final` · branch `evidence-live` · asset ของ Release `hw-final`"))
 
     # ===== โจทย์ 10 ข้อ
     CTX.update(kicker="", group="โจทย์ 10 ข้อ")
@@ -170,7 +171,7 @@ def build():
     rows = []
     for r, p in zip(t["rows"], probs):
         rows.append([r[0], "**%s** · %s" % (p["name"], p["what"]), r[2], "`%s` ≥ %s" % (p["metric"], p["target"])])
-    add(tbl("10 โจทย์: แทร็ก A 4 ข้อ · แทร็ก B 6 ข้อ",
+    add(tbl("10 โจทย์: แทร็ก A 4 ข้อ · แทร็ก B 6 ข้อ · แต่ละคนได้แทร็กละ 1 ข้อ",
             {"t": "table", "head": ["ข้อ", "โจทย์", "แทร็ก", "ตัวชี้วัดหลัก · ค่าเป้าหมาย"], "rows": rows},
             tag="README.md · โจทย์ 10 ข้อ"))
     add(nfig("n03-tracks"))
@@ -201,7 +202,7 @@ def build():
     add(tbl("สถานะ การแก้ผล และรายงานรายวัน", sub_table(g, ["G7", "G8", "G9", "G10"], [0, 1, 2], exact=True),
             post=note("ค่าขอบที่เป็นทศนิยมหรือร้อยละ ให้เทียบด้วยจำนวนเต็ม (0.80 เทียบเป็น 80)", label="วิธีเทียบ"), tag="README.md · กติกากลาง"))
     nonce = codes("ค่าที่ได้จาก nonce")[0]["text"]
-    add(code("nonce ของกลุ่มกำหนด seed และลำดับของชุดวัดผลลับ", nonce, "python",
+    add(code("nonce ของแต่ละข้อกำหนด seed และลำดับของชุดวัดผลลับ", nonce, "python",
              post=note("ผู้ใช้จำลองคนที่ `u` ส่งคำขอครั้งที่ `j` ด้วยรายการ `ORDER[(u + j) % len(ORDER)]`", label="ตอนยิงโหลด")))
 
     # ===== งานที่ต้องทำ 6 ระยะ
@@ -234,7 +235,7 @@ def build():
     # ===== ระบบหลักฐาน
     CTX.update(kicker="", group="ระบบหลักฐาน")
     add(E.divider("ภาค 5", "ระบบหลักฐาน: ทำให้การปลอมยากและนานกว่าทำจริง",
-                  "<p>ข้อมูลที่ไม่รู้ล่วงหน้า · เวลาฝั่ง server ของ GitHub · ความสอดคล้องข้ามไฟล์ · การเทียบข้ามกลุ่ม</p>", photo("p05-evidence")))
+                  "<p>ข้อมูลที่ไม่รู้ล่วงหน้า · เวลาฝั่ง server ของ GitHub · ความสอดคล้องข้ามไฟล์ · การเทียบข้ามงานของทุกคน</p>", photo("p05-evidence")))
     CTX["kicker"] = "ภาค 5 · ระบบหลักฐาน"
     add(fig("หลักฐานไหลจากเครื่องที่เช่าขึ้น GitHub ระหว่างทำงาน", "image/evidence-system.jpg",
             "`recorder.py` ของผู้สอนบันทึก heartbeat แล้ว push สด · `hw_checker` ตรวจ K1–K15 โดยไม่ใช้โมเดลและไม่ใช้ GPU"))
@@ -261,7 +262,7 @@ def build():
     add(nfig("n22-gifs"))
     add(nfig("n23-teardown"))
     add(nfig("n24-backcheck"))
-    add(code("ล็อก NGINX รูปแบบเดียวกันทุกกลุ่ม ช่องสุดท้ายคือป้ายเครื่อง", codes("รูปแบบล็อก NGINX")[0]["text"], "text",
+    add(code("ล็อก NGINX รูปแบบเดียวกันทุกงาน ช่องสุดท้ายคือป้ายเครื่อง", codes("รูปแบบล็อก NGINX")[0]["text"], "text",
              post=note("ผู้เรียกอ่าน `X-Request-Id` และ `X-Upstream` จากคำตอบแล้วบันทึกตามที่ได้รับ ไม่สร้างเอง · ห้ามตัดหรือหมุนไฟล์ล็อก",
                        label="กติกา")))
     add(code("predictions.jsonl 1 บรรทัดต่อ 1 รายการ `answer` ต้องคำนวณซ้ำจาก `raw` ได้", codes("schema ของ predictions")[0]["text"], "json",
@@ -307,7 +308,7 @@ def build():
     k = table("สิ่งที่ hw_checker ตรวจ", "รหัส")
     for ks, ttl in ((["K1", "K2", "K3", "K4", "K5"], "hw_checker K1–K5: recorder · nonce · เวลา push · GPU · การเทรน"),
                     (["K6", "K7", "K8", "K9", "K10"], "hw_checker K6–K10: ข้อมูลรั่ว · คำขอผ่าน NGINX · คำตอบ · ความจุ"),
-                    (["K11", "K12", "K13", "K14", "K15"], "hw_checker K11–K15: Failover · บิล · เทียบข้ามกลุ่ม · เว็บ · timelapse")):
+                    (["K11", "K12", "K13", "K14", "K15"], "hw_checker K11–K15: Failover · บิล · เทียบข้ามงาน · เว็บ · timelapse")):
         add(tbl(ttl, sub_table(k, ks, exact=True), tag="README.md · K1–K15"))
     add(tbl("การหักคะแนน", table("การหักคะแนน", "กรณี"), tag="README.md · การหักคะแนน"))
     add(nfig("n26-redflag"))

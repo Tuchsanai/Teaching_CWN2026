@@ -15,6 +15,16 @@ PHOTOS = ภาพถ่ายสมจริงของหน้าคั่�
 import json, os, sys
 
 FIGS = [
+    {"img": "n27-assign", "title": "1 คนส่ง 2 ข้อ: แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ ที่ผู้สอนสุ่มให้",
+     "labels": ["แทร็ก A", "ข้อ 1 · 7 · 9 · 10", "แทร็ก B", "ข้อ 2 · 3 · 4 · 5 · 6 · 8", "สุ่ม", "repository ข้อ A", "repository ข้อ B", "ส่งพร้อมกัน"],
+     "scene": "One student seen from behind stands in the middle. On the left a blue box holds 4 face-down cards; on the right an orange "
+              "box holds 6 face-down cards; a dice icon labelled with the word for random sits above each box. One blue card and one "
+              "orange card fly from the boxes to the student. Below the student two separate folders (one blue, one orange), each a "
+              "repository, both move together into one submission tray. Exactly 4 blue cards and 6 orange cards in the boxes.",
+     "steps": ["ผู้สอน **สุ่ม** ให้แต่ละคน 1 ข้อจาก **แทร็ก A** (ข้อ 1 · 7 · 9 · 10) และ 1 ข้อจาก **แทร็ก B** (ข้อ 2 · 3 · 4 · 5 · 6 · 8) ประกาศในวัน T0",
+               "แต่ละข้อมี repository · nonce · เครื่องที่เช่า และหลักฐานของตัวเอง: `cwn-w03-hw-s<เลข>a` และ `cwn-w03-hw-s<เลข>b`",
+               "ทำทั้ง 2 ข้อครบทุกขั้นตามเอกสาร แล้วส่ง **พร้อมกัน** ภายในกำหนดส่งเดียวกัน",
+               "ตรวจแยกกัน ข้อละเต็ม 100 · **คะแนนสุดท้าย = (ข้อ A + ข้อ B) ÷ 2 เต็ม 100** · ไม่ส่งข้อใด ข้อนั้นได้ 0"]},
     {"img": "n01-goals", "title": "การบ้านนี้มี 4 เป้าหมาย",
      "labels": ["1 เทรนโมเดล", "2 เปิดบริการบน 2 GPU", "3 สร้างเว็บและทดสอบ", "4 เก็บหลักฐานบน GitHub"],
      "scene": "Four large panels left to right connected by arrows: (1) a GPU card with a loss curve going down on a small screen; "
@@ -31,7 +41,7 @@ FIGS = [
               "processing them; a sorting machine dropping each item into four colored trays labelled OK (green), WARN (yellow), "
               "ALERT (red), INVALID (gray); a reviewer with a pen correcting one item; a daily report sheet with two unit rows.",
      "steps": ["ผู้ส่งงานส่งรายการเข้าเว็บเป็น **ชุด** (ภาพหรือข้อความ)",
-               "โมเดลที่กลุ่ม **เทรนเอง** ประมวลผลทีละรายการบน GPU ที่เช่า",
+               "โมเดลที่นักศึกษา **เทรนเอง** ประมวลผลทีละรายการบน GPU ที่เช่า",
                "เว็บแปลงผลของโมเดลเป็น `OK` · `WARN` · `ALERT` · `INVALID` ตามกติกา R1–R4 ของโจทย์",
                "ผู้ตรวจทานดูรายการที่ต้องจัดการก่อน และ **แก้ผล** ที่โมเดลตอบผิดได้",
                "เว็บสรุปเป็น **รายงานรายวัน** ของแต่ละหน่วยงาน"]},
@@ -229,7 +239,7 @@ FIGS = [
               "highlighted, then an empty instances list. Personal fields are covered by blur bars. A clock overlay sits in the corner. "
               "No real logos.",
      "steps": ["อัดวิดีโอต่อเนื่อง 1 ไฟล์ด้วย Playwright ภายใน 60 นาทีหลังลบเครื่อง ยาว ≤ 60 วินาที",
-               "หน้า **Billing**: เห็นรายการของ instance ป้ายเครื่องของกลุ่ม (เวลาเริ่ม เวลาจบ ยอด)",
+               "หน้า **Billing**: เห็นรายการของ instance ป้ายเครื่องของข้อนี้ (เวลาเริ่ม เวลาจบ ยอด)",
                "หน้า **Instances**: ว่าง · มุมจอมีนาฬิกา UTC และ nonce",
                "ฉีด CSS เบลออีเมล ยอดเงินคงเหลือ และ API key ก่อนอัด (ไม่เบลอ = หัก 2 คะแนน)"]},
     {"img": "n25-mock", "title": "โหมดจำลองตอบจากชื่อไฟล์",
