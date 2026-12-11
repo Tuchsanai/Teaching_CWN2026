@@ -93,6 +93,13 @@ function extractAdvice(raw) {
   }
 }
 
+// แกะ advice_th จาก JSON ที่ยังไหลมาไม่ครบ (ยังไม่มีเครื่องหมายปิด)
+function partialAdvice(text) {
+  const m = /"advice_th"\s*:\s*"((?:[^"\\]|\\.)*)/.exec(text || '');
+  if (!m) return '';
+  try { return JSON.parse('"' + m[1].replace(/\\$/, '') + '"'); } catch { return m[1]; }
+}
+
 // R1–R4 + ลำดับ G7: INVALID > ALERT > WARN > OK
 function statusOf(a, S) {
   if (!a) return 'ERROR';
@@ -156,6 +163,16 @@ export default function Home() {
   const [isDragging, setIsDragging] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [mode, setMode] = useState('mock');
+  const [pending, setPending] = useState(null);
+  const [live, setLive] = useState(null);
+
+  useEffect(() => {
+    fetch('/api/mode')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j?.mode && setMode(j.mode))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -178,12 +195,79 @@ export default function Home() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     const nextPreview = URL.createObjectURL(file);
     setPreviewUrl(nextPreview);
-    setLoading(true);
+    setResult(null);
+    setLive(null);
 
     const { width, height, S } = await measureImage(file);
     setDims({ width, height, S });
+    if (mode === 'gpu') {
+      setPending({ file, S });
+      return;
+    }
+    await runPredict(file, S);
+  }
 
+  // GPU: อ่าน SSE จาก /api/predict-stream แล้วต่อข้อความทีละ token ตามที่มาถึงจริง
+  async function runPredictStream(file, S) {
+    setLoading(true);
+    setPending(null);
+    setResult(null);
+    const st = { text: '', tokens: 0, meta: null, firstMs: null, done: false };
+    setLive({ ...st });
+    const fd = new FormData();
+    fd.append('image', file);
+    let raw = null, meta = null;
+    try {
+      const r = await fetch('/api/predict-stream', { method: 'POST', body: fd });
+      if (r.status === 413 || r.status === 415) {
+        setError((await r.json()).error);
+        setLoading(false);
+        setLive(null);
+        return;
+      }
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf('\n\n')) >= 0) {
+          const ev = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          const type = /^event: (.*)$/m.exec(ev)?.[1];
+          const data = JSON.parse(/^data: (.*)$/m.exec(ev)?.[1] || 'null');
+          if (type === 'meta') st.meta = data;
+          else if (type === 'token') {
+            st.text += data.t;
+            st.tokens += 1;
+            if (st.firstMs == null) st.firstMs = data.ms;
+          } else if (type === 'done') {
+            raw = data.raw;
+            meta = data.meta;
+            st.done = true;
+            st.meta = data.meta;
+          } else if (type === 'error') st.error = data.error;
+        }
+        setLive({ ...st });
+      }
+    } catch {
+      st.error = 'stream ขาดระหว่างทาง';
+    }
+    st.done = true;
+    setLive({ ...st });
+    const answer = raw ? toAnswer(raw) : null;
+    setResult({ file: file.name, S, raw, answer, status: statusOf(answer, S), ...(meta ? { meta } : {}) });
+    setLoading(false);
+  }
+
+  async function runPredict(file, S) {
+    if (mode === 'gpu') return runPredictStream(file, S);
+    setLoading(true);
+    setPending(null);
     let raw = null;
+    let meta = null;
     let answer = null;
     for (let i = 0; i < 3 && !answer; i++) {
       // G5: ลองได้ 3 ครั้ง
@@ -197,11 +281,13 @@ export default function Home() {
         return;
       }
       if (r.ok) {
-        raw = (await r.json()).raw;
+        const j = await r.json();
+        raw = j.raw;
+        meta = j.meta || null;
         answer = toAnswer(raw);
       }
     }
-    setResult({ file: file.name, S, raw, answer, status: statusOf(answer, S) });
+    setResult({ file: file.name, S, raw, answer, status: statusOf(answer, S), ...(meta ? { meta } : {}) });
     setLoading(false);
   }
 
@@ -521,6 +607,17 @@ export default function Home() {
               )}
             </div>
 
+            {pending && !loading && (
+              <button
+                type="button"
+                data-testid="predict"
+                onClick={() => runPredict(pending.file, pending.S)}
+                className="mt-4 w-full rounded-2xl bg-leaf-700 hover:bg-leaf-600 text-white font-semibold py-3 text-sm shadow-md transition cursor-pointer"
+              >
+                ตรวจภาพด้วยโมเดล AI (GPU)
+              </button>
+            )}
+
             {loading && (
               <div className="mt-4 flex items-center gap-2.5 rounded-2xl bg-leaf-50 border border-leaf-200 px-4 py-3 text-xs font-semibold text-leaf-800">
                 <span className="h-3.5 w-3.5 rounded-full border-2 border-leaf-600 border-t-transparent animate-spin" />
@@ -550,7 +647,33 @@ export default function Home() {
           </section>
 
           {/* Right Column: Result Card */}
-          <section className="lg:col-span-7">
+          <section className="lg:col-span-7 space-y-5">
+            {live && (
+              <div data-testid="stream-box" className="bg-white rounded-3xl border border-leaf-300 shadow-sm p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="text-base font-bold text-leaf-900 flex items-center gap-2">
+                    {!live.done && <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />}
+                    {live.done ? 'BeanDoctor วิเคราะห์เสร็จแล้ว' : 'BeanDoctor กำลังวิเคราะห์…'}
+                  </h2>
+                  <span data-testid="stream-count" className="text-[11px] font-semibold text-stone-500 tabular-nums">
+                    {live.tokens} token{live.firstMs != null ? ` · token แรก ${live.firstMs} ms` : ''}
+                    {live.meta?.upstream ? ` · ${live.meta.upstream}` : ''}
+                  </span>
+                </div>
+                <div className="rounded-2xl bg-cream-50 border border-cream-200 p-4 min-h-[88px]">
+                  <p className="text-[11px] font-semibold text-stone-400 mb-1">คำแนะนำ (advice_th) ที่โมเดลกำลังเขียน</p>
+                  <p data-testid="stream-advice" className="text-lg leading-relaxed text-leaf-900 font-semibold">
+                    {partialAdvice(live.text)}
+                    {!live.done && <span className="stream-caret" />}
+                  </p>
+                </div>
+                <pre data-testid="stream-raw" className="mt-3 whitespace-pre-wrap break-all rounded-xl bg-leaf-900 p-3.5 text-xs text-emerald-100 leading-relaxed min-h-[44px]">
+                  {live.text || (live.done ? '' : 'รอ token แรกจาก GPU…')}
+                  {!live.done && <span className="stream-caret stream-caret-light" />}
+                </pre>
+                {live.error && <p className="mt-2 text-xs font-semibold text-red-700">{live.error}</p>}
+              </div>
+            )}
             {!result ? (
               <div className="bg-white rounded-3xl border border-cream-300/90 shadow-sm p-6 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-4 pb-6 border-b border-cream-200">
@@ -626,6 +749,18 @@ export default function Home() {
                         )}
                         <span className="text-xs text-stone-500">{statusMeta.labelTh}</span>
                       </div>
+                      {result.meta && (
+                        <p data-testid="upstream" className="mt-2 inline-flex flex-wrap items-center gap-1.5 rounded-lg bg-leaf-900 px-2.5 py-1 text-[11px] font-semibold text-cream-50">
+                          ประมวลผลบน GPU {result.meta.gpu ?? '?'} · {result.meta.port || result.meta.upstream}
+                          <span className="opacity-70">· {result.meta.ms} ms · {result.meta.model}</span>
+                          <span className="opacity-60 font-mono">· req {String(result.meta.request_id).slice(0, 8)}</span>
+                          {result.meta.ttft_ms != null && (
+                            <span className="ml-1 rounded bg-emerald-600 px-1.5">
+                              TTFT <span data-testid="ttft">{result.meta.ttft_ms}</span> ms · <span data-testid="tps">{result.meta.tok_s}</span> tok/s · {result.meta.tokens} tokens
+                            </span>
+                          )}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex flex-col sm:items-end gap-1 shrink-0">

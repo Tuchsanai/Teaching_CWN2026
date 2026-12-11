@@ -8,3 +8,7 @@
     @apply bg-cream-100 text-stone-800 antialiased selection:bg-leaf-200 selection:text-leaf-900;
   }
 }
+
+.stream-caret { display:inline-block; width:0.55em; height:1.1em; margin-left:2px; vertical-align:text-bottom; background:#166534; animation: caret-blink 1s steps(1) infinite; }
+.stream-caret-light { background:#a7f3d0; }
+@keyframes caret-blink { 50% { opacity: 0; } }

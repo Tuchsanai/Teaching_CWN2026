@@ -319,17 +319,18 @@ def build():
                         ["ภาพจริง val_09 · เฉลย 1/1/0 → โมเดล 1/1/0 · <b>OK</b> · GPU 1 · 587 ms",
                          "ภาพจริง val_12 · เฉลย 0/2/1 → โมเดล 0/2/1 · <b>WARN</b> · GPU 0 · 1,059 ms",
                          "ภาพจริง val_08 · เฉลย 0/0/4 → โมเดล 0/0/4 · <b>ALERT</b> · GPU 1 · 588 ms"]),
-        "B_beandoctor": ("ข้อตัวอย่าง B · BeanDoctor: เดโมใช้งานจริง อัปโหลดภาพใบถั่ว → VLM + LoRA บน GPU วินิจฉัยโรคและเขียนคำแนะนำ",
-                         ["ใบจุดเหลี่ยม (angular_leaf_spot) 99% · <b>ALERT</b> · 534 ms",
-                          "ราสนิม (bean_rust) 98% · <b>ALERT</b> · 569 ms",
-                          "ใบปกติ (healthy) 99% · <b>OK</b> · 600 ms"]),
+        "B_beandoctor": ("ข้อตัวอย่าง B · BeanDoctor: เดโมใช้งานจริง อัปโหลดภาพใบถั่ว → VLM + LoRA บน GPU ตอบแบบ streaming ทีละ token",
+                         ["ใบจุดเหลี่ยม 99% · <b>ALERT</b> · token แรก 1,464 ms · 145 token/s",
+                          "ราสนิม 98% · <b>ALERT</b> · token แรก 1,560 ms · 140 token/s",
+                          "ใบปกติ 99% · <b>OK</b> · token แรก 1,474 ms · 244 token/s"]),
     }
     for d, (title, caps) in demos.items():
-        cells = "".join('<div><img src="example/%s/web/evidence/demo-gpu-%d.gif" alt="เดโม %d" style="width:100%%;border-radius:8px;border:1px solid #ddd">'
-                        '<p style="font-size:.72em;margin:.3em 0 0">%s</p></div>' % (d, i + 1, i + 1, c) for i, c in enumerate(caps))
+        kind = "demo-stream" if d == "B_beandoctor" else "demo-gpu"
+        cells = "".join('<div><img src="example/%s/web/evidence/%s-%d.gif" alt="เดโม %d" style="width:100%%;border-radius:8px;border:1px solid #ddd">'
+                        '<p style="font-size:.72em;margin:.3em 0 0">%s</p></div>' % (d, kind, i + 1, i + 1, c) for i, c in enumerate(caps))
         add(E.slide(title, '<p style="font-size:.85em">โมเดลจริงบน 2× RTX 5090 ผ่าน NGINX · ภาพจริงจาก split validation · การ์ดผลแสดง X-Upstream (GPU ที่ประมวลผล) และเวลาตอบ · GIF ละประมาณ 10 วินาที · '
-                    '<a href="example/%s/web/DEMO-GPU.md" target="_blank">DEMO-GPU.md</a></p>'
-                    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">%s</div>' % (d, cells), tag="example/ · เดโมบน GPU จริง"))
+                    '<a href="example/%s/web/%s" target="_blank">%s</a></p>'
+                    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">%s</div>' % (d, "DEMO-STREAM.md" if d == "B_beandoctor" else "DEMO-GPU.md", "DEMO-STREAM.md (vLLM stream=true → SSE)" if d == "B_beandoctor" else "DEMO-GPU.md", cells), tag="example/ · เดโมบน GPU จริง"))
     for d, name, shot in [("A_sitefleet","ข้อตัวอย่าง A · SiteFleet","screenshot-result.png"),("B_beandoctor","ข้อตัวอย่าง B · BeanDoctor","screenshot-login.png")]:
         trs, n = tc_rows(d)
         add(E.slide("%s · เว็บ Next.js ใน Docker + Playwright %d Test Case (ผ่านครบ)" % (name, n),
