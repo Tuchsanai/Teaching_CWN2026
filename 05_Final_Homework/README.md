@@ -36,7 +36,7 @@
 2. เขียน `README.md` ที่ root ของ repository ให้มี **ชื่อ-นามสกุลของพนักงาน** และ **ข้อที่ทำของทั้งแทร็ก A และแทร็ก B** ตาม [README.md ของ repository ที่ส่ง](#readmemd-ของ-repository-ที่ส่ง)
 3. push งานตาม [โครงของ repository ที่ส่ง](#โครงของ-repository-ที่ส่ง) ขึ้น branch `main` · หลักฐานสดขึ้น branch `evidence-live` ระหว่างเช่าเครื่อง ตาม [ระบบหลักฐาน](#ระบบหลักฐาน)
 4. ติด tag `hw-final` ที่ commit ของ `main` ที่ต้องการให้ตรวจ แล้วสร้าง GitHub Release ชื่อ `hw-final` แนบไฟล์ weights เป็น asset
-5. ส่ง **URL ของทั้ง 2 repository** และ **รหัส commit ของ tag `hw-final` ของแต่ละ repository** ในช่องทางที่ผู้สอนประกาศ ก่อนกำหนดส่ง
+5. ส่ง **URL ของทั้ง 2 repository** และ **รหัส commit ของ tag `hw-final` ของแต่ละ repository** ทาง Google Form [**CWN · ส่งงานแบบทดสอบจบการศึกษา**](https://docs.google.com/forms/d/1GjNvJQKToCI5BDDTTRL-cGn6CXjO1hGlpCp4cIZkAbM/viewform) ก่อนกำหนดส่ง (กรอกเลขผู้สอบ · ชื่อ-นามสกุล · GitHub URL แทร็ก A และ B · commit ID ของ tag `hw-final` ทั้ง 2 แทร็ก)
 
 ผู้ตรวจตรวจ 3 อย่าง: commit ของ tag `hw-final` · branch `evidence-live` · asset ของ Release `hw-final` ณ เวลากำหนดส่ง (ผู้สอนเก็บสำเนาข้อมูลของทั้ง 3 อย่างทันทีที่ถึงกำหนดส่ง การแก้หลังจากนั้นไม่ถูกนำมาคิด)
 

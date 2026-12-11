@@ -23,6 +23,7 @@ IMG = "image/slides/%s.jpg"
 # กำหนดส่งและลิงก์ลงทะเบียนเลขผู้สอบ (แก้ที่นี่ที่เดียว)
 DEADLINE = "วันอาทิตย์ที่ 20 ธันวาคม 2569 ไม่เกิน 18:00 น."
 REG_DEADLINE = "วันศุกร์ที่ 11 ธันวาคม 2569 ไม่เกิน 22:00 น."
+FORM_URL = "https://docs.google.com/forms/d/1GjNvJQKToCI5BDDTTRL-cGn6CXjO1hGlpCp4cIZkAbM/viewform"   # Google Form ส่งงาน
 SHEET_URL = "https://docs.google.com/spreadsheets/d/17ovT-dtajun3XkeLVKit5Yt95O1_aocBjfYsmFdvb3c/edit?usp=sharing"   # ลิงก์ Google Sheet (ทุกคนที่มีลิงก์แก้ไขได้) · ว่าง = ยังไม่ประกาศ
 
 PROBLEMS = ["01_roadcount", "02_voice_of_customer", "03_invoiceflow", "04_shopsnap", "05_supporttriage",
@@ -189,6 +190,15 @@ def build():
                     "ภาพนี้เป็น **ข้อมูลตัวอย่าง (mock up)** ชื่อในภาพเป็นชื่อสมมติ ไม่ใช่ผลจริง",
                 ],
                 note("ลงชื่อภายใน **%s** → ผู้สอนประกาศผลสุ่มข้อ → เริ่มทำ 2 ข้อ → ส่งภายใน **%s**" % (REG_DEADLINE, DEADLINE), label="ลำดับเวลา")))
+    add(E.slide("ส่งงานทาง Google Form: เลขผู้สอบ · ชื่อ-นามสกุล · GitHub URL 2 แทร็ก · commit ID ของ tag hw-final",
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center">'
+                '<ol style="font-size:1.05em;line-height:1.7">'
+                '<li>เลขผู้สอบ (ID 1–70 จาก Sheet ลงทะเบียน)</li><li>ชื่อ-นามสกุล (ตรงกับที่ลงทะเบียน)</li>'
+                '<li>GitHub URL แทร็ก A · <code>https://github.com/&lt;user&gt;/cwn-id&lt;เลขผู้สอบ&gt;-track-a</code></li>'
+                '<li>GitHub URL แทร็ก B · <code>…-track-b</code></li><li>commit ID ของ tag <code>hw-final</code> แทร็ก A</li><li>commit ID ของ tag <code>hw-final</code> แทร็ก B</li></ol>'
+                '<div style="text-align:center"><a href="%s" target="_blank" style="display:inline-block;padding:18px 34px;border-radius:14px;background:#673ab7;color:#fff;font-size:1.3em;font-weight:700;text-decoration:none">เปิดฟอร์มส่งงาน</a>'
+                '<p style="margin-top:14px;font-size:.85em;word-break:break-all"><a href="%s" target="_blank">%s</a></p></div></div>' % (FORM_URL, FORM_URL, FORM_URL)
+                + note("ส่งภายใน **%s** · repository ทั้ง 2 อันต้องเป็น Public · ติด tag และสร้าง Release `hw-final` ก่อนกรอกฟอร์ม · ทุกช่องบังคับกรอก" % DEADLINE, label="กติกา"), tag="README.md · วิธีส่งงาน"))
     # โจทย์ 10 ข้อ (แทร็ก A 4 · แทร็ก B 6) ต่อจากหน้าวิธีส่ง README.md ทันที
     # ภาพและคำอธิบายของแต่ละข้ออ่านจากตารางภาพของ README (ช่อง <td> ละ 1 ข้อ)
     readme = open("README.md", encoding="utf-8").read()
