@@ -1,0 +1,8 @@
+path: /root/hw/data/excavators
+train: images/train
+val: images/val
+nc: 3
+names:
+  0: excavator
+  1: dump_truck
+  2: wheel_loader

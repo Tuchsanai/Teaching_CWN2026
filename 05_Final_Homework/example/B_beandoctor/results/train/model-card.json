@@ -1,0 +1,247 @@
+{
+  "status": "ok",
+  "tag": "hw-0b-oz4hsf",
+  "nonce": "oz4hsf2zhnlildgf",
+  "seed": 3606914778,
+  "dry_run": false,
+  "train_seconds": 696.9,
+  "best_epoch": 8.0,
+  "files": [
+    {
+      "name": "adapter.tar.gz",
+      "sha256": "090538d2e2c61648112729f7543e4e559e77ec8c5628fcd242f0b0058798f43a",
+      "bytes": 64557038
+    }
+  ],
+  "created_utc": "2026-12-11T08:59:56.924Z",
+  "base_model": "Qwen/Qwen3-VL-2B-Instruct",
+  "served_model_name": "beandoctor-vlm",
+  "task": "bean leaf disease classification (3 classes)",
+  "labels": [
+    "angular_leaf_spot",
+    "bean_rust",
+    "healthy"
+  ],
+  "dataset": "AI-Lab-Makerere/beans (train 1034 / val 133)",
+  "prompt_sha256": "1bf0e0a33561d474498442e10bc23fd06d313b3468844ddddbf0ae2307513f6a",
+  "target_format": "{\"label\":\"<angular_leaf_spot|bean_rust|healthy>\",\"advice_th\":\"<Thai advice, 20-200 chars>\"}",
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target": "language"
+  },
+  "training": {
+    "world_size": 2,
+    "gpus": [
+      "NVIDIA GeForce RTX 5090",
+      "NVIDIA GeForce RTX 5090"
+    ],
+    "global_batch_size": 16,
+    "learning_rate": 0.0002,
+    "optimizer_steps_logged": 1170,
+    "final_train_loss": 0.000353,
+    "train_loss_mean": 0.057083163665369765,
+    "stopped_by_time_budget": false,
+    "stop_reason": "completed",
+    "stop_step": null,
+    "global_step": 1170,
+    "epochs_done": 18.0,
+    "train_seconds": 696.9,
+    "elapsed_seconds_at_pack": 705.5,
+    "within_budget": true
+  },
+  "best_checkpoint": {
+    "step": 520,
+    "epoch": 8.0,
+    "val_loss": 0.03819504380226135,
+    "val_metric": 0.985,
+    "val_accuracy_pct": 98.5,
+    "val_invalid": 0,
+    "source": "/root/hw/app/ai/train/runs/hw-0b-oz4hsf/checkpoint-520"
+  },
+  "val_metric_name": "macro_f1",
+  "evaluations": [
+    {
+      "step": 65,
+      "epoch": 1.0,
+      "val_loss": 0.05706639587879181,
+      "val_metric": 0.8177,
+      "accuracy_pct": 82.71,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:49:19.449Z"
+    },
+    {
+      "step": 130,
+      "epoch": 2.0,
+      "val_loss": 0.04627072438597679,
+      "val_metric": 0.94,
+      "accuracy_pct": 93.98,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:49:55.013Z"
+    },
+    {
+      "step": 195,
+      "epoch": 3.0,
+      "val_loss": 0.04350973293185234,
+      "val_metric": 0.97,
+      "accuracy_pct": 96.99,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:50:31.734Z"
+    },
+    {
+      "step": 260,
+      "epoch": 4.0,
+      "val_loss": 0.04238687455654144,
+      "val_metric": 0.919,
+      "accuracy_pct": 91.73,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:51:10.669Z"
+    },
+    {
+      "step": 325,
+      "epoch": 5.0,
+      "val_loss": 0.03882152959704399,
+      "val_metric": 0.9775,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:51:48.879Z"
+    },
+    {
+      "step": 390,
+      "epoch": 6.0,
+      "val_loss": 0.03901888430118561,
+      "val_metric": 0.9699,
+      "accuracy_pct": 96.99,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:52:25.418Z"
+    },
+    {
+      "step": 455,
+      "epoch": 7.0,
+      "val_loss": 0.040375493466854095,
+      "val_metric": 0.9696,
+      "accuracy_pct": 96.99,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:53:02.048Z"
+    },
+    {
+      "step": 520,
+      "epoch": 8.0,
+      "val_loss": 0.03819504380226135,
+      "val_metric": 0.985,
+      "accuracy_pct": 98.5,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:53:43.321Z"
+    },
+    {
+      "step": 585,
+      "epoch": 9.0,
+      "val_loss": 0.04490368440747261,
+      "val_metric": 0.9624,
+      "accuracy_pct": 96.24,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:54:20.357Z"
+    },
+    {
+      "step": 650,
+      "epoch": 10.0,
+      "val_loss": 0.04480742663145065,
+      "val_metric": 0.9772,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:54:57.741Z"
+    },
+    {
+      "step": 715,
+      "epoch": 11.0,
+      "val_loss": 0.05592940002679825,
+      "val_metric": 0.9699,
+      "accuracy_pct": 96.99,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:55:35.082Z"
+    },
+    {
+      "step": 780,
+      "epoch": 12.0,
+      "val_loss": 0.059247326105833054,
+      "val_metric": 0.9624,
+      "accuracy_pct": 96.24,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:56:12.051Z"
+    },
+    {
+      "step": 845,
+      "epoch": 13.0,
+      "val_loss": 0.07273492217063904,
+      "val_metric": 0.9629,
+      "accuracy_pct": 96.24,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:56:49.185Z"
+    },
+    {
+      "step": 910,
+      "epoch": 14.0,
+      "val_loss": 0.07996275275945663,
+      "val_metric": 0.9772,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:57:26.243Z"
+    },
+    {
+      "step": 975,
+      "epoch": 15.0,
+      "val_loss": 0.08160938322544098,
+      "val_metric": 0.9775,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:58:03.192Z"
+    },
+    {
+      "step": 1040,
+      "epoch": 16.0,
+      "val_loss": 0.08321582525968552,
+      "val_metric": 0.9775,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:58:40.299Z"
+    },
+    {
+      "step": 1105,
+      "epoch": 17.0,
+      "val_loss": 0.08389859646558762,
+      "val_metric": 0.9775,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:59:17.524Z"
+    },
+    {
+      "step": 1170,
+      "epoch": 18.0,
+      "val_loss": 0.08465726673603058,
+      "val_metric": 0.9775,
+      "accuracy_pct": 97.74,
+      "invalid": 0,
+      "ts_utc": "2026-12-11T08:59:54.612Z"
+    }
+  ],
+  "adapter": {
+    "path": "/root/hw/results/train/weights/adapter.tar.gz",
+    "sha256": "090538d2e2c61648112729f7543e4e559e77ec8c5628fcd242f0b0058798f43a",
+    "bytes": 64557038,
+    "files": [
+      "adapter_config.json",
+      "adapter_model.safetensors",
+      "beandoctor.json"
+    ]
+  },
+  "artifacts": [
+    "train-log.csv",
+    "val-log.csv",
+    "train-config.json",
+    "curves.png",
+    "weights/adapter.tar.gz",
+    "model-card.json"
+  ],
+  "serve": "vllm serve Qwen/Qwen3-VL-2B-Instruct --enable-lora --lora-modules beandoctor-vlm=<adapter/>"
+}

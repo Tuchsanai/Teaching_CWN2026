@@ -20,6 +20,11 @@ FIG = {f["img"]: f for f in FIGS}
 OUT, TITLE = "05_Final_Homework_Slides.html", "แบบทดสอบจบการศึกษา Teaching CWN · Slides"
 IMG = "image/slides/%s.jpg"
 
+# กำหนดส่งและลิงก์ลงทะเบียนเลขผู้สอบ (แก้ที่นี่ที่เดียว)
+DEADLINE = "วันอาทิตย์ที่ 20 ธันวาคม 2569 ไม่เกิน 18:00 น."
+REG_DEADLINE = "วันศุกร์ที่ 11 ธันวาคม 2569 ไม่เกิน 22:00 น."
+SHEET_URL = "https://docs.google.com/spreadsheets/d/17ovT-dtajun3XkeLVKit5Yt95O1_aocBjfYsmFdvb3c/edit?usp=sharing"   # ลิงก์ Google Sheet (ทุกคนที่มีลิงก์แก้ไขได้) · ว่าง = ยังไม่ประกาศ
+
 PROBLEMS = ["01_roadcount", "02_voice_of_customer", "03_invoiceflow", "04_shopsnap", "05_supporttriage",
             "06_stormeye", "07_sitegate", "08_receiptrush", "09_bloodcount", "10_coolercheck"]
 
@@ -149,11 +154,12 @@ def build():
     # ===== เปิด
     CTX.update(kicker="", group="เริ่มต้น")
     add(E.cover("แบบทดสอบจบการศึกษา Teaching CWN", "เทรนโมเดล เปิดบริการบน 2 GPU และพิสูจน์ด้วยหลักฐาน", "image/cover.jpg",
-                small="CWN · งานรายบุคคล · แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ"))
+                small="CWN · งานรายบุคคล · แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ · กำหนดส่ง " + DEADLINE))
     CTX["kicker"] = "ภาพรวมของการบ้าน"
     add(E.hero(CTX["kicker"], "งานรายบุคคล ตรวจจากหลักฐานใน GitHub เท่านั้น", photo("p07-grading"), [
         ("ข้อที่ต้องส่งต่อ 1 คน", "2", "แทร็ก A 1 ข้อ + แทร็ก B 1 ข้อ ผู้สอนสุ่มให้", ""),
         ("คะแนนเต็ม", "100", "เฉลี่ยของ 2 ข้อ · แต่ละข้อตรวจ 7 หมวด: A · B · M · C · D · V · E", ""),
+        ("กำหนดส่ง", "20 ธ.ค.", DEADLINE + " · ส่งทั้ง 2 ข้อพร้อมกัน", ""),
         ],
         post=note("หลักฐานไม่ครบ = ไม่ได้คะแนนหัวข้อนั้น ไม่มีการให้คะแนนจากคำอธิบายแทนหลักฐาน", label="กติกาข้อแรก")))
     add(nfig("n27-assign"))
@@ -165,6 +171,24 @@ def build():
                 '<div class="cols">%s</div>' % cols +
                 note("ข้อความเหมือนกันทั้ง 2 repository ต่างกันแค่บรรทัด \"repository นี้\" · ชื่อ-นามสกุลและรหัสพนักงานตรงกับทะเบียนพนักงาน · "
                      "ข้อของแทร็ก A และแทร็ก B ตรงกับผลสุ่มที่ประกาศในวัน T0", label="กติกา")))
+    # ลงทะเบียนเลขผู้สอบใน Google Sheet + กำหนดส่ง
+    link = ("[เปิด Google Sheet CWN · ลงทะเบียนเลขผู้สอบ](%s)" % SHEET_URL) if SHEET_URL else "ผู้สอนส่งลิงก์ให้ในกลุ่มของชั้น"
+    add(explain("ขั้นแรก: กรอกชื่อ-นามสกุลของตัวเองใน Google Sheet แถวนั้นคือเลขผู้สอบของคุณ",
+                "image/slides/n00-sheet-ids.png", [
+                    "เปิด Google Sheet **CWN · ลงทะเบียนเลขผู้สอบ** (ทุกคนที่มีลิงก์แก้ไขได้) · คอลัมน์ A มีเลขผู้สอบ **1–70** อยู่แล้ว",
+                    "เลือกแถวที่ช่อง **ชื่อ-นามสกุลพนักงาน** ยังว่าง แล้วกรอกชื่อ-นามสกุลของตัวเอง 1 แถว เช่น เลขผู้สอบ 3 → สมชาย ใจดี",
+                    "เลขในคอลัมน์ A ของแถวนั้นคือ **เลขผู้สอบ** ใช้ตั้งชื่อ repository `cwn-id<เลขผู้สอบ>-track-a` / `-track-b` และป้ายเครื่อง",
+                    "ห้ามแก้หรือลบแถวของคนอื่น · 1 คนกรอกได้ 1 แถว",
+                ],
+                note("ลิงก์ Google Sheet: %s<br>ลงชื่อภายใน **%s** · ใครไม่ลงถือว่าสละสิทธิ์<br>กำหนดส่งงานทั้ง 2 ข้อ: **%s**" % (link, REG_DEADLINE, DEADLINE), label="ลิงก์และกำหนดเวลา")))
+    add(explain("ลงชื่อแล้ว ผู้สอนจับคู่เลขผู้สอบกับข้อสอบ: แต่ละคนดูว่าต้องทำแทร็ก A และแทร็ก B ข้อไหน",
+                "image/slides/n00-sheet-assign.png", [
+                    "ลงชื่อใน Sheet ลงทะเบียนให้เสร็จภายใน **%s** · **ใครไม่ลงถือว่าสละสิทธิ์**" % REG_DEADLINE,
+                    "หลังปิดลงทะเบียน ผู้สอนสุ่มข้อให้ทุกเลขผู้สอบ แล้วประกาศ Google Sheet **CWN · ผลสุ่มข้อสอบ แทร็ก A + B** (ดูได้อย่างเดียว)",
+                    "หาแถวของเลขผู้สอบตัวเอง: คอลัมน์ C–D = ข้อแทร็ก A · E–F = ข้อแทร็ก B · G = ชื่อ repository",
+                    "ภาพนี้เป็น **ข้อมูลตัวอย่าง (mock up)** ชื่อในภาพเป็นชื่อสมมติ ไม่ใช่ผลจริง",
+                ],
+                note("ลงชื่อภายใน **%s** → ผู้สอนประกาศผลสุ่มข้อ → เริ่มทำ 2 ข้อ → ส่งภายใน **%s**" % (REG_DEADLINE, DEADLINE), label="ลำดับเวลา")))
     # โจทย์ 10 ข้อ (แทร็ก A 4 · แทร็ก B 6) ต่อจากหน้าวิธีส่ง README.md ทันที
     # ภาพและคำอธิบายของแต่ละข้ออ่านจากตารางภาพของ README (ช่อง <td> ละ 1 ข้อ)
     readme = open("README.md", encoding="utf-8").read()
@@ -199,6 +223,89 @@ def build():
                 tag="README.md · โจทย์ 10 ข้อ"))
     add(E.slide("โจทย์ 10 ข้อ · แทร็ก B %d ข้อ: อ่านภาพหรือข้อความด้วย Qwen3 + LoRA" % nb,
                 "<p>แต่ละคนได้แทร็ก B 1 ข้อจากนี้</p>" + grid_b, tag="README.md · โจทย์ 10 ข้อ"))
+    # ===== ตัวอย่างการส่งงาน (ข้อตัวอย่าง 2 ข้อ ทำจริงบน GPU เช่า)
+    ex_rows = [
+        ("เรื่อง", "นับรถขุด รถบรรทุกดิน รถตักล้อยาง ในไซต์ก่อสร้าง", "วินิจฉัยโรคใบถั่ว + คำแนะนำภาษาไทย"),
+        ("Dataset · โมเดล", "<code>Francesco/excavators-czvg9</code> · YOLO11s", "<code>AI-Lab-Makerere/beans</code> · Qwen3-VL-2B + LoRA"),
+        ("ระยะ A · B", "บทสัมภาษณ์ → 18 User Story → Requirement → Design · DAG 12 บล็อก", "บทสัมภาษณ์ → User Story → Requirement → Design · DAG 12 บล็อก"),
+        ("เครื่องเช่า", "2× RTX 5090 · $1.375/ชม. · ป้าย <code>hw-0a-k2rnzj</code>", "2× RTX 5090 · $1.242/ชม. · ป้าย <code>hw-0b-oz4hsf</code>"),
+        ("เทรน", "25 นาที · 392 epoch", "11.6 นาที DDP 2 GPU (ครบ 18 epoch ก่อนเพดาน 25 นาที)"),
+        ("validation", "status_agreement <b>90.3</b> (Baseline 11.1)", "macro_f1 <b>0.977</b> (Baseline 0.211)"),
+        ("ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU", "status_agreement <b>85.0</b> (Baseline 7.0) · GPU 0/1 = 51/49", "กำลังวัด"),
+    ]
+    def ex_card(d, name, track, what, ds, model, cover, samples, cap):
+        return ('<div><img src="example/%s/image/%s" alt="ภาพจำลองของข้อตัวอย่าง %s" style="width:100%%;height:150px;object-fit:cover;border-radius:8px">'
+                '<p style="margin:.35em 0 0"><b>%s</b> · แทร็ก %s</p>'
+                '<p style="margin:.1em 0 .35em;font-size:.8em;line-height:1.35">%s<br><code>%s</code> · %s</p>'
+                '<img src="example/%s/image/%s" alt="%s" style="width:100%%;height:250px;object-fit:contain;background:#f4f4f4;border-radius:8px">'
+                '<p style="margin:.2em 0 0;font-size:.75em;color:var(--muted)">%s</p></div>'
+                % (d, cover, name, name, track, what, ds, model, d, samples, cap, cap))
+    add(E.slide("ข้อตัวอย่าง 2 ข้อ (ไม่อยู่ในกองสุ่ม): เรื่องราว และตัวอย่างข้อมูลจริงที่ใช้เทรนและทดสอบ",
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px">%s%s</div>' % (
+                    ex_card("A_sitefleet", "ข้อตัวอย่าง A · SiteFleet", "A", "นับรถขุด รถบรรทุกดิน รถตักล้อยาง ในไซต์ก่อสร้าง",
+                            "Francesco/excavators-czvg9", "YOLO11s", "A-cover.jpg", "A-samples.jpg",
+                            "ภาพจริง 6 ภาพจาก split validation · กรอบวาดจากเฉลย: น้ำเงิน รถขุด · ส้ม รถบรรทุกดิน · เขียว รถตักล้อยาง"),
+                    ex_card("B_beandoctor", "ข้อตัวอย่าง B · BeanDoctor", "B", "วินิจฉัยโรคใบถั่ว 3 แบบ + คำแนะนำภาษาไทย",
+                            "AI-Lab-Makerere/beans", "Qwen3-VL-2B + LoRA", "B-cover.jpg", "B-samples.jpg",
+                            "ภาพจริง 6 ภาพจาก split validation · 2 ภาพต่อ label: angular_leaf_spot · bean_rust · healthy")),
+                tag="example/ · ข้อตัวอย่าง"))
+    trs = "".join("<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % r for r in ex_rows)
+    add(E.slide("ตัวอย่างการส่งงาน: ผู้สอนทำโจทย์ใหม่ 2 ข้อจริงบน GPU เช่า ครบทุกระยะ",
+                "<p>2 ข้อนี้ <b>ไม่อยู่ในกองสุ่ม</b> · ทำจริงตามลำดับ สัมภาษณ์ → Requirement → Planning → Build → Train → Deploy → Verification · ไฟล์ทั้งหมดอยู่ที่ <code>example/</code></p>"
+                '<table class="c3"><thead><tr><th></th><th>ข้อตัวอย่าง A · SiteFleet</th><th>ข้อตัวอย่าง B · BeanDoctor</th></tr></thead><tbody>%s</tbody></table>' % trs,
+                tag="README.md · ตัวอย่างการส่งงาน"))
+    add(explain("ข้อตัวอย่าง A · SiteFleet: เทรน YOLO11s 25 นาทีบน RTX 5090 แล้ววัดผลบนชุดลับผ่าน 2 GPU",
+                "example/A_sitefleet/results/train/curves.png", [
+                    "สัมภาษณ์ลูกค้า ([INTERVIEW.md](example/A_sitefleet/INTERVIEW.md)) → [User Story / Requirement / Design](example/A_sitefleet/docs/)",
+                    "ทีม AI สร้างโค้ด 12 บล็อกด้วย `dag-planner` + `agent-team` · [แผนเทียบของจริง](example/A_sitefleet/plan/REPORT.md)",
+                    "เทรน 25 นาที · `train_loss` 6.45 → 1.16 · `val_loss` ต่ำสุด 2.31 ที่ epoch 109 ([train-log.csv](example/A_sitefleet/results/train/train-log.csv))",
+                    "ชุดลับ 100 ภาพผ่าน NGINX `least_conn`: **85.0** เทียบ Baseline 7.0 · ผ่านเป้า ≥ 75.0 และส่วนต่าง ≥ 5.0",
+                ]))
+    add(explain("ข้อตัวอย่าง B · BeanDoctor: LoRA บน Qwen3-VL-2B แบบ DDP 2 GPU แล้วเสิร์ฟด้วย vLLM 2 ตัวหลัง NGINX",
+                "example/B_beandoctor/results/train/curves.png", [
+                    "สัมภาษณ์ลูกค้า ([INTERVIEW.md](example/B_beandoctor/INTERVIEW.md)) → [User Story / Requirement / Design](example/B_beandoctor/docs/)",
+                    "ทีม AI สร้างโค้ด 12 บล็อก · [แผนเทียบของจริง](example/B_beandoctor/plan/REPORT.md)",
+                    "เทรน 11.6 นาที (18 epoch) · loss 1.97 → 0.0004 · checkpoint ดีสุด epoch 8",
+                    "validation 133 ภาพผ่าน NGINX + vLLM 2 ตัว: `macro_f1` **0.977** เทียบ Baseline 0.211 (+0.766)",
+                ]))
+    add(explain("หลักฐานที่ต้องเก็บ 5 อย่าง: พิสูจน์ว่าเช่า GPU จริง เทรนจริง วัดผลจริง และทดสอบเว็บจริง",
+                "image/slides/n00-ev-overview.jpg", [
+                    "**เช่า GPU** · ป้ายเครื่องมี nonce · instance id และ GPU 2 ใบ",
+                    "**Heartbeat** · `recorder.py` เขียนสถานะ GPU เป็นโซ่ hash ทุก 60 วินาที",
+                    "**Timelapse ระหว่างเทรน** · ภาพทุก 20 วินาที ตัวเลขตรงกับ `train-log.csv`",
+                    "**ผลผ่าน NGINX** · ทุกคำขอมี `X-Upstream` ของทั้ง GPU 0 และ GPU 1",
+                    "**Playwright GIF** · 1 Test Case = 1 ไฟล์ .gif · ทั้งหมดขึ้น GitHub (`evidence-live` + `hw-final`)",
+                ]))
+    add(explain("หลักฐานที่ 1 · เช่าเครื่องจริง: ป้ายเครื่องมี nonce · เห็น GPU 2 ใบ · เห็นล็อกเทรนบนเครื่องเช่า",
+                "image/slides/n00-ev-gpu.jpg", [
+                    "ค้นและเช่า `2× RTX 5090` ที่เน็ต ≥ 2,000 Mbps ด้วย `vastai` · ตั้งป้าย `hw-<เลขผู้สอบ><a|b>-<nonce6>`",
+                    "`vastai show instance` ต้องเห็น instance id · ป้าย · สถานะ `running` · GPU 2 ใบ",
+                    "เข้าเครื่องแล้ว `nvidia-smi` เห็น GPU ทั้ง 2 ใบ ก่อนเริ่มเทรน",
+                    "ภาพประกอบ: instance id · ป้าย · การใช้ GPU 100% / 89% · val_f1 0.985 มาจากการเช่าจริงของข้อตัวอย่าง B · ภาพหน้าจอเต็ม: [n00-vast-rent.png](image/slides/n00-vast-rent.png)",
+                ]))
+    add(E.slide("หลักฐานที่ 1 (ของจริง) · ต้องแนบ 2 แบบ: ภาพหน้าเว็บ Vast.ai และภาพหน้าจอคำสั่ง",
+                '<div style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start">'
+                '<div><p style="margin:0 0 .3em"><b>1 · หน้า Instances บนเว็บ cloud.vast.ai</b></p>'
+                '<img src="image/slides/n00-ev-vastweb.png" alt="หน้า Instances ของ Vast.ai ที่มีเครื่อง hw-0a-k2rnzj และ hw-0b-oz4hsf" style="width:100%;border-radius:8px;border:1px solid #ddd">'
+                '<p style="font-size:.8em">ต้องเห็น: ป้ายเครื่อง <code>hw-&lt;เลขผู้สอบ&gt;&lt;a|b&gt;-&lt;nonce6&gt;</code> · สถานะ Running · GPU 2 ใบ · ราคา/ชม. · ปิดบังยอดเงินและอีเมลก่อนส่ง</p></div>'
+                '<div><p style="margin:0 0 .3em"><b>2 · หน้าจอคำสั่ง (ผลจริงจากข้อตัวอย่าง)</b></p>'
+                '<img src="image/slides/n00-ev-terminal.png" alt="ผลคำสั่ง vastai show instances, nvidia-smi และ tail train-log.csv" style="width:100%;border-radius:8px">'
+                '<p style="font-size:.8em">ต้องเห็น: <code>vastai show instances</code> สถานะ running · <code>nvidia-smi</code> GPU 2 ใบทำงาน · บรรทัดท้ายของ <code>train-log.csv</code></p></div></div>',
+                tag="ตัวอย่างการส่งงาน · หลักฐาน"))
+    add(explain("หลักฐานที่ 2 · timelapse ระหว่างเทรน (ของจริงจากข้อตัวอย่าง B · GPU 2 ใบทำงานจริง): ทุก 20 วินาทีเห็น GPU · loss · ล็อก",
+                "image/slides/n00-ev-timelapse.jpg", [
+                    "ดูของจริง: [train-timelapse.gif ข้อ B](example/B_beandoctor/evidence/train-timelapse.gif) · `recorder.py` จับภาพทุก 20 วินาทีในช่วง `train` และ `eval` แล้วรวมเป็น `train.mp4` · `eval.mp4`",
+                    "แต่ละเฟรมมี ป้ายเครื่อง · nonce · instance id · GPU uuid · การใช้ GPU · กราฟ `train_loss` · บรรทัดท้ายของ `train-log.csv`",
+                    "ตัวเลขในภาพต้องตรงกับ `train-log.csv` (K15) · ไฟล์ล็อกจริง: [train-log.csv](example/B_beandoctor/results/train/train-log.csv) · [val-log.csv](example/B_beandoctor/results/train/val-log.csv)",
+                    "ข้อ A เทรนบน GPU 0 ใบเดียว (GPU 1 ว่าง) · ข้อ B เทรนแบบ DDP ใช้ทั้ง 2 ใบ · ดู [train-timelapse.gif ของข้อ A](example/A_sitefleet/evidence/train-timelapse.gif)",
+                ]))
+    add(explain("หลักฐานที่ 3 · ทดสอบเว็บด้วย Playwright: 1 Test Case = 1 ไฟล์ .gif (ของจริงจากข้อตัวอย่าง A)",
+                "image/slides/n00-ev-playwright.jpg", [
+                    "ดูของจริง: [demo.gif ข้อ A](example/A_sitefleet/evidence/demo.gif) · เว็บ Next.js ใน Docker · Playwright เปิดเบราว์เซอร์จริง ล็อกอิน อัปโหลดภาพ แล้วตรวจ `data-testid=\"status\"`",
+                    "TC-1 เปิดหน้าแรก · TC-2 ภาพที่ต้องได้ `OK` · TC-3 ภาพที่ต้องได้ `ALERT` · ผ่าน 3/3 ทั้ง 2 ข้อ",
+                    "อัดวิดีโอแล้วแปลงเป็น .gif ทุก Test Case: [TC-1](example/A_sitefleet/evidence/TC-1.gif) · [TC-2](example/A_sitefleet/evidence/TC-2.gif) · [TC-3](example/A_sitefleet/evidence/TC-3.gif)",
+                    "ข้อ B: [demo.gif](example/B_beandoctor/evidence/demo.gif) · งานจริงต้องมี Test Case ≥ 30 ข้อ และ .gif ครบทุกข้อ",
+                ]))
     GH = "https://github.com/Tuchsanai/Teaching_CWN2026/tree/main/03_week03/02_VastAi_Application/"
     # ภาพ 2 แทร็ก + ลิงก์บทเรียนใต้ภาพ (ซ้าย = แทร็ก A → LAB 6 · ขวา = แทร็ก B → LAB 7)
     f = FIG["n03-tracks"]
@@ -370,7 +477,7 @@ def build():
     CTX.update(kicker="", group="จบ")
     add(E.divider("จบ", "เริ่มที่วัน T0: รับ nonce และชุดวัดผลลับ แล้วซ้อมทุกสคริปต์กับโหมดจำลองก่อนเช่าเครื่อง",
                   '<p>รายละเอียดเต็ม: <a href="README.md" target="_blank">README.md</a> · '
-                  '<a href="_grader/GRADING_GUIDE.md" target="_blank">GRADING_GUIDE.md</a> · ไฟล์โจทย์ใน <code>problems/</code></p>',
+                  'ไฟล์โจทย์ใน <code>problems/</code></p>',
                   photo("p08-end")))
     return E.SL
 

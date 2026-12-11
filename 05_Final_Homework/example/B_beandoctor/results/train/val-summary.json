@@ -1,0 +1,143 @@
+{
+  "tag": "hw-0b-oz4hsf",
+  "ts_utc": "2026-12-11T09:03:48.310Z",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "val_file": "/root/hw/app/ai/train/val.jsonl",
+  "val_rows": 133,
+  "complete": true,
+  "prompt_sha256": "1bf0e0a33561d474498442e10bc23fd06d313b3468844ddddbf0ae2307513f6a",
+  "labels": [
+    "angular_leaf_spot",
+    "bean_rust",
+    "healthy"
+  ],
+  "request": {
+    "temperature": 0,
+    "max_tokens": 128,
+    "logprobs": true,
+    "top_logprobs": 1,
+    "image_max_side": 448,
+    "concurrency": 4,
+    "retries": 0
+  },
+  "runs": {
+    "baseline": {
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "n": 133,
+      "macro_f1": 0.211,
+      "macro_f1_4dp": 0.2112,
+      "accuracy_pct": 34.6,
+      "invalid": 4,
+      "http_errors": 0,
+      "parse_errors": 4,
+      "advice_len_ok": 129,
+      "per_class": {
+        "angular_leaf_spot": {
+          "precision": 0.3413,
+          "recall": 0.9773,
+          "f1": 0.5059,
+          "support": 44
+        },
+        "bean_rust": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 45
+        },
+        "healthy": {
+          "precision": 1.0,
+          "recall": 0.0682,
+          "f1": 0.1277,
+          "support": 44
+        }
+      },
+      "confusion": {
+        "angular_leaf_spot": {
+          "angular_leaf_spot": 43,
+          "bean_rust": 0,
+          "healthy": 0,
+          "invalid": 1
+        },
+        "bean_rust": {
+          "angular_leaf_spot": 42,
+          "bean_rust": 0,
+          "healthy": 0,
+          "invalid": 3
+        },
+        "healthy": {
+          "angular_leaf_spot": 41,
+          "bean_rust": 0,
+          "healthy": 3,
+          "invalid": 0
+        }
+      },
+      "latency_ms": {
+        "p50": 282.6,
+        "p95": 401.4,
+        "max": 526.4
+      },
+      "mean_conf_pct": 95.68
+    },
+    "trained": {
+      "model": "beandoctor-vlm",
+      "n": 133,
+      "macro_f1": 0.977,
+      "macro_f1_4dp": 0.9772,
+      "accuracy_pct": 97.7,
+      "invalid": 0,
+      "http_errors": 0,
+      "parse_errors": 0,
+      "advice_len_ok": 133,
+      "per_class": {
+        "angular_leaf_spot": {
+          "precision": 1.0,
+          "recall": 0.9318,
+          "f1": 0.9647,
+          "support": 44
+        },
+        "bean_rust": {
+          "precision": 0.9574,
+          "recall": 1.0,
+          "f1": 0.9783,
+          "support": 45
+        },
+        "healthy": {
+          "precision": 0.9778,
+          "recall": 1.0,
+          "f1": 0.9888,
+          "support": 44
+        }
+      },
+      "confusion": {
+        "angular_leaf_spot": {
+          "angular_leaf_spot": 41,
+          "bean_rust": 2,
+          "healthy": 1,
+          "invalid": 0
+        },
+        "bean_rust": {
+          "angular_leaf_spot": 0,
+          "bean_rust": 45,
+          "healthy": 0,
+          "invalid": 0
+        },
+        "healthy": {
+          "angular_leaf_spot": 0,
+          "bean_rust": 0,
+          "healthy": 44,
+          "invalid": 0
+        }
+      },
+      "latency_ms": {
+        "p50": 204.9,
+        "p95": 230.5,
+        "max": 520.7
+      },
+      "mean_conf_pct": 95.95
+    }
+  },
+  "delta": {
+    "macro_f1": 0.766,
+    "accuracy_pct": 63.1
+  }
+}

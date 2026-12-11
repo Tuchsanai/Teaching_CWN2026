@@ -1,0 +1,28 @@
+{
+  "dataset": "Francesco/excavators-czvg9",
+  "discarded": {
+    "0": "excavators"
+  },
+  "raw_to_train": {
+    "1": {
+      "id": 0,
+      "name": "excavator",
+      "raw_name": "EXCAVATORS"
+    },
+    "2": {
+      "id": 1,
+      "name": "dump_truck",
+      "raw_name": "dump truck"
+    },
+    "3": {
+      "id": 2,
+      "name": "wheel_loader",
+      "raw_name": "wheel loader"
+    }
+  },
+  "train_classes": {
+    "0": "excavator",
+    "1": "dump_truck",
+    "2": "wheel_loader"
+  }
+}

@@ -1,0 +1,143 @@
+{
+  "goal": "สร้างระบบ SiteFleet (แทร็ก A · ป้ายเครื่อง hw-0a-k2rnzj) ครบทั้งเว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง NGINX/mock-ai พอร์ต 3430 และชุด AI เทรน YOLO11s (หยุดอัตโนมัติ 20 นาที), GPU Serving FastAPI Micro-batching (8101-8104 / 8201-8204) + NGINX c1/c2/c3, Benchmark (eval/loadgen/failover) และ Live Training Dashboard",
+  "name": "sitefleet",
+  "blocks": [
+    {
+      "id": "B01",
+      "title": "โครงโปรเจกต์ Docker Compose, .env.example และ Next.js scaffold",
+      "size": "S",
+      "depends_on": [],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "docker-compose.yml",
+      "done": "docker-compose.yml มี 5 service (web พอร์ต 3430, db, nginx, mock-ai-0, mock-ai-1) และมี .env.example (AI_MODE=mock, STUDENT_TAG=hw-0a-k2rnzj, TEST_KEY=hw-test-key) พร้อม web/package.json, Dockerfile, tsconfig.json, next.config.mjs",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md (หัวข้อ 7-8) และ /workspace/ex-A/ref/app/docker-compose.yml สร้าง docker-compose.yml ที่เปิดเว็บที่ 127.0.0.1:3430, mount logs/ สำหรับ nginx_access.log, ตั้งค่า .env.example ให้รันโหมดจำลองได้ทันทีด้วย cp .env.example .env && docker compose up -d --build และสร้างโครง Next.js 15 + TypeScript + Tailwind ใน web/"
+    },
+    {
+      "id": "B02",
+      "title": "โลโก้ SiteFleet (PNG)",
+      "size": "S",
+      "depends_on": [],
+      "skill": "image",
+      "difficulty": 1,
+      "output": "web/public/logo.png",
+      "done": "ไฟล์ PNG โลโก้ SiteFleet รูปเครื่องจักรหนักก่อสร้าง (รถขุดและรถบรรทุกดิน) โทนสีเหลืองอำพันและเทาเข้ม สะอาดตา เหมาะใช้บนแถบนำทางเว็บ",
+      "detail": "สร้างโลโก้สี่เหลี่ยมจัตุรัสสไตล์ flat industrial icon สำหรับเว็บ SiteFleet ระบบติดตามเครื่องจักรหนักก่อสร้าง ไม่มีข้อความรกตา พื้นหลังเรียบสะอาด"
+    },
+    {
+      "id": "B03",
+      "title": "PostgreSQL Schema, Migration และ Seed บัญชีทดสอบ",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "web/db/schema.sql",
+      "done": "web/db/schema.sql, web/db/migrate.ts, web/db/seed.ts และ web/lib/db.ts ครบทุกตารางตาม ER ใน DESIGN.md และ seed หน่วยงาน U1/U2 กับ 4 บัญชี (staff1, staff2, reviewer1, admin1 รหัส Hw-test-pass) แบบ idempotent",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 2 และ /workspace/ex-A/ref/app/web/db/ สร้างตาราง units, users, sessions, batches, items (พร้อม status, original_status, seq, attempts, urgent, submit_date ตาม Asia/Bangkok, x_upstream, x_request_id), detections, overrides (append-only), dispatcher_state, upstream_stats และดัชนี Outbox"
+    },
+    {
+      "id": "B04",
+      "title": "กติกา R1-R4, G1-G12, BUG_MODE=1, RBAC และ Unit Tests",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "web/lib/rules.ts",
+      "done": "web/lib/rules.ts เป็น Single Source of Truth ครบ R1-R4, G1-G10, G7, BUG_MODE=1 (3 บั๊กตาม BUGS-SECRET.md) พร้อม web/lib/auth.ts, web/lib/access.ts, web/lib/report.ts และ web/tests/rules.test.ts ที่ตรวจค่าขอบทุกจุดผ่านครบ",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/REQUIREMENTS.md และ /workspace/ex-A/hw/docs/BUGS-SECRET.md: เขียนฟังก์ชัน evaluateStatus (R1-R4 + G7), ตรวจ G1-G3, สูตร G6 Retry-After, ตรวจ G8 Unicode code points >= 10 หลัง trim, G9 round half-up ทศนิยม 1 ตำแหน่ง, G10 เทียบจำนวนเต็ม ok*100 < 70*denom, และฝัง 3 บั๊กขอบใน BUG_MODE=1 (R1 T=4, R4 min side=320, G3 urgent=6) ห้ามเปิดเผยคำใบ้"
+    },
+    {
+      "id": "B05",
+      "title": "Mock AI Servers (mock-ai-0/1) และ NGINX โหมดจำลอง",
+      "size": "S",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "nginx/nginx.conf",
+      "done": "nginx/nginx.conf ใช้ least_conn + Passive Failover + log_format hw (hw-0a-k2rnzj) และ mock-ai/server.js รองรับ ^e([0-9]+)_d([0-9]+)_w([0-9]+), ค่าตั้งต้น e1_d1_w0, poison, fail2 (ผ่าน X-Attempt), MOCK_DELAY_MS=200 และ Bearer auth",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 5 และ 7 ส่วนที่ 3: mock-ai/server.js (Node.js lightweight HTTP server + Dockerfile) ตอบ GET /health และ POST /v1/detect ตาม Track A schema (raw.boxes + answer + image width/height), nginx/nginx.conf เขียน access_log ลง /var/log/nginx/nginx_access.log ที่ mount ออกมาที่ hw/app/logs/nginx_access.log"
+    },
+    {
+      "id": "B06",
+      "title": "Outbox Dispatcher (G4 4:1, G5 Retry 3x, R4 Dimension, Telemetry)",
+      "size": "L",
+      "depends_on": ["B03", "B04", "B05"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "web/dispatcher/index.ts",
+      "done": "web/dispatcher/index.ts หยิบงานด้วย FOR UPDATE SKIP LOCKED ตาม G4 4:1 กำหนด data-seq เฉพาะครั้งแรก ลองซ้ำตาม G5 <=3 ครั้งส่ง X-Attempt อ่านขนาดภาพจริงสำหรับ R4 บันทึก X-Request-Id/X-Upstream และอัปเดต upstream_stats ครบถ้วน",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 6 และ /workspace/ex-A/ref/app/web/dispatcher/index.ts: รองรับ pause/resume จากตาราง dispatcher_state, เรียก evaluateStatus จาก web/lib/rules.ts, แยก comma-separated X-Upstream เพื่ออัปเดตสถานะ fail/ok ของแต่ละ upstream สำหรับ /telemetry, และสามารถสตาร์ตเป็น background loop ภายใน web container หรือ entrypoint ได้โดยไม่เพิ่มชื่อ service"
+    },
+    {
+      "id": "B07",
+      "title": "Next.js API Routes ทั้งหมด (Auth, Submit, Results, Override, Report, Telemetry, Test API)",
+      "size": "L",
+      "depends_on": ["B03", "B04"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "web/app/api/submit/route.ts",
+      "done": "ครบทุก route: /api/health (200 ok), /api/auth/{login,logout,me}, /api/submit (atomic G1-G3 & G6 429+Retry-After), /api/results, /api/results/[id]/override (G8), /api/report, /api/report/csv (G11), /api/telemetry, /api/test/reset, /api/test/dispatcher (X-Test-Key)",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 6-7 และ /workspace/ex-A/hw/docs/REQUIREMENTS.md: ใช้ pg_advisory_xact_lock สำหรับ G6, ตรวจ magic bytes JPEG/PNG และขนาด <= 5,242,880 ไบต์สำหรับ G2, บังคับ RBAC ตาม G12 ทุก route, และรีเซ็ตข้อมูลพร้อม next_seq=0 ใน /api/test/reset"
+    },
+    {
+      "id": "B08",
+      "title": "หน้าเว็บ Next.js UI ทุกเส้นทาง พร้อม data-testid และ build-stamp",
+      "size": "L",
+      "depends_on": ["B02", "B07"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "web/app/results/page.tsx",
+      "done": "ครบทุกหน้า /login, /submit, /results (หน้าเดียว >=300 แถว + override modal), /report (วัน Asia/Bangkok + CSV), /telemetry และ build-stamp ทุกหน้า มี data-testid และ data-* ตรงตาม DESIGN.md ส่วนที่ 4 ทุกตัว",
+      "detail": "อ้างอิง /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 7 ส่วนที่ 4: ใส่ data-testid ครบ (login-*, submit-*, result-row, override-*, report-*, telemetry-pending, upstream-row, build-stamp) และแอตทริบิวต์ data-* ทุกช่อง, ใช้โลโก้ /logo.png, ทำ RBAC redirect/403 ตรงตาม G12"
+    },
+    {
+      "id": "B09",
+      "title": "ไปป์ไลน์เตรียมข้อมูล เทรน YOLO11s (หยุดเอง 20 นาที) และวัด Validation",
+      "size": "L",
+      "depends_on": ["B01"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "ai/train/train.py",
+      "done": "มี ai/train/prepare_data.py (สร้าง data.yaml, class-map.json, split.json, DATA-CARD.md โดยไม่แตะ split test), ai/train/train.py (seed 1220489962, หยุดเองครบ 20 นาที >=10 epoch, เซฟ baseline.pt จบ epoch 3 & best.pt, เขียน train-log.csv/val-log.csv/curves.png/train-config.json/model-card.json) และ ai/train/eval_val.py (val_predictions.jsonl + status_agreement/WAPE)",
+      "detail": "อ้างอิง /workspace/ex-A/spec/A_sitefleet.md หัวข้อ 2-3, 6, 10 และ /workspace/ex-A/spec/README.md รูปแบบไฟล์ผล: ดาวน์โหลด Francesco/excavators-czvg9 เฉพาะ train (2,244) และ validation (144) คัดทิ้ง category 0 excavators แปลง 1->0 excavator, 2->1 dump_truck, 3->2 wheel_loader, บันทึก tag=hw-0a-k2rnzj ทุกบรรทัดของ train-log.csv และ val-log.csv"
+    },
+    {
+      "id": "B10",
+      "title": "GPU Serving Stack: FastAPI Micro-batching (8101-8104 / 8201-8204), NGINX c1/c2/c3 และ cluster.sh",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 3,
+      "output": "ai/serving/cluster.sh",
+      "done": "มี ai/serving/server.py (FastAPI micro-batch คืน Track A raw.boxes conf>=0.10 + answer), ai/serving/nginx.conf (c3 8 พอร์ต least_conn+failover+log_format hw hw-0a-k2rnzj), nginx_c1.conf, nginx_c2.conf และ ai/serving/cluster.sh เปิด/ปิด/kill-gpu ได้ครบ",
+      "detail": "อ้างอิง /workspace/ex-A/ref/app/ai/serving/ (server.py, nginx.conf, cluster.sh) และ /workspace/ex-A/hw/docs/DESIGN.md หัวข้อ 5: ปรับให้ตรงโจทย์ SiteFleet 3 คลาส, คืน raw.boxes ทุกกรอบที่ conf>=0.10 และ answer ที่นับจาก conf>=conf_threshold, ตั้ง log_format hw ชี้ไปที่ /root/hw/results/serving/nginx_access.log พร้อมป้าย hw-0a-k2rnzj"
+    },
+    {
+      "id": "B11",
+      "title": "สคริปต์วัดชุดลับ (eval), Loadgen, Failover และ Live Training Dashboard",
+      "size": "M",
+      "depends_on": ["B09", "B10"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "ai/bench/loadgen.py",
+      "done": "มี ai/bench/eval_hidden.py (ยิงผ่าน NGINX ตาม ORDER พร้อมกัน 4 -> baseline_predictions.jsonl/predictions.jsonl), ai/bench/loadgen.py (ladder 1..256, warm-up 10s + measure 60s, nearest-rank p95 -> loadgen_raw.jsonl + summary.json), ai/bench/failover_test.py (-> failover_timeline.json) และ dashboard/ (1280x720 4 ช่อง + timelapse)",
+      "detail": "อ้างอิง /workspace/ex-A/spec/README.md หัวข้อ การวัดคุณภาพบนชุดวัดผลลับ, การวัด Serving, รูปแบบของไฟล์ผล และ ขั้นที่ 4 timelapse: บันทึก X-Request-Id และ X-Upstream จาก header จริงของ NGINX, ใช้สูตร ORDER จาก nonce k2rnzjehjiy9w2qw, nearest-rank percentile p(q)=xs[ceil(q*len)-1], หยุดเมื่อไม่ผ่าน SLO (p95<=500ms & err<1%) 2 ขั้นติดกัน"
+    },
+    {
+      "id": "B12",
+      "title": "รวมระบบทั้งหมด รัน Docker Compose โหมดจำลอง และ Smoke Test",
+      "size": "M",
+      "depends_on": ["B06", "B08", "B11"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "TEST.md",
+      "done": "docker compose up -d --build รันโหมดจำลองผ่านจริง GET http://127.0.0.1:3430/api/health ตอบ 200 {\"status\":\"ok\"}, unit tests และ smoke test (auth, R1-R4, G1-G12, NGINX 2 upstreams, failover) ผ่านครบ และบันทึกผลใน TEST.md",
+      "detail": "เชื่อม Dispatcher เข้ากับ web container, ตรวจสอบไฟล์ทั้งหมดใน app/ ให้ครบถ้วน, รัน cp .env.example .env && docker compose up -d --build, ทดสอบ /api/health พอร์ต 3430, รัน unit tests และสคริปต์ smoke test ครบ R1-R4 และ G1-G12 พร้อมยืนยันว่า hw/app/logs/nginx_access.log มีรูปแบบ log_format hw ถูกต้อง แล้วสรุปผลลง TEST.md",
+      "exclusive": true
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "tag": "hw-0a-k2rnzj",
+  "base_model": "yolo11s.pt",
+  "train_seconds": 1503.1,
+  "best_epoch": 392,
+  "files": [
+    {
+      "name": "best.pt",
+      "sha256": "e720b7edc76590adb414cabc2facddfc62805dec228f36764560f6d6ccfb1ab6",
+      "bytes": 19222810
+    },
+    {
+      "name": "baseline.pt",
+      "sha256": "5d3690dbb57428a871ea3a60a81b86431c3cb785343dd06fc1b0c6ab4f413483",
+      "bytes": 19201166
+    }
+  ],
+  "epochs": 392,
+  "seed": 1220489962,
+  "conf_threshold": 0.2,
+  "image_size": 640,
+  "classes": [
+    "excavator",
+    "dump_truck",
+    "wheel_loader"
+  ],
+  "val": {
+    "trained": {
+      "n": 144,
+      "status_agreement": 90.3,
+      "wape_excavator": 21.1,
+      "wape_dump_truck": 21.9,
+      "wape_wheel_loader": 7.7,
+      "conf_threshold": 0.2,
+      "mean_wape": 16.9
+    },
+    "baseline": {
+      "n": 144,
+      "status_agreement": 11.1,
+      "wape_excavator": 105.3,
+      "wape_dump_truck": 532.8,
+      "wape_wheel_loader": 138.5
+    }
+  }
+}

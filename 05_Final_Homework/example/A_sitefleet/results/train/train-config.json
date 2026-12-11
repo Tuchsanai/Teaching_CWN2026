@@ -1,0 +1,223 @@
+{
+  "tag": "hw-0a-k2rnzj",
+  "base_model": "yolo11s.pt",
+  "method": "finetune",
+  "seed": 1220489962,
+  "epochs": 392,
+  "batch_size": 32,
+  "learning_rate": 0.01,
+  "image_size": 640,
+  "gpus": 1,
+  "conf_threshold": 0.2,
+  "selected_checkpoint": "best.pt",
+  "selected_from": "last.pt of run (chosen by validation status_agreement only)",
+  "best_epoch": 392,
+  "baseline_checkpoint": "baseline.pt (end of epoch 3)",
+  "optimizer": "SGD",
+  "time_budget_min": 25.0,
+  "min_epochs": 10,
+  "stop_rule": "Ultralytics time budget (LR schedule fitted to budget), no early stopping",
+  "train_seconds": 1503.1,
+  "total_optimizer_steps": 13947,
+  "nms_iou": 0.7,
+  "raw_conf_floor": 0.1,
+  "data_yaml": "data.yaml",
+  "classes": {
+    "0": "excavator",
+    "1": "dump_truck",
+    "2": "wheel_loader"
+  },
+  "splits_used": {
+    "train": "train (2,244)",
+    "val": "validation (144)",
+    "test": "not used"
+  },
+  "device": "NVIDIA GeForce RTX 5090",
+  "val_selection": {
+    "metric": "status_agreement (R1-R3 + G7) on validation",
+    "candidates": {
+      "best.pt": {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 31.6,
+        "wape_dump_truck": 18.8,
+        "wape_wheel_loader": 9.9,
+        "conf_threshold": 0.3,
+        "mean_wape": 20.1
+      },
+      "last.pt": {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 21.9,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.2,
+        "mean_wape": 16.9
+      }
+    },
+    "baseline_at_selected_conf": {
+      "n": 144,
+      "status_agreement": 11.1,
+      "wape_excavator": 105.3,
+      "wape_dump_truck": 532.8,
+      "wape_wheel_loader": 138.5
+    },
+    "sweep_selected": [
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 31.6,
+        "wape_dump_truck": 22.7,
+        "wape_wheel_loader": 8.8,
+        "conf_threshold": 0.1,
+        "mean_wape": 21.0
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 26.3,
+        "wape_dump_truck": 21.9,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.15,
+        "mean_wape": 18.6
+      },
+      {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 21.9,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.2,
+        "mean_wape": 16.9
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 22.7,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.25,
+        "mean_wape": 17.2
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 22.7,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.3,
+        "mean_wape": 17.2
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 23.4,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.35,
+        "mean_wape": 17.4
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 23.4,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.4,
+        "mean_wape": 17.4
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 24.2,
+        "wape_wheel_loader": 7.7,
+        "conf_threshold": 0.45,
+        "mean_wape": 17.7
+      },
+      {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 24.2,
+        "wape_wheel_loader": 8.8,
+        "conf_threshold": 0.5,
+        "mean_wape": 18.0
+      },
+      {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 24.2,
+        "wape_wheel_loader": 8.8,
+        "conf_threshold": 0.55,
+        "mean_wape": 18.0
+      },
+      {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 25.0,
+        "wape_wheel_loader": 8.8,
+        "conf_threshold": 0.6,
+        "mean_wape": 18.3
+      },
+      {
+        "n": 144,
+        "status_agreement": 90.3,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 26.6,
+        "wape_wheel_loader": 9.9,
+        "conf_threshold": 0.65,
+        "mean_wape": 19.2
+      },
+      {
+        "n": 144,
+        "status_agreement": 89.6,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 26.6,
+        "wape_wheel_loader": 9.9,
+        "conf_threshold": 0.7,
+        "mean_wape": 19.2
+      },
+      {
+        "n": 144,
+        "status_agreement": 88.2,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 28.1,
+        "wape_wheel_loader": 9.9,
+        "conf_threshold": 0.75,
+        "mean_wape": 19.7
+      },
+      {
+        "n": 144,
+        "status_agreement": 88.2,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 28.9,
+        "wape_wheel_loader": 9.9,
+        "conf_threshold": 0.8,
+        "mean_wape": 20.0
+      },
+      {
+        "n": 144,
+        "status_agreement": 86.8,
+        "wape_excavator": 26.3,
+        "wape_dump_truck": 32.0,
+        "wape_wheel_loader": 12.1,
+        "conf_threshold": 0.85,
+        "mean_wape": 23.5
+      },
+      {
+        "n": 144,
+        "status_agreement": 85.4,
+        "wape_excavator": 21.1,
+        "wape_dump_truck": 37.5,
+        "wape_wheel_loader": 12.1,
+        "conf_threshold": 0.9,
+        "mean_wape": 23.6
+      }
+    ]
+  },
+  "started_utc": "2026-12-11T00:22:37.009Z",
+  "finished_utc": "2026-12-11T00:47:41.964Z"
+}

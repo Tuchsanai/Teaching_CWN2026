@@ -1,0 +1,145 @@
+{
+  "goal": "สร้างระบบ BeanDoctor ครบชุด (แทร็ก B · ป้ายเครื่อง hw-0b-oz4hsf · nonce oz4hsf2zhnlildgf · SEED 3606914778): เว็บ Next.js พอร์ต 3430 + PostgreSQL Outbox + Dispatcher + โหมดจำลอง nginx/mock-ai-0/1 ใน docker compose, ชุดเทรนและวัด validation ใต้ ai/train/, ชุด Serving vLLM 2 GPU + NGINX ใต้ ai/serving/, ชุดวัดคุณภาพ/loadgen/failover ใต้ ai/bench/ และ Live Dashboard ใต้ dashboard/",
+  "name": "beandoctor",
+  "blocks": [
+    {
+      "id": "B01",
+      "title": "โครงโปรเจกต์ Docker Compose + DB Schema",
+      "size": "S",
+      "depends_on": [],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "docker-compose.yml",
+      "done": "docker-compose.yml มี 5 service (web, db, nginx, mock-ai-0, mock-ai-1) พอร์ต 3430, .env.example โหมดจำลองครบ, web/package.json และ web/db/schema.sql ถูกต้อง",
+      "detail": "สร้างโครงสร้างพื้นฐานใน app/ ตาม hw/docs/DESIGN.md: (1) docker-compose.yml ใช้ชื่อ service ตายตัว web (พอร์ต 3430), db (postgres:16), nginx (พอร์ต 8080 mount ./logs:/var/log/nginx), mock-ai-0, mock-ai-1; (2) .env.example ตั้งค่าเริ่มต้นโหมดจำลอง AI_MODE=mock, AI_BASE_URL=http://nginx:8080, AI_API_KEY=hw-mock-key, AI_MODEL=beandoctor-vlm, ENABLE_TEST_API=1, TEST_KEY=hw-test-key, BUG_MODE=0, MOCK_DELAY_MS=200, STUDENT_TAG=hw-0b-oz4hsf; (3) web/package.json, web/tsconfig.json, web/next.config.mjs, web/Dockerfile; (4) web/db/schema.sql สร้างตาราง users, sessions, batches, items, item_overrides, upstream_stats, system_state, sequence dispatch_seq และ seed 4 บัญชีทดสอบ (staff1/U1, staff2/U2, reviewer1, admin1 รหัส Hw-test-pass)"
+    },
+    {
+      "id": "B02",
+      "title": "โลโก้เว็บ BeanDoctor",
+      "size": "S",
+      "depends_on": [],
+      "skill": "image",
+      "difficulty": 1,
+      "output": "web/public/logo.png",
+      "done": "ไฟล์ PNG โลโก้ใบถั่วสีเขียวคู่สัญลักษณ์แพทย์/แว่นขยาย พื้นหลังสว่าง สไตล์ flat สะอาดตา เหมาะใช้บนแถบนำทางเว็บ BeanDoctor",
+      "detail": "ออกแบบโลโก้แอปพลิเคชันเกษตร BeanDoctor สำหรับสหกรณ์ผู้ปลูกถั่ว เป็นไอคอนใบถั่วสีเขียวสดคู่กับสัญลักษณ์ตรวจวินิจฉัย/แว่นขยาย รูปทรงเรขาคณิตสะอาดตา สไตล์ flat vector modern พื้นหลังสีขาวสว่าง ไม่มีข้อความรก อ่านชัดแม้ย่อขนาดเป็นไอคอน 40x40 บนแถบนำทาง"
+    },
+    {
+      "id": "B03",
+      "title": "โมดูลกติกาธุรกิจ G1–G12 · R1–R4 และ BUG_MODE",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "web/lib/rules.ts",
+      "done": "web/lib/rules.ts และ web/lib/rules.test.ts ผ่าน unit test ครบทุกค่าขอบ 3 จุดของ G1–G12, R1–R4, G7 และ BUG_MODE=1 (3 บั๊กตาม BUGS-SECRET.md)",
+      "detail": "เขียนฟังก์ชันบริสุทธิ์ไม่มี I/O ใน web/lib/rules.ts พร้อมชุดทดสอบ web/lib/rules.test.ts อ้างอิง hw/docs/REQUIREMENTS.md และ hw/docs/BUGS-SECRET.md: ตรวจขนาดชุด G1 (1-30), ตรวจ magic bytes JPG/PNG + ขนาด <= 5242880 ไบต์ G2 พร้อมอ่าน width/height จริงของไฟล์ JPG/PNG หาด้านสั้น S, ตรวจชุดด่วน G3 (<=5), สูตร Retry-After ของ G6, คำนวณ conf_pct = floor(100*exp(sum(logprob))) และ advice_len (Unicode code point หลัง trim), ประเมิน R1–R4 ตามลำดับ G7 (INVALID > ALERT > WARN > OK), ตรวจเหตุผล G8 (>=10 code points), คำนวณ ok_rate ปัดครึ่งขึ้นทศนิยม 1 ตำแหน่งและสีแดง < 60.0 (G9-G10) ตามเวลา Asia/Bangkok, และรองรับ BUG_MODE=1 ที่ทำให้ผิด 3 ค่าขอบ (BUG-01 R1 >80, BUG-02 R4 <=100, BUG-03 G3 <5)"
+    },
+    {
+      "id": "B04",
+      "title": "Mock AI Server (mock-ai-0/1) + NGINX จำลอง",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "mock-ai/server.mjs",
+      "done": "mock-ai/server.mjs, mock-ai/Dockerfile และ nginx/nginx.conf ทำงานครบทุกกติกาจำลอง BeanDoctor และเขียนล็อกรูปแบบ hw ป้าย hw-0b-oz4hsf",
+      "detail": "สร้าง (1) mock-ai/server.mjs และ mock-ai/Dockerfile (Node.js) เปิด POST /v1/chat/completions, GET /v1/models, GET /health ด้วย API contract เดียวกับ vLLM; หน่วงเวลา MOCK_DELAY_MS; อ่านชื่อไฟล์จาก header X-Item-Filename และจำนวนครั้งจาก X-Item-Attempt/X-Item-Id ทำตามกติกาจำลองของ BeanDoctor ครบทุกกรณี: poison -> 500 เสมอ, fail2 -> 500 ครั้งที่ 1-2 แล้วปกติครั้งที่ 3, badjson -> 200 JSON ปิดไม่ครบ, badlabel -> 200 label=other, ^(als|rust|ok)([0-9]{1,3})(?:_len([0-9]+))?(?:_.*)?$ พร้อมสร้าง logprobs ที่คำนวณย้อนได้ conf_pct=conf ตรงเป๊ะ, และค่าตั้งต้น ok90; (2) nginx/nginx.conf สำหรับโหมดจำลอง พอร์ต 8080 ตรวจ Bearer key, least_conn ไป mock-ai-0:8001 และ mock-ai-1:8002, max_fails=1 fail_timeout=10s, proxy_next_upstream error timeout http_502 http_503 http_504 non_idempotent, แนบ X-Request-Id และ X-Upstream always, เขียน access_log รูปแบบ hw ลงท้าย hw-0b-oz4hsf ที่ /var/log/nginx/nginx_access.log"
+    },
+    {
+      "id": "B05",
+      "title": "Outbox Dispatcher (G4 4:1 · G5 Retry · Telemetry)",
+      "size": "M",
+      "depends_on": ["B01", "B03"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "web/dispatcher/index.ts",
+      "done": "web/dispatcher/index.ts หยิบงาน G4 4:1 แบบ atomic, ลองซ้ำ G5 ไม่เกิน 3 ครั้ง, ดึง token logprobs ของ label แม่นยำ และอัปเดต upstream_stats ครบ",
+      "detail": "สร้าง web/dispatcher/index.ts ตาม hw/docs/DESIGN.md §2–§3: อ่าน system_state.dispatcher_paused หาก true ให้หยุดหยิบงาน; หยิบแถวถัดไปในธุรกรรมเดียวด้วย pg_advisory_xact_lock + FOR UPDATE SKIP LOCKED ตาม G4 (ด่วนติดกันสูงสุด 4 ขณะมีปกติรอ, กำหนด dispatch_seq จาก nextval เฉพาะครั้งแรกที่หยิบ); ส่ง HTTP POST AI_BASE_URL/v1/chat/completions พร้อม Authorization: Bearer <AI_API_KEY>, X-Item-Id, X-Item-Filename, X-Item-Attempt ด้วย timeout 60s (รองรับ concurrency 4 workers); อ่าน X-Request-Id และ X-Upstream จาก header; แปลง JSON และดึง token logprobs เฉพาะช่วงค่าของคีย์ label มาคำนวณ conf_pct และ advice_len แล้วเรียก web/lib/rules.ts; เมื่อ HTTP != 200 หรือ timeout หรือ JSON/label ผิด ลองซ้ำตาม G5 สูงสุด 3 ครั้ง (ครบ 3 -> ERROR, answer=null); อัปเดตตาราง upstream_stats (ok_count, err_count, last_ok, last_ok_at, last_err_at)"
+    },
+    {
+      "id": "B06",
+      "title": "Backend API Routes (Auth · Submit · Results · Report · Test API)",
+      "size": "L",
+      "depends_on": ["B01", "B03"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "web/app/api/health/route.ts",
+      "done": "API routes ทุกเส้นทางครบตาม DESIGN.md: /api/health ตอบ 200 {status:ok}, Auth/RBAC G12, Batches G1-G3/G6 (429+Retry-After), Items, Override G8, Report+CSV G9-G11, Telemetry, และ Test API",
+      "detail": "สร้าง API routes และ helper ใต้ web/app/api/: _lib/db.ts, _lib/auth.ts (cookie session + RBAC G12), GET /api/health (ตรวจ DB แล้วตอบ 200 {\"status\":\"ok\"}), POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me, POST /api/batches (ตรวจ G1-G3, บันทึกไฟล์ภาพพร้อมอ่าน width/height/short_side_px, ล็อกตารางตรวจ G6 คืน HTTP 429 + Retry-After แบบ atomic ไม่บันทึกแถวใดเมื่อผิด), GET /api/items (กรองตามสิทธิ์, ไม่แบ่งหน้า >=300 แถว, เรียงใหม่อยู่บน), GET /api/items/[id]/image, POST /api/items/[id]/override (เฉพาะ reviewer1, ตรวจ G8 >=10 code points, คง original_status และบันทึก item_overrides), GET /api/report และ GET /api/report/csv (G9-G11 เวลา Asia/Bangkok คอลัมน์ date,unit,total,ok,warn,alert,invalid,error,ok_rate), GET /api/telemetry (เฉพาะ admin1, คืน pendingNormal และรายการ upstream พร้อมนิยาม up/down 30 วินาที), และ Test API เมื่อ ENABLE_TEST_API=1 + header X-Test-Key=hw-test-key: POST /api/test/reset และ POST /api/test/dispatcher"
+    },
+    {
+      "id": "B07",
+      "title": "Frontend Pages + data-testid ครบทุกหน้า",
+      "size": "L",
+      "depends_on": ["B02", "B06"],
+      "skill": "yolo",
+      "difficulty": 2,
+      "output": "web/app/layout.tsx",
+      "done": "หน้าเว็บ /login, /submit, /results, /report, /telemetry และ build-stamp ท้ายทุกหน้ามี data-testid และ data-* attributes ครบตรงตาม DESIGN.md ส่วนที่ 4",
+      "detail": "สร้าง UI Next.js App Router ภาษาไทยใต้ web/app/ ใช้โลโก้ /logo.png และ build-stamp ท้ายทุกหน้า (แสดง STUDENT_TAG=hw-0b-oz4hsf, AI_MODE, short git sha, เวลา UTC, และ Vast.ai instance id ในโหมด GPU): /login (login-username, login-password, login-submit, login-error), /submit (submit-files multiple, submit-urgent checkbox, submit-send, submit-error), /results (result-row ไม่แบ่งหน้า >=300 แถว พร้อม data-item, data-unit, data-urgent, data-status, data-original-status, data-seq, data-attempts, data-upstream, data-request-id แสดงภาพใบถั่ว คำแนะนำ advice_th และปุ่ม override-open เฉพาะ reviewer1 + modal override-status, override-reason, override-submit, override-error), /report (report-date ค่าเริ่มต้นวันนี้เวลาไทย, report-row พร้อม data-unit, data-ok-rate, data-alert, data-total, data-n-ok, data-n-warn, data-n-alert, data-n-invalid, data-n-error, ปุ่ม report-export-csv), /telemetry (telemetry-pending, upstream-row พร้อม data-upstream, data-state, data-count) และบังคับ redirect /login หรือ 403 เมื่อไม่มีสิทธิ์"
+    },
+    {
+      "id": "B08",
+      "title": "เตรียมข้อมูล ai/train/ (prepare_data.py + prompt.md)",
+      "size": "M",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "ai/train/prepare_data.py",
+      "done": "ai/train/prepare_data.py, common.py, prompt.md และ requirements.txt ครบ สร้าง split.json (train 1,034 / val 133) + DATA-CARD.md โดยไม่แตะ split test และผ่าน py_compile",
+      "detail": "สร้างชุดเตรียมข้อมูลและโมดูลกลางใต้ ai/train/: (1) prompt.md ระบุ system prompt และ user prompt พร้อมตำแหน่งภาพและรูปแบบ JSON 3 คลาส + advice_th ที่ใช้เหมือนกันทั้ง Baseline, Trained, และ Serving; (2) common.py มีฟังก์ชันโหลด prompt, แปลง JSON, ดึง token logprobs ของค่า label, คำนวณ conf_pct/advice_len, คำนวณ macro_f1 (ทศนิยม 3 ตำแหน่ง) และ accuracy_pct (ทศนิยม 1 ตำแหน่ง) ตามสูตรใน B_beandoctor.md §6, และสูตร SEED/ORDER จาก nonce oz4hsf2zhnlildgf; (3) prepare_data.py โหลด AI-Lab-Makerere/beans เฉพาะ split train (1,034 ภาพ) และ validation (133 ภาพ) ห้ามโหลดหรือเปิด split test; สร้าง advice_th จากแม่แบบภาษาไทย 4 แบบต่อคลาสแบบวนตามลำดับแถว; เขียน train.jsonl, val.jsonl, split.json ({train:[{id,sha256}], val:[{id,sha256}]}) และ DATA-CARD.md; (4) requirements.txt"
+    },
+    {
+      "id": "B09",
+      "title": "สคริปต์เทรน LoRA DDP 20 นาที + วัด Validation (ai/train/)",
+      "size": "L",
+      "depends_on": ["B08"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "ai/train/train_lora.py",
+      "done": "ai/train/train_lora.py หยุดอัตโนมัติใน 20 นาที บันทึก train-log.csv/val-log.csv/train-config.json/curves.png/model-card.json/adapter.tar.gz และ eval_val.py สร้าง val_predictions.jsonl ครบ schema",
+      "detail": "สร้าง (1) ai/train/train_lora.py ปรับจาก ref/app/ai/train/train_lora.py ให้ตรง BeanDoctor: เทรน Qwen/Qwen3-VL-2B-Instruct + LoRA ด้วย torchrun DDP บน 2x RTX 5090, ใช้ SEED=3606914778, มี TimeBudgetCallback (--max-train-minutes 20) หยุดเทรนอย่างปลอดภัยก่อนครบ 20 นาทีและเลือก checkpoint ที่ val_metric ดีที่สุด; บันทึก train-log.csv (tag,ts_utc,step,epoch,train_loss,lr,gpu_mem_mb) ทุก optimizer step และ val-log.csv (tag,ts_utc,epoch,step,val_loss,val_metric) ทุก epoch ด้วย tag=hw-0b-oz4hsf; เขียน train-config.json, วาดกราฟ curves.png (train_loss, val_loss, val_metric), แพ็ก adapter.tar.gz ลง results/train/weights/ และเขียน model-card.json (รวม sha256/bytes ของ adapter.tar.gz); รองรับ --dry-run บน CPU; (2) ai/train/eval_val.py วัด validation 133 ภาพทั้ง Baseline และ Trained ผ่าน NGINX (temperature=0, max_tokens=128, logprobs=true, top_logprobs=1) เขียน val_predictions.jsonl พร้อมช่อง truth และสรุป macro_f1/accuracy_pct"
+    },
+    {
+      "id": "B10",
+      "title": "ชุด Serving 2 GPU vLLM + NGINX c1/c2/c3 (ai/serving/)",
+      "size": "M",
+      "depends_on": ["B08"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "ai/serving/nginx.conf",
+      "done": "ai/serving/nginx.conf (c3), nginx_c1.conf, nginx_c2.conf และ serve.sh ครบ รองรับ vLLM GPU 0 (:8001) + GPU 1 (:8002) พร้อม LoRA, logprobs และล็อกป้าย hw-0b-oz4hsf",
+      "detail": "สร้างชุด Serving บนเครื่องเช่า 2x RTX 5090 ใต้ ai/serving/ (อ้างอิง ref/lb/): (1) nginx.conf (แบบที่ 3 c3): listen 8080, ตรวจ Bearer AI_API_KEY, upstream least_conn ไป 127.0.0.1:8001 และ 127.0.0.1:8002 (max_fails=1 fail_timeout=30s), proxy_buffering off, proxy_next_upstream error timeout http_502 http_503 http_504 non_idempotent, add_header X-Request-Id $request_id always และ X-Upstream $upstream_addr always, log_format hw ป้าย hw-0b-oz4hsf เขียน /root/hw/results/serving/nginx_access.log และ nginx_error.log; (2) nginx_c1.conf และ nginx_c2.conf ชี้เฉพาะ 127.0.0.1:8001 พร้อมรูปแบบล็อกและ header เดียวกัน; (3) serve.sh รองรับคำสั่ง up <baseline|c1|c2|c3>, stop, status, kill-port 8002 (สำหรับ Failover) โดยรัน vLLM 1 replica/GPU (CUDA_VISIBLE_DEVICES=0 พอร์ต 8001, CUDA_VISIBLE_DEVICES=1 พอร์ต 8002, --enable-lora พร้อม LoRA adapter ของ BeanDoctor และรองรับ logprobs, c1 ใช้ --max-num-seqs 1, c2/c3 ใช้ --max-num-seqs 256, --gpu-memory-utilization 0.90)"
+    },
+    {
+      "id": "B11",
+      "title": "ชุดวัดคุณภาพ + Loadgen + Failover + Live Dashboard (ai/bench/ & dashboard/)",
+      "size": "M",
+      "depends_on": ["B08", "B10"],
+      "skill": "cyolo",
+      "difficulty": 3,
+      "output": "ai/bench/loadgen.py",
+      "done": "eval_hidden.py, loadgen.py, failover_test.py และ dashboard/server.py ผ่าน py_compile และคำนวณ ORDER, nearest-rank SLO, summary.json, failover_timeline.json ตรงตาม README.md",
+      "detail": "สร้างสคริปต์วัดผลใต้ ai/bench/ และหน้า Live Dashboard ใต้ dashboard/: (1) ai/bench/eval_hidden.py ส่ง 100 ภาพชุดลับตาม ORDER (nonce oz4hsf2zhnlildgf) ไป http://127.0.0.1:8080 พร้อมกัน 4 คำขอ (temperature=0, max_tokens=128, logprobs=true, top_logprobs=1) ห้ามส่งซ้ำเมื่อ error บันทึก baseline_predictions.jsonl และ predictions.jsonl ตรง schema; (2) ai/bench/loadgen.py ยิง closed-loop (think time=0, stream=true, stream_options.include_usage=true, timeout 60s) ขั้น N=1,2,4,8,16,32,64,128,256,512 (warm-up 10s + วัด 60s หยุดเมื่อไม่ผ่าน SLO 2 ขั้นติดกัน; SLO: ttft_p95<=2000ms, speed_p5>=15 tps, error_rate<1%) บันทึก loadgen_raw.jsonl และคำนวณ summary.json ด้วย nearest-rank ตรงนิยาม hw_checker; (3) ai/bench/failover_test.py ยิง 90s ด้วย N_f=max(1,floor(cap_c3*0.5)) หยุดพอร์ต 8002 ที่วินาที 30 นับ error และ stream_broken 3 ช่วง [0,30)/[30,40)/[40,90) บันทึก failover_timeline.json + อัปเดต summary.json; (4) dashboard/server.py และ dashboard/index.html หน้า 1280x720 4 ช่องสำหรับอัด timelapse ทุก 20 วินาที"
+    },
+    {
+      "id": "B12",
+      "title": "รวมระบบ + ทดสอบโหมดจำลอง (docker compose + /api/health)",
+      "size": "M",
+      "depends_on": ["B04", "B05", "B07", "B09", "B11"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "TEST.md",
+      "done": "รัน cp .env.example .env && docker compose up -d --build สำเร็จ, GET http://127.0.0.1:3430/api/health ตอบ 200 {status:ok}, และ smoke test โหมดจำลองผ่านบันทึกใน TEST.md",
+      "detail": "รวมโค้ดทุกบล็อกใน app/ ให้ทำงานร่วมกันได้สมบูรณ์ (แก้ไฟล์ของบล็อกอื่นได้เท่าที่จำเป็นเพื่อให้ build และรันผ่าน): เชื่อม Dispatcher กับ web service ให้สตาร์ตอัตโนมัติใน docker compose, ตรวจ build Next.js และ TypeScript, รัน cp .env.example .env && docker compose up -d --build, ตรวจ GET http://127.0.0.1:3430/api/health ตอบ 200 {\"status\":\"ok\"}, รัน unit test ของ web/lib/rules.test.ts และ smoke test โหมดจำลอง (login 4 บัญชี, /api/test/reset, ส่งชุดภาพทดสอบ R1-R4 + G1-G8 + fail2/poison, ตรวจ nginx_access.log มี 2 upstream ป้าย hw-0b-oz4hsf, ตรวจ /report และ /telemetry), ตรวจ py_compile สคริปต์ Python ใน ai/ ทั้งหมด, แล้วบันทึกผลตรวจสอบลง TEST.md",
+      "exclusive": true
+    }
+  ]
+}

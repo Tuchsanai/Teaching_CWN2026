@@ -13,7 +13,8 @@
 | คะแนนเต็ม | 100 | 100 |
 | คะแนนสุดท้าย | (คะแนนข้อ A + คะแนนข้อ B) ÷ 2 · เต็ม 100 | |
 
-- ผู้สอน **สุ่ม** ข้อของแต่ละคนแยกกันทีละแทร็ก แล้วประกาศพร้อม **เลขผู้สอบ** ซึ่งเป็นจำนวนเต็ม (`1`, `2`, `3`, …) ในวัน T0 · คนในชั้นอาจได้ข้อซ้ำกัน
+- **ขั้นแรก · ลงทะเบียนเลขผู้สอบ:** เปิด Google Sheet [**CWN · ลงทะเบียนเลขผู้สอบ**](https://docs.google.com/spreadsheets/d/17ovT-dtajun3XkeLVKit5Yt95O1_aocBjfYsmFdvb3c/edit?usp=sharing) (ทุกคนที่มีลิงก์แก้ไขได้) คอลัมน์ A มีเลขผู้สอบ `1`–`70` อยู่แล้ว ให้กรอก **ชื่อ-นามสกุลของตัวเอง** ในคอลัมน์ B ของแถวที่ยังว่าง 1 แถว · เลขในคอลัมน์ A ของแถวนั้นคือ **เลขผู้สอบ** ของคุณ · ห้ามแก้หรือลบแถวของคนอื่น · **ลงชื่อภายในวันศุกร์ที่ 11 ธันวาคม 2569 ไม่เกิน 22:00 น. ใครไม่ลงถือว่าสละสิทธิ์**
+- ผู้สอน **สุ่ม** ข้อของแต่ละเลขผู้สอบแยกกันทีละแทร็ก แล้วประกาศผลในวัน T0 · คนในชั้นอาจได้ข้อซ้ำกัน
 - ทั้ง 2 ข้อทำครบทุกขั้นตามเอกสารนี้แยกกัน: repository · nonce · การเช่าเครื่อง · หลักฐาน · tag `hw-final` · Release · ส่งข้อใดข้อหนึ่งไม่ครบ ข้อนั้นได้คะแนนตามหลักฐานที่มี · ไม่ส่งข้อใด ข้อนั้นได้ 0 แล้วยังหารด้วย 2
 - ตัวอย่างในเอกสารนี้ใช้พนักงานเลขผู้สอบ 3: repository `cwn-id3-track-a` และ `cwn-id3-track-b` · ป้ายเครื่องและชื่อ token ใช้ `3a` (แทร็ก A) และ `3b` (แทร็ก B)
 
@@ -39,7 +40,7 @@
 
 ผู้ตรวจตรวจ 3 อย่าง: commit ของ tag `hw-final` · branch `evidence-live` · asset ของ Release `hw-final` ณ เวลากำหนดส่ง (ผู้สอนเก็บสำเนาข้อมูลของทั้ง 3 อย่างทันทีที่ถึงกำหนดส่ง การแก้หลังจากนั้นไม่ถูกนำมาคิด)
 
-วันสำคัญที่ผู้สอนประกาศ: **T0** (วันเริ่มงาน ประกาศผลสุ่มข้อ แจก nonce และชุดวัดผลลับของทั้ง 2 ข้อ) และ **กำหนดส่ง**
+วันสำคัญ: **T0** (วันเริ่มงาน ผู้สอนประกาศผลสุ่มข้อ แจก nonce และชุดวัดผลลับของทั้ง 2 ข้อ) และ **กำหนดส่ง: วันอาทิตย์ที่ 20 ธันวาคม 2569 ไม่เกิน 18:00 น.** (ทั้ง 2 ข้อ)
 
 ### README.md ของ repository ที่ส่ง
 
@@ -218,6 +219,24 @@ github.com/<owner>/cwn-id3-track-b
 | 9 | [09_bloodcount.md](problems/09_bloodcount.md) | A | `status_agreement` |
 | 10 | [10_coolercheck.md](problems/10_coolercheck.md) | A | `status_agreement` |
 
+## ตัวอย่างการส่งงาน (ข้อตัวอย่าง 2 ข้อ ทำจริงบน GPU เช่า)
+
+ผู้สอนทำโจทย์ใหม่ 2 ข้อที่ **ไม่อยู่ในกองสุ่ม** ให้ดูครบทุกระยะ: บทสัมภาษณ์ลูกค้า → User Story / Requirement / Design → DAG + Gantt → ทีม AI สร้างโค้ด (`dag-planner` + `agent-team`) → เช่า **2× RTX 5090** บน Vast.ai เทรนจริง → เปิดบริการ 2 GPU หลัง NGINX → วัดผลบนชุดวัดผลลับ → ทดสอบเว็บด้วย Playwright · ไฟล์ทั้งหมดอยู่ที่ [`example/`](example/)
+
+| | ข้อตัวอย่าง A · SiteFleet (แทร็ก A) | ข้อตัวอย่าง B · BeanDoctor (แทร็ก B) |
+|---|---|---|
+| เรื่อง | นับรถขุด รถบรรทุกดิน รถตักล้อยาง ในไซต์ก่อสร้าง | วินิจฉัยโรคใบถั่ว + คำแนะนำภาษาไทย |
+| Dataset | `Francesco/excavators-czvg9` | `AI-Lab-Makerere/beans` |
+| โมเดล | YOLO11s Fine-tune | Qwen3-VL-2B + LoRA (DDP 2 GPU) |
+| โจทย์ · บทสัมภาษณ์ | [PROBLEM.md](example/A_sitefleet/PROBLEM.md) · [INTERVIEW.md](example/A_sitefleet/INTERVIEW.md) | [PROBLEM.md](example/B_beandoctor/PROBLEM.md) · [INTERVIEW.md](example/B_beandoctor/INTERVIEW.md) |
+| เอกสารระยะ A · แผนระยะ B | [docs/](example/A_sitefleet/docs/) · [plan/](example/A_sitefleet/plan/) (12 บล็อก) | [docs/](example/B_beandoctor/docs/) · [plan/](example/B_beandoctor/plan/) (12 บล็อก) |
+| เทรน (ช่วง `train`) | 25 นาที · 392 epoch | 11.6 นาที (ครบ 18 epoch ก่อนเพดาน 25 นาที) |
+| validation | `status_agreement` **90.3** (Baseline 11.1) | `macro_f1` **0.977** (Baseline 0.211) |
+| ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU | `status_agreement` **85.0** (Baseline 7.0) · GPU 0 / GPU 1 = 51 / 49 คำขอ | (กำลังวัด) |
+| ผลเทรนและหลักฐาน | [results/](example/A_sitefleet/results/) | [results/](example/B_beandoctor/results/) |
+
+บทสัมภาษณ์ลูกค้าของโจทย์ 10 ข้อในกองสุ่มอยู่ที่ [`problems/interview/`](problems/interview/)
+
 ## ระบบที่ต้องสร้าง
 
 ระบบมี 2 ฝั่งที่อยู่คนละเครื่องและคุยกันด้วย HTTP โดยตรง **ไม่มีโบรกเกอร์ข้อความ**: **เครื่องเรา** (เว็บและฐานข้อมูล) กับ **เครื่องที่เช่า 1 โหนด × 2 GPU** (NGINX และโมเดล)
@@ -378,7 +397,7 @@ ORDER = sorted(IDS, key=lambda i: hashlib.sha256(f"{NONCE}:{i}".encode()).hexdig
 
 | ขั้น | ทำอะไร | ไฟล์ที่ส่ง |
 |---|---|---|
-| A1 | เขียน User Story ≥ 15 เรื่องจากเรื่องราวในโจทย์ พร้อมลำดับความสำคัญ (Must / Should / Could) | `docs/USER-STORIES.md` |
+| A1 | อ่าน **บทสัมภาษณ์ลูกค้า** ของข้อตัวเอง ([`problems/interview/`](problems/interview/)) แล้วเขียน User Story ≥ 15 เรื่อง พร้อมลำดับความสำคัญ (Must / Should / Could) และอ้างบทพูดที่เป็นที่มาของแต่ละเรื่อง | `docs/USER-STORIES.md` |
 | A2 | เขียน Requirement: FR · BR (G1–G12 และ R1–R4 พร้อมค่าขอบ 3 จุดของกติกาที่มีตัวเลขทุกข้อ) · NFR ≥ 6 ข้อ (มีค่า SLO และเกณฑ์คุณภาพของโจทย์) · ตาราง User Story → Requirement | `docs/REQUIREMENTS.md` |
 | A3 | ออกแบบระบบ: Mermaid 4 ภาพ (Architecture · ER · Sequence · State) · API contract ระหว่าง Dispatcher กับ NGINX · การออกแบบ Outbox และ Dispatcher ของ G3–G6 · [ข้อกำหนดของเว็บเพื่อการตรวจ](#ข้อกำหนดของเว็บเพื่อการตรวจ) | `docs/DESIGN.md` |
 | A4 | ข้อมูลทดสอบของทุกค่าขอบ · โหมด `BUG_MODE=1` ที่ทำให้กติกาผิด 3 ข้อ (เลือกจาก R1–R4 และ G3–G6 ผิดที่ค่าขอบ) | `docs/TEST-DATA.md` · `docs/BUGS-SECRET.md` |

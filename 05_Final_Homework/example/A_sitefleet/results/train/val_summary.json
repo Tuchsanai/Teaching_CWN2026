@@ -1,0 +1,38 @@
+{
+  "tag": "hw-0a-k2rnzj",
+  "evaluated_utc": "2026-12-11T00:49:50.146Z",
+  "n_val": 144,
+  "imgsz": 640,
+  "conf_threshold": 0.2,
+  "baseline": {
+    "n": 144,
+    "status_agreement": 11.1,
+    "status_matches": 16,
+    "wape_excavator": 131.6,
+    "wape_dump_truck": 889.1,
+    "wape_wheel_loader": 179.1,
+    "status_transitions": {
+      "ALERT->ALERT": 15,
+      "OK->ALERT": 91,
+      "OK->OK": 1,
+      "WARN->ALERT": 37
+    }
+  },
+  "trained": {
+    "n": 144,
+    "status_agreement": 90.3,
+    "status_matches": 130,
+    "wape_excavator": 21.1,
+    "wape_dump_truck": 21.9,
+    "wape_wheel_loader": 7.7,
+    "status_transitions": {
+      "ALERT->ALERT": 10,
+      "ALERT->WARN": 5,
+      "OK->OK": 86,
+      "OK->WARN": 6,
+      "WARN->OK": 3,
+      "WARN->WARN": 34
+    }
+  },
+  "delta_status_agreement": 79.2
+}
