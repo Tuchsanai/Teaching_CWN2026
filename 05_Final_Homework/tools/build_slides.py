@@ -192,10 +192,14 @@ def build():
                 note("ลงชื่อภายใน **%s** → ผู้สอนประกาศผลสุ่มข้อ → เริ่มทำ 2 ข้อ → ส่งภายใน **%s**" % (REG_DEADLINE, DEADLINE), label="ลำดับเวลา")))
     add(E.slide("ส่งงานทาง Google Form: เลขผู้สอบ · ชื่อ-นามสกุล · GitHub URL 2 แทร็ก · commit ID ของ tag hw-final",
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center">'
-                '<ol style="font-size:1.05em;line-height:1.7">'
-                '<li>เลขผู้สอบ (ID 1–70 จาก Sheet ลงทะเบียน)</li><li>ชื่อ-นามสกุล (ตรงกับที่ลงทะเบียน)</li>'
-                '<li>GitHub URL แทร็ก A · <code>https://github.com/&lt;user&gt;/cwn-id&lt;เลขผู้สอบ&gt;-track-a</code></li>'
-                '<li>GitHub URL แทร็ก B · <code>…-track-b</code></li><li>commit ID ของ tag <code>hw-final</code> แทร็ก A</li><li>commit ID ของ tag <code>hw-final</code> แทร็ก B</li></ol>'
+                '<table class="c3" style="font-size:.78em"><thead><tr><th>ช่องในฟอร์ม</th><th>ตัวอย่างการกรอก</th></tr></thead><tbody>'
+                 '<tr><td>1 · เลขผู้สอบ (ID 1–70)</td><td><code>3</code></td></tr>'
+                 '<tr><td>2 · ชื่อ-นามสกุล</td><td>สมชาย ใจดี</td></tr>'
+                 '<tr><td>3 · GitHub URL แทร็ก A</td><td><code>https://github.com/somchai-dev/cwn-id3-track-a</code></td></tr>'
+                 '<tr><td>4 · GitHub URL แทร็ก B</td><td><code>https://github.com/somchai-dev/cwn-id3-track-b</code></td></tr>'
+                 '<tr><td>5 · commit ID ของ tag <code>hw-final</code> แทร็ก A</td><td><code>4529e63f</code> (ดูด้วย <code>git rev-parse hw-final</code>)</td></tr>'
+                 '<tr><td>6 · commit ID ของ tag <code>hw-final</code> แทร็ก B</td><td><code>8ed53fe6</code></td></tr>'
+                 '</tbody></table>'
                 '<div style="text-align:center"><a href="%s" target="_blank" style="display:inline-block;padding:18px 34px;border-radius:14px;background:#673ab7;color:#fff;font-size:1.3em;font-weight:700;text-decoration:none">เปิดฟอร์มส่งงาน</a>'
                 '<p style="margin-top:14px;font-size:.85em;word-break:break-all"><a href="%s" target="_blank">%s</a></p></div></div>' % (FORM_URL, FORM_URL, FORM_URL)
                 + note("ส่งภายใน **%s** · repository ทั้ง 2 อันต้องเป็น Public · ติด tag และสร้าง Release `hw-final` ก่อนกรอกฟอร์ม · ทุกช่องบังคับกรอก" % DEADLINE, label="กติกา"), tag="README.md · วิธีส่งงาน"))
