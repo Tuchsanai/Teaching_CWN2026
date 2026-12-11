@@ -232,8 +232,10 @@ github.com/<owner>/cwn-id3-track-b
 | เอกสารระยะ A · แผนระยะ B | [docs/](example/A_sitefleet/docs/) · [plan/](example/A_sitefleet/plan/) (12 บล็อก) | [docs/](example/B_beandoctor/docs/) · [plan/](example/B_beandoctor/plan/) (12 บล็อก) |
 | เทรน (ช่วง `train`) | 25 นาที · 392 epoch | 11.6 นาที (ครบ 18 epoch ก่อนเพดาน 25 นาที) |
 | validation | `status_agreement` **90.3** (Baseline 11.1) | `macro_f1` **0.977** (Baseline 0.211) |
-| ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU | `status_agreement` **85.0** (Baseline 7.0) · GPU 0 / GPU 1 = 51 / 49 คำขอ | (กำลังวัด) |
+| ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU | `status_agreement` **85.0** (Baseline 7.0) · GPU 0 / GPU 1 = 51 / 49 คำขอ | `macro_f1` **0.941** (Baseline 0.225) · GPU 0 / GPU 1 = 50 / 50 คำขอ |
 | ผลเทรนและหลักฐาน | [results/](example/A_sitefleet/results/) | [results/](example/B_beandoctor/results/) |
+
+ค่าเช่าจริงรวม 2 ข้อ: ข้อ A **$2.27** (99 นาที) · ข้อ B **$1.47** · ลบเครื่องแล้วทั้ง 2 เครื่อง ([cost.md ข้อ A](example/A_sitefleet/results/cost.md) · [cost.md ข้อ B](example/B_beandoctor/results/cost.md)) · ไฟล์ล็อกดิบขนาดใหญ่ใน `results/serving/` บีบอัดเป็น `.gz` (งานจริงส่งไฟล์ดิบตามโจทย์)
 
 บทสัมภาษณ์ลูกค้าของโจทย์ 10 ข้อในกองสุ่มอยู่ในไฟล์โจทย์แต่ละข้อ หัวข้อ **1.1 บทสัมภาษณ์ลูกค้า**
 

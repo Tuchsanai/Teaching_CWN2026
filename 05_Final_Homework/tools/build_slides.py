@@ -231,7 +231,7 @@ def build():
         ("เครื่องเช่า", "2× RTX 5090 · $1.375/ชม. · ป้าย <code>hw-0a-k2rnzj</code>", "2× RTX 5090 · $1.242/ชม. · ป้าย <code>hw-0b-oz4hsf</code>"),
         ("เทรน", "25 นาที · 392 epoch", "11.6 นาที DDP 2 GPU (ครบ 18 epoch ก่อนเพดาน 25 นาที)"),
         ("validation", "status_agreement <b>90.3</b> (Baseline 11.1)", "macro_f1 <b>0.977</b> (Baseline 0.211)"),
-        ("ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU", "status_agreement <b>85.0</b> (Baseline 7.0) · GPU 0/1 = 51/49", "กำลังวัด"),
+        ("ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU", "status_agreement <b>85.0</b> (Baseline 7.0) · GPU 0/1 = 51/49", "macro_f1 <b>0.941</b> (Baseline 0.225) · GPU 0/1 = 50/50"),
     ]
     def ex_card(d, name, track, what, ds, model, cover, samples, cap):
         return ('<div><img src="example/%s/image/%s" alt="ภาพจำลองของข้อตัวอย่าง %s" style="width:100%%;height:150px;object-fit:cover;border-radius:8px">'

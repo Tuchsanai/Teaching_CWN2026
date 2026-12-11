@@ -1,0 +1,708 @@
+{
+  "baseline": {
+    "n": 100,
+    "macro_f1": 0.225,
+    "macro_f1_raw": 0.22512185976752908,
+    "accuracy_pct": 35.0,
+    "correct": 35,
+    "invalid": 3,
+    "http_errors": 0,
+    "advice_len_ok": 97,
+    "mean_conf_pct": 96.68,
+    "per_class": {
+      "angular_leaf_spot": {
+        "tp": 32,
+        "fp": 62,
+        "fn": 1,
+        "f1": 0.5039,
+        "support": 33
+      },
+      "bean_rust": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 35,
+        "f1": 0.0,
+        "support": 35
+      },
+      "healthy": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 29,
+        "f1": 0.1714,
+        "support": 32
+      }
+    },
+    "confusion": {
+      "angular_leaf_spot": {
+        "angular_leaf_spot": 32,
+        "bean_rust": 0,
+        "healthy": 0,
+        "null": 1
+      },
+      "bean_rust": {
+        "angular_leaf_spot": 33,
+        "bean_rust": 0,
+        "healthy": 0,
+        "null": 2
+      },
+      "healthy": {
+        "angular_leaf_spot": 29,
+        "bean_rust": 0,
+        "healthy": 3,
+        "null": 0
+      }
+    },
+    "upstreams": {
+      "127.0.0.1:8002": 51,
+      "127.0.0.1:8001": 49
+    },
+    "latency_ms": {
+      "p50": 275.0,
+      "p95": 358.2,
+      "max": 518.8
+    },
+    "misclassified": [
+      {
+        "id": "db8d257d8d",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 129,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม และดูแลรักษาพื้นที่ให้แห้งและอบอุ่น ป้องกันการติดเชื้อ"
+      },
+      {
+        "id": "eea2b3efcb",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "c21cd90bcc",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "721a231983",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "a32b0071de",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 171,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและกำจัดเชื้อโรคใบถั่วที่เกิดจากเชื้อรา ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากสิ่งแวดล้อมที่ไม่ดี ใช้การดูแลพื"
+      },
+      {
+        "id": "31e9b22f92",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "455ddaff94",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 73,
+        "advice_len": 106,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "b3746e90a8",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 70,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "16d58ddb37",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 110,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม และป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "9fd441a4aa",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 85,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพืชให้ดูดี ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อ ใช้ยาฆ่าเชื้อตามคำแนะนำของเกษตรกร\"}"
+      },
+      {
+        "id": "248bf27060",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "58485522cd",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 56,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "5999888326",
+        "truth": "angular_leaf_spot",
+        "pred": null,
+        "conf_pct": null,
+        "advice_len": null,
+        "error": "invalid_json_or_schema",
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและกำจัดเชื้อโรคใบถั่วที่เกิดจากเชื้อรา ใช้การดูแลด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการ"
+      },
+      {
+        "id": "13036b62db",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 110,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม และป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "ba62fa6da7",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "499991f884",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "e910510285",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "10af019970",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "9c621697db",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "78b34f5afd",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 113,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นต่ำ\"}"
+      },
+      {
+        "id": "06c6ae5f2a",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 101,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดใบถั่วอย่างสม่ำเสมอ ใช้สารกำจัดเชื้อโรคที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "d3b5119388",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 91,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "fc5547cc32",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างถูกต้อง ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "d91a99f09a",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 96,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "cbfee724a3",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "f143041ac3",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "4738573ae3",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 113,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นต่ำ\"}"
+      },
+      {
+        "id": "5cc13f0c52",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "90aa7e565a",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรค\"}"
+      },
+      {
+        "id": "92965be57e",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรค\"}"
+      },
+      {
+        "id": "d940ffcf8d",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 93,
+        "advice_len": 100,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่รากและลำต้น ใช้สารกำจัดเชื้อโรคที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "5db90140b1",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพื้นที่ให้แห้งและอบอุ่น ป้องกันการติดเชื้อ ใช้ปุ๋ยที่เหมาะสม และดูแลพื้นที่ให้ดูดี ป้องกันการติดเชื้อ\"}"
+      },
+      {
+        "id": "944c9f1c58",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 111,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่โดยรอบต้นถั่ว ป้องกันการติดเชื้อจากเชื้อโรค ใช้สารกำจัดเชื้อโรคตามคำแนะนำของเกษตรกร\"}"
+      },
+      {
+        "id": "54b08a0e87",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 79,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและตัดออกใบที่มีอาการโรค ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากโรคต่างๆ\"}"
+      },
+      {
+        "id": "da84f6cf70",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 95,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "ba86e3b64b",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 83,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "875aa768ee",
+        "truth": "bean_rust",
+        "pred": null,
+        "conf_pct": null,
+        "advice_len": null,
+        "error": "invalid_json_or_schema",
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและกำจัดเชื้อโรคที่เกิดจากเชื้อรา ใช้การดูแลด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการดูแลพื"
+      },
+      {
+        "id": "8ab861a733",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "34368b0d57",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 97,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "6f3a17cf7e",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "58b861b1ac",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "6514e41ff9",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "5733f00573",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 84,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพื้นที่ให้แห้งและมีแสงแดดเพียงพอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรค\"}"
+      },
+      {
+        "id": "c25d756b31",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพื้นที่ให้แห้งและอบอุ่น ป้องกันการติดเชื้อ ใช้ปุ๋ยที่เหมาะสม และดูแลพื้นที่ให้ดูดี ป้องกันการติดเชื้อ\"}"
+      },
+      {
+        "id": "c14ca9e9c9",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 79,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและตัดออกใบที่มีอาการโรค ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากโรคต่างๆ\"}"
+      },
+      {
+        "id": "fcd1ff92f1",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "417391b441",
+        "truth": "bean_rust",
+        "pred": null,
+        "conf_pct": null,
+        "advice_len": null,
+        "error": "invalid_json_or_schema",
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและกำจัดเชื้อโรคใบถั่วที่เกิดจากเชื้อรา ใช้การดูแลด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการดูแลพื้นที่ด้วยการ"
+      },
+      {
+        "id": "66a3678972",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 96,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพื้นที่ให้แห้งและอบอุ่น ป้องกันการติดเชื้อ ใช้ปุ๋ยที่เหมาะสม และดูแลพื้นที่ให้ดูดซับน้ำได้ดี\"}"
+      },
+      {
+        "id": "f03a7282e0",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 100,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่รากและลำต้น ใช้สารกำจัดเชื้อโรคที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "df8dd665ab",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 98,
+        "advice_len": 113,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นต่ำ\"}"
+      },
+      {
+        "id": "e605c2ca82",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 87,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและตัดออกใบที่มีอาการติดเชื้อ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากสิ่งแวดล้อม\"}"
+      },
+      {
+        "id": "bf44b63487",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 77,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "e7f1ca7b1d",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "f66f0528a9",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 107,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคที่อาจเกิดขึ้น\"}"
+      },
+      {
+        "id": "ca7d257178",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรค\"}"
+      },
+      {
+        "id": "d5ea1b18ea",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "ee84c8e2c6",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 105,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากโรคต่างๆ\"}"
+      },
+      {
+        "id": "9ead51c9a6",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 89,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "a54094fcda",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      },
+      {
+        "id": "6880af3ecd",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 98,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรคต่างๆ\"}"
+      },
+      {
+        "id": "52660ee28b",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "b15ddc7b12",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 75,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ดูแลพื้นที่ให้แห้งและอบอุ่น ใช้ปุ๋ยที่เหมาะสม ป้องกันการติดเชื้อจากเชื้อโรค\"}"
+      },
+      {
+        "id": "1fbd79caa6",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 106,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อจากโรคใบถั่ว\"}"
+      },
+      {
+        "id": "96c02806b9",
+        "truth": "healthy",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 104,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการแพร่กระจายของเชื้อ\"}"
+      },
+      {
+        "id": "c8aafab372",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 99,
+        "advice_len": 123,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"ตรวจสอบและทำความสะอาดพื้นที่ปลูกอย่างสม่ำเสมอ ใช้สารกำจัดศัตรูพืชที่เหมาะสม ป้องกันการติดเชื้อและรักษาความชื้นในพื้นที"
+      }
+    ]
+  },
+  "trained": {
+    "n": 100,
+    "macro_f1": 0.941,
+    "macro_f1_raw": 0.9410680401192736,
+    "accuracy_pct": 94.0,
+    "correct": 94,
+    "invalid": 0,
+    "http_errors": 0,
+    "advice_len_ok": 100,
+    "mean_conf_pct": 96.11,
+    "per_class": {
+      "angular_leaf_spot": {
+        "tp": 32,
+        "fp": 3,
+        "fn": 1,
+        "f1": 0.9412,
+        "support": 33
+      },
+      "bean_rust": {
+        "tp": 32,
+        "fp": 3,
+        "fn": 3,
+        "f1": 0.9143,
+        "support": 35
+      },
+      "healthy": {
+        "tp": 30,
+        "fp": 0,
+        "fn": 2,
+        "f1": 0.9677,
+        "support": 32
+      }
+    },
+    "confusion": {
+      "angular_leaf_spot": {
+        "angular_leaf_spot": 32,
+        "bean_rust": 1,
+        "healthy": 0,
+        "null": 0
+      },
+      "bean_rust": {
+        "angular_leaf_spot": 3,
+        "bean_rust": 32,
+        "healthy": 0,
+        "null": 0
+      },
+      "healthy": {
+        "angular_leaf_spot": 0,
+        "bean_rust": 2,
+        "healthy": 30,
+        "null": 0
+      }
+    },
+    "upstreams": {
+      "127.0.0.1:8001": 50,
+      "127.0.0.1:8002": 50
+    },
+    "latency_ms": {
+      "p50": 206.6,
+      "p95": 228.8,
+      "max": 242.4
+    },
+    "misclassified": [
+      {
+        "id": "242f4d63d2",
+        "truth": "angular_leaf_spot",
+        "pred": "bean_rust",
+        "conf_pct": 59,
+        "advice_len": 43,
+        "raw_text": "{\"label\":\"bean_rust\",\"advice_th\":\"จัดระยะต้นให้ลมผ่านเพื่อลดความชื้นในทรงพุ่ม\"}"
+      },
+      {
+        "id": "4738573ae3",
+        "truth": "healthy",
+        "pred": "bean_rust",
+        "conf_pct": 85,
+        "advice_len": 43,
+        "raw_text": "{\"label\":\"bean_rust\",\"advice_th\":\"จัดระยะต้นให้ลมผ่านเพื่อลดความชื้นในทรงพุ่ม\"}"
+      },
+      {
+        "id": "90aa7e565a",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 56,
+        "advice_len": 39,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"รดน้ำที่โคนต้นเพื่อลดเวลาที่ใบเปียกชื้น\"}"
+      },
+      {
+        "id": "8ab861a733",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 89,
+        "advice_len": 56,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"สำรวจใบใกล้เคียงว่ามีจุดเหลี่ยมตามเส้นใบเพิ่มขึ้นหรือไม่\"}"
+      },
+      {
+        "id": "6514e41ff9",
+        "truth": "healthy",
+        "pred": "bean_rust",
+        "conf_pct": 68,
+        "advice_len": 43,
+        "raw_text": "{\"label\":\"bean_rust\",\"advice_th\":\"จัดระยะต้นให้ลมผ่านเพื่อลดความชื้นในทรงพุ่ม\"}"
+      },
+      {
+        "id": "1fbd79caa6",
+        "truth": "bean_rust",
+        "pred": "angular_leaf_spot",
+        "conf_pct": 87,
+        "advice_len": 39,
+        "raw_text": "{\"label\":\"angular_leaf_spot\",\"advice_th\":\"รดน้ำที่โคนต้นเพื่อลดเวลาที่ใบเปียกชื้น\"}"
+      }
+    ],
+    "elapsed_s": 5.34
+  },
+  "delta": {
+    "macro_f1": 0.716,
+    "accuracy_pct": 59.0
+  }
+}
