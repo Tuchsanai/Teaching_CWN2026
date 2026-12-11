@@ -1,0 +1,6 @@
+name: sfa
+services:
+  web:
+    build: .
+    ports:
+      - "3450:3450"

@@ -228,14 +228,14 @@ github.com/<owner>/cwn-id3-track-b
 | เรื่อง | นับรถขุด รถบรรทุกดิน รถตักล้อยาง ในไซต์ก่อสร้าง | วินิจฉัยโรคใบถั่ว + คำแนะนำภาษาไทย |
 | Dataset | `Francesco/excavators-czvg9` | `AI-Lab-Makerere/beans` |
 | โมเดล | YOLO11s Fine-tune | Qwen3-VL-2B + LoRA (DDP 2 GPU) |
-| โจทย์ · บทสัมภาษณ์ | [PROBLEM.md](example/A_sitefleet/PROBLEM.md) · [INTERVIEW.md](example/A_sitefleet/INTERVIEW.md) | [PROBLEM.md](example/B_beandoctor/PROBLEM.md) · [INTERVIEW.md](example/B_beandoctor/INTERVIEW.md) |
+| โจทย์ + บทสัมภาษณ์ | [PROBLEM.md](example/A_sitefleet/PROBLEM.md) (หัวข้อ 1.1) | [PROBLEM.md](example/B_beandoctor/PROBLEM.md) (หัวข้อ 1.1) |
 | เอกสารระยะ A · แผนระยะ B | [docs/](example/A_sitefleet/docs/) · [plan/](example/A_sitefleet/plan/) (12 บล็อก) | [docs/](example/B_beandoctor/docs/) · [plan/](example/B_beandoctor/plan/) (12 บล็อก) |
 | เทรน (ช่วง `train`) | 25 นาที · 392 epoch | 11.6 นาที (ครบ 18 epoch ก่อนเพดาน 25 นาที) |
 | validation | `status_agreement` **90.3** (Baseline 11.1) | `macro_f1` **0.977** (Baseline 0.211) |
 | ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU | `status_agreement` **85.0** (Baseline 7.0) · GPU 0 / GPU 1 = 51 / 49 คำขอ | (กำลังวัด) |
 | ผลเทรนและหลักฐาน | [results/](example/A_sitefleet/results/) | [results/](example/B_beandoctor/results/) |
 
-บทสัมภาษณ์ลูกค้าของโจทย์ 10 ข้อในกองสุ่มอยู่ที่ [`problems/interview/`](problems/interview/)
+บทสัมภาษณ์ลูกค้าของโจทย์ 10 ข้อในกองสุ่มอยู่ในไฟล์โจทย์แต่ละข้อ หัวข้อ **1.1 บทสัมภาษณ์ลูกค้า**
 
 ## ระบบที่ต้องสร้าง
 
@@ -397,7 +397,7 @@ ORDER = sorted(IDS, key=lambda i: hashlib.sha256(f"{NONCE}:{i}".encode()).hexdig
 
 | ขั้น | ทำอะไร | ไฟล์ที่ส่ง |
 |---|---|---|
-| A1 | อ่าน **บทสัมภาษณ์ลูกค้า** ของข้อตัวเอง ([`problems/interview/`](problems/interview/)) แล้วเขียน User Story ≥ 15 เรื่อง พร้อมลำดับความสำคัญ (Must / Should / Could) และอ้างบทพูดที่เป็นที่มาของแต่ละเรื่อง | `docs/USER-STORIES.md` |
+| A1 | อ่าน **บทสัมภาษณ์ลูกค้า** ของข้อตัวเอง (หัวข้อ 1.1 ในไฟล์โจทย์) แล้วเขียน User Story ≥ 15 เรื่อง พร้อมลำดับความสำคัญ (Must / Should / Could) และอ้างบทพูดที่เป็นที่มาของแต่ละเรื่อง | `docs/USER-STORIES.md` |
 | A2 | เขียน Requirement: FR · BR (G1–G12 และ R1–R4 พร้อมค่าขอบ 3 จุดของกติกาที่มีตัวเลขทุกข้อ) · NFR ≥ 6 ข้อ (มีค่า SLO และเกณฑ์คุณภาพของโจทย์) · ตาราง User Story → Requirement | `docs/REQUIREMENTS.md` |
 | A3 | ออกแบบระบบ: Mermaid 4 ภาพ (Architecture · ER · Sequence · State) · API contract ระหว่าง Dispatcher กับ NGINX · การออกแบบ Outbox และ Dispatcher ของ G3–G6 · [ข้อกำหนดของเว็บเพื่อการตรวจ](#ข้อกำหนดของเว็บเพื่อการตรวจ) | `docs/DESIGN.md` |
 | A4 | ข้อมูลทดสอบของทุกค่าขอบ · โหมด `BUG_MODE=1` ที่ทำให้กติกาผิด 3 ข้อ (เลือกจาก R1–R4 และ G3–G6 ผิดที่ค่าขอบ) | `docs/TEST-DATA.md` · `docs/BUGS-SECRET.md` |

@@ -256,14 +256,14 @@ def build():
                 tag="README.md · ตัวอย่างการส่งงาน"))
     add(explain("ข้อตัวอย่าง A · SiteFleet: เทรน YOLO11s 25 นาทีบน RTX 5090 แล้ววัดผลบนชุดลับผ่าน 2 GPU",
                 "example/A_sitefleet/results/train/curves.png", [
-                    "สัมภาษณ์ลูกค้า ([INTERVIEW.md](example/A_sitefleet/INTERVIEW.md)) → [User Story / Requirement / Design](example/A_sitefleet/docs/)",
+                    "สัมภาษณ์ลูกค้า ([PROBLEM.md หัวข้อ 1.1](example/A_sitefleet/PROBLEM.md)) → [User Story / Requirement / Design](example/A_sitefleet/docs/)",
                     "ทีม AI สร้างโค้ด 12 บล็อกด้วย `dag-planner` + `agent-team` · [แผนเทียบของจริง](example/A_sitefleet/plan/REPORT.md)",
                     "เทรน 25 นาที · `train_loss` 6.45 → 1.16 · `val_loss` ต่ำสุด 2.31 ที่ epoch 109 ([train-log.csv](example/A_sitefleet/results/train/train-log.csv))",
                     "ชุดลับ 100 ภาพผ่าน NGINX `least_conn`: **85.0** เทียบ Baseline 7.0 · ผ่านเป้า ≥ 75.0 และส่วนต่าง ≥ 5.0",
                 ]))
     add(explain("ข้อตัวอย่าง B · BeanDoctor: LoRA บน Qwen3-VL-2B แบบ DDP 2 GPU แล้วเสิร์ฟด้วย vLLM 2 ตัวหลัง NGINX",
                 "example/B_beandoctor/results/train/curves.png", [
-                    "สัมภาษณ์ลูกค้า ([INTERVIEW.md](example/B_beandoctor/INTERVIEW.md)) → [User Story / Requirement / Design](example/B_beandoctor/docs/)",
+                    "สัมภาษณ์ลูกค้า ([PROBLEM.md หัวข้อ 1.1](example/B_beandoctor/PROBLEM.md)) → [User Story / Requirement / Design](example/B_beandoctor/docs/)",
                     "ทีม AI สร้างโค้ด 12 บล็อก · [แผนเทียบของจริง](example/B_beandoctor/plan/REPORT.md)",
                     "เทรน 11.6 นาที (18 epoch) · loss 1.97 → 0.0004 · checkpoint ดีสุด epoch 8",
                     "validation 133 ภาพผ่าน NGINX + vLLM 2 ตัว: `macro_f1` **0.977** เทียบ Baseline 0.211 (+0.766)",
@@ -306,6 +306,24 @@ def build():
                     "อัดวิดีโอแล้วแปลงเป็น .gif ทุก Test Case: [TC-1](example/A_sitefleet/evidence/TC-1.gif) · [TC-2](example/A_sitefleet/evidence/TC-2.gif) · [TC-3](example/A_sitefleet/evidence/TC-3.gif)",
                     "ข้อ B: [demo.gif](example/B_beandoctor/evidence/demo.gif) · งานจริงต้องมี Test Case ≥ 30 ข้อ และ .gif ครบทุกข้อ",
                 ]))
+    def tc_rows(d):
+        rows=[]
+        for line in open("example/%s/web/TEST-REPORT.md" % d, encoding="utf-8"):
+            c=[x.strip() for x in line.strip().strip("|").split("|")]
+            if len(c)>=6 and c[0].startswith("TC-"):
+                rows.append("<tr><td><a href=\"example/%s/web/evidence/%s.gif\" target=\"_blank\">%s</a></td><td>%s</td><td>%s</td><td>%s</td></tr>"
+                            % (d, c[0], c[0], html.escape(c[1].replace("`","")), html.escape(c[2].replace("`","")), "✅" if ("ผ่าน" in c[4] and "ไม่" not in c[4]) else c[4]))
+        return "".join(rows), len(rows)
+    for d, name, shot in [("A_sitefleet","ข้อตัวอย่าง A · SiteFleet","screenshot-result.png"),("B_beandoctor","ข้อตัวอย่าง B · BeanDoctor","screenshot-login.png")]:
+        trs, n = tc_rows(d)
+        add(E.slide("%s · เว็บ Next.js ใน Docker + Playwright %d Test Case (ผ่านครบ)" % (name, n),
+                    '<div style="display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:start">'
+                    '<div><img src="example/%s/web/evidence/%s" alt="หน้าเว็บ %s" style="width:100%%;border-radius:8px;border:1px solid #ddd">'
+                    '<p style="font-size:.78em;margin:.3em 0">คลิกดูการทำงานจริง: <a href="example/%s/web/evidence/demo.gif" target="_blank">demo.gif</a> · '
+                    '<a href="example/%s/web/TEST-REPORT.md" target="_blank">TEST-REPORT.md</a> · <a href="example/%s/web/" target="_blank">โค้ดเว็บ</a></p></div>'
+                    '<table class="c4" style="font-size:.72em"><thead><tr><th>GIF</th><th>ทดสอบ</th><th>ผลที่คาด</th><th>ผล</th></tr></thead><tbody>%s</tbody></table></div>'
+                    % (d, shot, name, d, d, d, trs), tag="example/ · Playwright"))
+
     GH = "https://github.com/Tuchsanai/Teaching_CWN2026/tree/main/03_week03/02_VastAi_Application/"
     # ภาพ 2 แทร็ก + ลิงก์บทเรียนใต้ภาพ (ซ้าย = แทร็ก A → LAB 6 · ขวา = แทร็ก B → LAB 7)
     f = FIG["n03-tracks"]

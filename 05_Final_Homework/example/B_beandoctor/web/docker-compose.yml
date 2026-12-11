@@ -1,0 +1,5 @@
+name: bdb
+services:
+  web:
+    build: .
+    ports: ["3451:3000"]
