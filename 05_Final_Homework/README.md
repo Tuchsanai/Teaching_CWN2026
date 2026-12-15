@@ -18,6 +18,14 @@
 - ทั้ง 2 ข้อทำครบทุกขั้นตามเอกสารนี้แยกกัน: repository · nonce · การเช่าเครื่อง · หลักฐาน · tag `hw-final` · Release · ส่งข้อใดข้อหนึ่งไม่ครบ ข้อนั้นได้คะแนนตามหลักฐานที่มี · ไม่ส่งข้อใด ข้อนั้นได้ 0 แล้วยังหารด้วย 2
 - ตัวอย่างในเอกสารนี้ใช้พนักงานเลขผู้สอบ 3: repository `cwn-id3-track-a` และ `cwn-id3-track-b` · ป้ายเครื่องและชื่อ token ใช้ `3a` (แทร็ก A) และ `3b` (แทร็ก B)
 
+> **ประกาศ 15 ธันวาคม 2569 · ของวัน T0 แจกครบแล้ว** (กำหนดส่งคงเดิม: วันอาทิตย์ที่ 20 ธันวาคม 2569 ไม่เกิน 18:00 น.)
+>
+> - **ชุดแจกอยู่ใน [`t0_kit/`](t0_kit/)**: `recorder.py` พร้อม sha256 และชุดวัดผลลับ (`hidden_eval/` + `manifest.csv`) ของโจทย์ทั้ง 10 ข้อ ดาวน์โหลดเฉพาะข้อที่ตัวเองได้
+> - **nonce** อยู่ใน Google Sheet [CWN · ผลสุ่มข้อสอบ แทร็ก A + B](https://docs.google.com/spreadsheets/d/135jT1bPWO0A5k4Q1wVGrufOC0WMm0bj1qbFP2fq026k/edit?gid=0#gid=0) คอลัมน์ `nonce แทร็ก A` และ `nonce แทร็ก B` · ป้ายเครื่องประกอบเองตามสูตร `hw-<เลขผู้สอบ><a|b>-<6 ตัวแรกของ nonce>`
+> - **ยังไม่ต้องเช่า GPU จนกว่าจะมี `recorder.py` และ `hidden_eval/` ของข้อตัวเองอยู่ในมือ** เพราะต้องเปิด recorder ก่อนเริ่มเทรน และต้องเช่าต่อเนื่องครั้งเดียว
+> - **`hw_checker precheck` ยกเลิก** ไม่ต้องส่ง `PRECHECK.txt`
+> - เอกสารนี้แก้ตามผลทดลองทำข้อสอบจริงของผู้สอน รายการที่แก้อยู่ใน [`t0_kit/README.md`](t0_kit/README.md) หัวข้อ "สิ่งที่แก้ใน README" ทุกข้อเป็นการผ่อนเกณฑ์หรือเพิ่มคำแนะนำ ไม่มีข้อใดเข้มขึ้น
+
 ## เป้าหมาย
 
 1. **เทรนโมเดล** จากโมเดลสำเร็จรูปบน GPU ที่เช่า แล้ววัดว่าดีกว่าก่อนเทรนเท่าไร บนชุดวัดผลที่ไม่เคยเห็นเฉลย
@@ -235,7 +243,7 @@ github.com/<owner>/cwn-id3-track-b
 | ชุดวัดผลลับ 100 ภาพ ผ่าน NGINX 2 GPU | `status_agreement` **85.0** (Baseline 7.0) · GPU 0 / GPU 1 = 51 / 49 คำขอ | `macro_f1` **0.941** (Baseline 0.225) · GPU 0 / GPU 1 = 50 / 50 คำขอ |
 | ผลเทรนและหลักฐาน | [results/](example/A_sitefleet/results/) | [results/](example/B_beandoctor/results/) |
 
-ค่าเช่าจริงรวม 2 ข้อ: ข้อ A **$2.27** (99 นาที) · ข้อ B **$1.47** · ลบเครื่องแล้วทั้ง 2 เครื่อง ([cost.md ข้อ A](example/A_sitefleet/results/cost.md) · [cost.md ข้อ B](example/B_beandoctor/results/cost.md)) · ไฟล์ล็อกดิบขนาดใหญ่ใน `results/serving/` บีบอัดเป็น `.gz` (งานจริงส่งไฟล์ดิบตามโจทย์)
+ค่าเช่าจริงรวม 2 ข้อ: ข้อ A **$2.27** (99 นาที) · ข้อ B **$1.47** · ลบเครื่องแล้วทั้ง 2 เครื่อง ([cost.md ข้อ A](example/A_sitefleet/results/cost.md) · [cost.md ข้อ B](example/B_beandoctor/results/cost.md)) · ไฟล์ล็อกดิบขนาดใหญ่ใน `results/serving/` บีบอัดเป็น `.gz` (งานจริงบีบอัดได้เช่นกันเมื่อไฟล์เกิน 50 MB)
 
 บทสัมภาษณ์ลูกค้าของโจทย์ 10 ข้อในกองสุ่มอยู่ในไฟล์โจทย์แต่ละข้อ หัวข้อ **1.1 บทสัมภาษณ์ลูกค้า**
 
@@ -253,7 +261,7 @@ github.com/<owner>/cwn-id3-track-b
 | เว็บ (Next.js) | เครื่องเรา พอร์ต **3430** | หน้าจอทั้งหมด · ตรวจสิทธิ์และขนาดชุด · **แปลงผลของโมเดลเป็นสถานะ** ตามกติกา · รายงานรายวัน · หน้า `/telemetry` |
 | PostgreSQL | เครื่องเรา | เก็บบัญชี รายการ ผลของโมเดล สถานะ ประวัติการแก้ผล และเป็น **คิวงาน (Outbox)** |
 | Dispatcher | เครื่องเรา (ในเว็บหรือ service แยก) | หยิบรายการจาก Outbox ตามลำดับของ G4 → ส่ง HTTP ไป NGINX พร้อม `Authorization: Bearer <AI_API_KEY>` → บันทึกผล · ลองซ้ำตาม G5 |
-| NGINX 1.27 | เครื่องที่เช่า พอร์ต **8080** (พอร์ตเดียวที่เปิดออกอินเทอร์เน็ต) | ตรวจ API key · `least_conn` · Passive Failover · แนบ header `X-Upstream` และ `X-Request-Id` · เขียนล็อกตาม [รูปแบบล็อก NGINX](#รูปแบบล็อก-nginx) |
+| NGINX (รุ่น 1.18 ขึ้นไป เช่น `apt install nginx`) | เครื่องที่เช่า พอร์ต **8080** (พอร์ตเดียวที่เปิดออกอินเทอร์เน็ต) | ตรวจ API key · `least_conn` · Passive Failover · แนบ header `X-Upstream` และ `X-Request-Id` · เขียนล็อกตาม [รูปแบบล็อก NGINX](#รูปแบบล็อก-nginx) |
 | โมเดลที่เทรน | เครื่องที่เช่า GPU 0 และ GPU 1 | ตามแทร็กของโจทย์ (ตารางถัดไป) |
 
 ### 2 แทร็ก
@@ -264,7 +272,7 @@ github.com/<owner>/cwn-id3-track-b
 | เทรนบน | GPU 1 ใบ | GPU 1 ใบ หรือ 2 ใบแบบ DDP (เลือกเอง บันทึกใน `train-config.json`) |
 | Serving | FastAPI + Micro-batching หลาย process ต่อ GPU | vLLM 1 replica ต่อ GPU (Data Parallelism) + Continuous Batching |
 | พอร์ต upstream (ตายตัว) | GPU 0: `8101`–`8104` · GPU 1: `8201`–`8204` (ใช้ 1–4 พอร์ตต่อ GPU จำนวนเท่ากันทั้ง 2 ใบ) | GPU 0: `8001` · GPU 1: `8002` |
-| NGINX | `least_conn` · `proxy_next_upstream error timeout non_idempotent` · `max_fails` และ `fail_timeout` เลือกเอง | `least_conn` · `proxy_buffering off` · `max_fails` และ `fail_timeout` เลือกเอง |
+| NGINX | `least_conn` · `proxy_next_upstream error timeout non_idempotent` · `max_fails` และ `fail_timeout` เลือกเอง | `least_conn` · `proxy_buffering off` · `proxy_next_upstream error timeout non_idempotent` · `max_fails` และ `fail_timeout` เลือกเอง |
 | ค่าเริ่มต้นที่บทเรียนใช้ (ปรับได้ ต้องรายงานค่าที่ใช้จริงใน `SERVING.md`) | 4 process ต่อ GPU · `MAX_BATCH=32` · รอ 5 ms · `max_fails=1 fail_timeout=10s` | `--max-num-seqs 256` · `--gpu-memory-utilization 0.90` · `max_fails=1 fail_timeout=30s` |
 | บทเรียนอ้างอิง | [LAB 1](../03_week03/02_VastAi_Application/lab1_yolo/README.md) · [LAB 6](../03_week03/02_VastAi_Application/lab6_microbatch_lb/README.md) · [SiteSafe Inspect](../03_week03/03_Agent_Team_End_to_End/01_sitesafe_inspect/README.md) | [LAB 2](../03_week03/02_VastAi_Application/lab2_vlm/README.md) · [LAB 3](../03_week03/02_VastAi_Application/lab3_qlora/README.md) · [LAB 7](../03_week03/02_VastAi_Application/lab7_llm_serving_lb/README.md) · [ReceiptDesk](../03_week03/03_Agent_Team_End_to_End/02_receipt_desk/README.md) |
 
@@ -421,7 +429,7 @@ ORDER = sorted(IDS, key=lambda i: hashlib.sha256(f"{NONCE}:{i}".encode()).hexdig
 | M1 | ดาวน์โหลด Dataset · สร้าง train และ validation ตามไฟล์โจทย์ · สรุปจำนวนและการกระจาย | `setup` | `DATA-CARD.md` · `split.json` |
 | M2 | เทรนไม่เกิน 60 นาที · บันทึกทุก step · จับภาพ timelapse ทุก 20 วินาที | `train` | `train-config.json` · `train-log.csv` · `val-log.csv` · `curves.png` · `model-card.json` · weights ใน Release |
 | M3 | วัดบน validation ของตัวเองด้วยสูตรของโจทย์ ทั้ง Baseline และโมเดลที่เทรน | `eval` | `val_predictions.jsonl` |
-| M4 | วิเคราะห์: ค่าตัวชี้วัดบน validation · 10 รายการของชุดวัดผลลับที่ดูด้วยตาแล้วโมเดลที่เทรนตอบผิด จัดกลุ่มตามสาเหตุ · พบ Overfitting หรือไม่ โดยอ้างตัวเลขจาก `train-log.csv` และ `val-log.csv` | — | `COMPARE.md` |
+| M4 | วิเคราะห์: ค่าตัวชี้วัดบน validation · รายการของชุดวัดผลลับที่ดูด้วยตาแล้วโมเดลที่เทรนตอบผิด (ไม่เกิน 10 รายการ) จัดกลุ่มตามสาเหตุ · พบ Overfitting หรือไม่ โดยอ้างตัวเลขจาก `train-log.csv` และ `val-log.csv` | — | `COMPARE.md` |
 
 ### ระยะ C · Deploy และวัดผลบน GPU จริง
 
@@ -448,7 +456,7 @@ ORDER = sorted(IDS, key=lambda i: hashlib.sha256(f"{NONCE}:{i}".encode()).hexdig
 | ขั้น | ทำอะไร | ช่วง (`phase`) | ไฟล์ที่ส่ง |
 |---|---|---|---|
 | E1 | เก็บ `vast_instance_end.json` · ลบเครื่อง · อัดวิดีโอย้อนตรวจ · export บิล · ลบ token | `teardown` | ตาม [ขั้นที่ 7 ของระบบหลักฐาน](#ขั้นที่-7--ปิดงาน) · `results/cost.md` |
-| E2 | รัน `hw_checker precheck` แล้วแก้ข้อที่ไม่ผ่าน | — | `evidence/PRECHECK.txt` |
+| E2 | ตรวจตามรายการ [ตรวจตัวเองก่อนส่ง](#ตรวจตัวเองก่อนส่ง) แล้วแก้ข้อที่ไม่ผ่าน (`hw_checker precheck` ยกเลิก) | — | — |
 | E3 | เขียนรายงานส่งมอบ: สรุปผู้บริหาร · ตาราง User Story → Requirement → Test Case → ผล · ผล Serving · สิ่งที่ยังไม่ผ่าน · ข้อสรุปว่าส่งมอบได้หรือไม่ตาม Exit Criteria | — | `DELIVERY.md` |
 
 ## การวัดคุณภาพบนชุดวัดผลลับ
@@ -499,9 +507,9 @@ protocol นี้ตายตัว · ไฟล์โจทย์ระบุ�
 | จำนวนผู้ใช้ | N_f = max(1, ⌊ความจุของแบบที่ 3 × 0.5⌋) |
 | ระยะเวลา | 90 วินาที ไม่มี warm-up · วินาทีที่ 0 = เวลาเริ่มยิง |
 | การหยุด | วินาทีที่ 30 (คลาดได้ ±2 วินาที) หยุด process ทั้งหมดของกลุ่ม GPU 1 (แทร็ก A พอร์ต `82xx` · แทร็ก B พอร์ต `8002`) และไม่เปิดกลับจนกว่าจะครบ 90 วินาที |
-| การนับ | จำนวน error ของคำขอที่ `t_start` อยู่ในช่วง [0, 30) · [30, 40) · [40, 90) วินาที · แทร็ก B นับ `stream_broken` (สตรีมที่เริ่มแล้วขาดก่อน `[DONE]`) แยกอีก 1 ค่าต่อช่วง |
+| การนับ | จำนวน error ของคำขอที่ `t_start` อยู่ในช่วง [0, 30) · [30, 40) · [40, 90) วินาที (คำขอที่เริ่มก่อนวินาทีที่ 30 แต่ยังไม่จบตอนหยุด upstream นับเป็นของช่วง [30, 40)) · แทร็ก B นับ `stream_broken` (สตรีมที่เริ่มแล้วขาดก่อน `[DONE]`) แยกอีก 1 ค่าต่อช่วง |
 | ผ่านเมื่อ | error ของช่วง [40, 90) = 0 |
-| หลักฐาน | `failover_timeline.json` · บรรทัดใน `nginx_error.log` ที่บอกว่าเชื่อมต่อ upstream ของกลุ่ม GPU 1 ไม่ได้ ภายใน 10 วินาทีหลังเวลาหยุด · ใน `heartbeat.jsonl` หน่วยความจำที่ใช้ของ GPU 1 ลดลงภายใน 15 วินาทีหลังเวลาหยุด |
+| หลักฐาน | `failover_timeline.json` · บรรทัดใน `nginx_error.log` ที่บอกว่าเชื่อมต่อ upstream ของกลุ่ม GPU 1 ไม่ได้ ภายใน 10 วินาทีหลังเวลาหยุด (คลาดได้ 1 วินาที เพราะ `error_log` ละเอียดถึงวินาที) · ใน `heartbeat.jsonl` หน่วยความจำที่ใช้ของ GPU 1 ลดลงภายใน 15 วินาทีหลังเวลาหยุด |
 
 ## ระบบหลักฐาน
 
@@ -512,16 +520,16 @@ protocol นี้ตายตัว · ไฟล์โจทย์ระบุ�
 
 ### ของที่ผู้สอนแจกในวัน T0
 
-แจกผ่าน issue ใน repository ตรวจของผู้สอน (ชื่อ repository ประกาศในชั้นเรียน)
+แจกในโฟลเดอร์ [`t0_kit/`](t0_kit/) ของ repository นี้ (ชุดเดียวกันทุกคน แยกไฟล์ตามเลขข้อ · รายการไฟล์และ sha256 อยู่ใน [`t0_kit/README.md`](t0_kit/README.md)) · nonce ดูใน Google Sheet **CWN · ผลสุ่มข้อสอบ แทร็ก A + B** คอลัมน์ `nonce แทร็ก A` และ `nonce แทร็ก B` ในแถวเลขผู้สอบของตัวเอง
 
 | ของ | ใช้ทำอะไร |
 |---|---|
 | nonce ของข้อ (12 ตัวอักษร) | ป้ายเครื่อง · seed · ช่อง `tag` ในทุกล็อก · `build-stamp` บนเว็บ |
-| `hidden_eval/` + `manifest.csv` | วัดคุณภาพและยิงโหลด |
-| `recorder.py` + ค่า sha256 | บันทึกหลักฐานเครื่องแบบเดียวกันทุกงาน **ห้ามแก้ไฟล์นี้** |
+| `hidden_eval/` + `manifest.csv` | วัดคุณภาพและยิงโหลด · ไฟล์ `t0_kit/hidden_eval/hidden_eval_p<เลขข้อ>_<ชื่อโจทย์>.zip` แตกแล้วได้โฟลเดอร์ `hidden_eval/` |
+| `recorder.py` + ค่า sha256 | บันทึกหลักฐานเครื่องแบบเดียวกันทุกงาน **ห้ามแก้ไฟล์นี้** · รุ่น 1.0-rc1 · sha256 `954d3c36115e00a9f0d90f5f1024283e3d6addc6126e3ac0ead50517545d4f3a` |
 | `log_format` ของ NGINX | ตาม [รูปแบบล็อก NGINX](#รูปแบบล็อก-nginx) |
 | JSON schema ของ `predictions.jsonl` และ `loadgen_raw.jsonl` | ตาม [รูปแบบของไฟล์ผล](#รูปแบบของไฟล์ผล) |
-| `hw_checker` โหมด `precheck` | ตรวจตัวเองก่อนส่ง (เฉพาะส่วนที่ไม่ใช้เฉลยลับ) |
+| `hw_checker` โหมด `precheck` | **ยกเลิก ไม่แจก** · ไม่ต้องส่ง `evidence/PRECHECK.txt` · ใช้รายการ [ตรวจตัวเองก่อนส่ง](#ตรวจตัวเองก่อนส่ง) แทน |
 
 ### หลักฐาน 5 ชั้น
 
@@ -552,7 +560,7 @@ git switch main
    3. **Repository access:** **Only select repositories** → เลือก `cwn-id3-track-a` เพียง repository เดียว (ข้อแทร็ก B สร้าง token แยกอีกอัน)
    4. **Permissions** → **Repository permissions** → **Contents:** **Read and write** (ช่องอื่นไม่ต้องเปิด)
    5. กด **Generate token** แล้วคัดลอกค่า (ขึ้นต้น `github_pat_`) เก็บในไฟล์ `.env` ของเครื่องเราในชื่อ `GH_EVIDENCE_TOKEN` · **ห้าม commit ค่านี้**
-3. ดาวน์โหลด `recorder.py` จาก repository ตรวจ แล้วตรวจว่า `sha256sum recorder.py` ตรงกับค่าที่ผู้สอนประกาศ
+3. ดาวน์โหลด [`t0_kit/recorder.py`](t0_kit/recorder.py) แล้วตรวจว่า `sha256sum recorder.py` ตรงกับค่าที่ผู้สอนประกาศ
 4. เตรียม storage state ของ Playwright ที่ล็อกอิน Vast.ai แล้ว (ล็อกอินด้วยตัวเอง 1 ครั้ง) เก็บนอก repository · **ห้าม commit และห้ามคัดลอกขึ้นเครื่องที่เช่า**
 
 ### ขั้นที่ 2 · เปิดเครื่องและเปิด recorder (บนเครื่องที่เช่า)
@@ -570,6 +578,14 @@ nohup python3 recorder.py --nonce "$NONCE" --examinee 3a \
 ```
 
 3. วาง `vast_instance_start.json` ไว้ที่ `~/evidence/evidence/live/` recorder จะ push ให้เอง
+4. ก่อนลบเครื่อง ให้ปิด recorder ด้วย `kill <pid ของ recorder>` (ไม่ใช้ `kill -9`) แล้วรอจน `~/recorder.log` ขึ้นบรรทัด `exit on signal ... final_push=ok` recorder จะเขียน heartbeat สุดท้ายและ push รอบสุดท้ายให้
+
+**ข้อควรระวังบนเครื่องที่เช่า** (พบจากการทดลองของผู้สอนบน 2× RTX 3090 และ 2× RTX 4090)
+
+- image ตระกูล `vastai/pytorch` ทำให้ `torch.cuda.is_available()` เป็น `False` บนการ์ด GeForce (`CUDA Error 804`) และวาง Python ไว้ที่ `/venv/main/bin` · ใช้ image `pytorch/pytorch:<รุ่น>-cuda12.x-cudnn9-runtime` แทน แล้วตรวจ `python3 -c "import torch;print(torch.cuda.is_available(), torch.cuda.device_count())"` ให้ได้ `True 2` ก่อนเริ่มช่วง `train`
+- แทร็ก B: `pip install vllm` ดึง `transformers` รุ่น 5 มาด้วย โค้ดอ้างอิงของ LAB 2 และ LAB 3 ต้องแก้ 2 จุด: เปลี่ยน `warmup_ratio` เป็น `warmup_steps` และไม่ตั้ง `HF_HUB_OFFLINE=1` ตอนเทรน · process `VLLM::EngineCore` ค้างได้หลังปิด vLLM ให้ตรวจ `nvidia-smi` ว่า GPU ว่างก่อนเทรนหรือก่อนเปิดแบบถัดไป
+- แทร็ก A: Ultralytics ถ้าใส่ `time=` จะไม่หยุดตาม `epochs` · checkpoint ของ Baseline (จบ epoch ที่ 3) ให้คัดลอกหลัง Ultralytics บันทึกไฟล์ของ epoch นั้นแล้ว · ติดตั้ง `libgl1 libglib2.0-0` ถ้า `import cv2` ล้ม
+- ราคา `dph_total` ที่ค้นเจอยังไม่รวมค่า disk ที่ขอเพิ่ม
 
 **สิ่งที่ recorder ทำ** (พนักงานไม่ต้องเขียนเอง)
 
@@ -683,10 +699,13 @@ access_log /root/hw/results/serving/nginx_access.log hw;
 error_log  /root/hw/results/serving/nginx_error.log warn;
 add_header X-Request-Id $request_id always;
 add_header X-Upstream   $upstream_addr always;
+client_max_body_size 32m;                      # ภาพ 5 MB เมื่อเข้ารหัส base64 ใหญ่กว่าค่าเริ่มต้น 1 MB ของ NGINX
 ```
 
 - ผู้เรียก (Dispatcher · สคริปต์วัดผล · `loadgen`) อ่าน `X-Request-Id` และ `X-Upstream` จากคำตอบ แล้วบันทึกลงไฟล์ผลตามที่ได้รับ ไม่สร้างเอง
-- ไฟล์ล็อกเป็นไฟล์เดียวต่อเนื่องตั้งแต่ช่วง `serve` ถึง `failover` ห้ามตัด ห้ามหมุนไฟล์
+- ไฟล์ล็อกเป็นไฟล์เดียวต่อเนื่องตั้งแต่คำขอแรกที่ผ่าน NGINX ถึงจบช่วง `failover` ห้ามตัด ห้ามหมุนไฟล์ · เปิด NGINX ตั้งแต่ช่วง `eval` ได้ (ขั้น M3 และ C2 ยิงผ่าน NGINX ก่อนขั้น C1)
+- ไฟล์ `nginx.conf` · `nginx_c1.conf` · `nginx_c2.conf` ที่ commit **ห้ามมีค่า API key จริง** ให้เก็บค่าไว้ในไฟล์แยกที่ `include` เข้ามาและไม่ commit หรือแทนค่าด้วย `<AI_API_KEY>` ก่อน commit
+- `loadgen_raw.jsonl` · `nginx_access.log` · `nginx_error.log` ที่ใหญ่เกิน 50 MB ให้บีบอัดเป็น `.gz` ก่อน commit (GitHub ไม่รับไฟล์เกิน 100 MB) · sha256 ใน heartbeat ยังเป็นของไฟล์ก่อนบีบอัด
 - upstream ทุกตัวต้องเป็น `127.0.0.1:<พอร์ตตามตาราง 2 แทร็ก>` · ห้ามมี upstream นอกเครื่อง
 
 ### schema ของ predictions.jsonl
@@ -831,7 +850,7 @@ V2–V5: ถูกครบ 3 จุดได้ 2 · ผิด 1 จุดไ�
 | `run` | เลขรอบของขั้นนั้น เริ่มที่ 1 |
 | `user` · `item_id` | เลขผู้ใช้จำลอง (เริ่มที่ 0) · `id` ของรายการที่ส่ง |
 | `level_start` | เวลา UTC ที่เริ่มขั้น (ก่อน warm-up) |
-| `t_start` · `t_first` · `t_end` | เวลา UTC ละเอียดถึงมิลลิวินาที: ส่ง · byte แรกของคำตอบ · จบ (`null` เมื่อไม่เกิด) |
+| `t_start` · `t_first` · `t_end` | เวลา UTC ละเอียดถึงมิลลิวินาที: ส่ง · byte แรกของคำตอบ (แทร็ก B: chunk แรกที่มีข้อความคำตอบ ไม่นับ chunk เปิดที่ `content` ว่าง) · จบ (`null` เมื่อไม่เกิด) |
 | `completion_tokens` · `stream_broken` | เฉพาะแทร็ก B |
 
 **`results/serving/summary.json`** — ค่าที่พนักงานรายงาน
@@ -867,7 +886,7 @@ cwn-id<เลขผู้สอบ>-track-<a|b>/   branch main (tag hw-final) ·
     │                quality/  manifest.csv · baseline_predictions.jsonl · predictions.jsonl
     │                serving/  loadgen_raw.jsonl · nginx_access.log · nginx_error.log · nginx.conf
     │                          nginx_c1.conf · nginx_c2.conf · failover_timeline.json · summary.json · SERVING.md
-    ├── evidence/    PRECHECK.txt · gif/ (gpu-e2e.gif · gpu-load.gif · gpu-failover.gif · TC-*.gif)
+    ├── evidence/    gif/ (gpu-e2e.gif · gpu-load.gif · gpu-failover.gif · TC-*.gif)
     └── test/        CHARTERS · EXPLORATION · TEST-PLAN · PLAN-REVIEW · TEST-REPORT · BUG-HUNT · e2e/ · evidence/
 
 branch evidence-live (ไม่มีประวัติร่วมกับ main)
@@ -889,8 +908,8 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 | K3 | เวลา push ฝั่ง server ของ `evidence-live` ตั้งแต่ heartbeat แรกถึงสุดท้าย ห่างกันไม่เกิน **15 นาที** ทุกช่วง และแต่ละ push มี heartbeat ที่เวลาไม่ช้ากว่าเวลา push เกิน 15 นาที | มีช่วงห่างเกิน 15 นาที / push ก้อนเดียวตอนท้าย |
 | K4 | GPU uuid 2 ค่าคงที่ตลอด · ช่วง `train`: GPU อย่างน้อย 1 ใบมีมัธยฐานของ util ≥ 30% · ช่วง `eval` และ `load`: GPU ทั้ง 2 ใบมีหน่วยความจำที่ใช้ ≥ 500 MB และมี util > 0% อย่างน้อย 1 บรรทัดต่อใบ | uuid เปลี่ยน / มีใบเดียว / ช่วงงานแต่ GPU ว่าง |
 | K5 | `ts_utc` ทุกบรรทัดของ `train-log.csv` อยู่ในช่วง `train` · ช่วง `train` ≤ 60 นาที · sha256 ของทุก asset ใน Release ปรากฏใน heartbeat ก่อนช่วง `teardown` | เทรนนอกช่วง / เกิน 60 นาที / hash ไม่เคยปรากฏ |
-| K6 | `split.json` ไม่มีรายการซ้ำกับชุดวัดผลลับและไม่มีรายการจาก split ที่ห้าม (ภาพ: sha256 และ perceptual hash · ข้อความ: ข้อความหลัง normalize และความคล้าย n-gram) | มีรายการรั่ว |
-| K7 | ทุก `request_id` ใน `predictions.jsonl` · `baseline_predictions.jsonl` · `loadgen_raw.jsonl` พบใน `nginx_access.log` 1 : 1 · `x_upstream` ตรงกับ `$upstream_addr` · \|เวลาจบฝั่งผู้เรียก − `$msec`\| ≤ **2.0 วินาที** | มีคำขอที่ NGINX ไม่เคยเห็น |
+| K6 | `split.json` ไม่มีรายการซ้ำกับชุดวัดผลลับและไม่มีรายการจาก split ที่ห้าม (ตัดสินจาก sha256 ของไฟล์ภาพ หรือข้อความหลัง normalize ที่ตรงกันทั้งข้อความ · ความคล้ายแบบ perceptual hash หรือ n-gram เป็นเพียงคำเตือน ไม่เป็นธงแดง) | มีรายการที่ตรงกัน |
+| K7 | ทุก `request_id` ใน `predictions.jsonl` · `baseline_predictions.jsonl` · `loadgen_raw.jsonl` พบใน `nginx_access.log` 1 : 1 · `x_upstream` ตรงกับ `$upstream_addr` (เมื่อ NGINX ลองซ้ำช่วง Failover ค่าจะมีหลายที่อยู่คั่นด้วยจุลภาค ให้บันทึกตามที่ได้รับ ทุกที่อยู่ต้องเป็นพอร์ตตามตาราง 2 แทร็ก) · \|เวลาจบฝั่งผู้เรียก − `$msec`\| ≤ **2.0 วินาที** | มีคำขอที่ NGINX ไม่เคยเห็น |
 | K8 | `$upstream_addr` ทุกบรรทัดเป็น `127.0.0.1` พอร์ตตามตาราง 2 แทร็ก · ในช่วง `eval` และแบบที่ 3 แต่ละกลุ่ม GPU ได้ ≥ 20% ของคำขอ | มี host ภายนอก / กลุ่ม GPU เดียว |
 | K9 | ไฟล์ predictions ครบตาม `manifest.csv` และตรง schema · `answer` คำนวณซ้ำจาก `raw` ได้ตรง · `conf` และ `logprobs` ไม่เป็นค่าคงที่ · คะแนนบนเฉลยลับของ `trained` เทียบ `baseline` | ไม่ครบ / `raw` กับ `answer` ไม่ตรง / ไม่มี logprobs / `trained` ไม่ดีกว่า `baseline` |
 | K10 | คำนวณ p95 · throughput · error · ความจุ · error ของ Failover ใหม่จาก `loadgen_raw.jsonl` เทียบ `summary.json` | ต่างเกิน 1% |
@@ -940,7 +959,7 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 | M3a | 2 | `baseline_predictions.jsonl` และ `predictions.jsonl` มี 1 บรรทัดต่อ 1 `id` ครบตาม `manifest.csv` และตรง schema | ขาด `id` ใด ซ้ำ หรือผิด schema | K9 |
 | M3b | 2 | `answer` ของทุกบรรทัดคำนวณซ้ำจาก `raw` ได้ตรง · มี `conf` (แทร็ก A) หรือ `logprobs` (แทร็ก B) ทุกบรรทัดที่ไม่ใช่ error | มีบรรทัดที่ไม่ตรง หรือไม่มี `conf` / `logprobs` | K9 |
 | M4a | 1 | ตัวชี้วัดหลักบน validation ใน `COMPARE.md` (ทั้ง Baseline และโมเดลที่เทรน) ตรงกับที่คำนวณซ้ำจาก `val_predictions.jsonl` ตามทศนิยมที่ไฟล์โจทย์กำหนด | ไม่ตรง หรือไม่มี | K9 |
-| M4b | 1 | `COMPARE.md` ระบุ 10 `id` ของชุดวัดผลลับที่อ้างว่าโมเดลที่เทรนตอบผิด พร้อมสาเหตุ และ ≥ 8 จาก 10 ผิดจริงตามเฉลยลับ | น้อยกว่า 10 `id` หรือผิดจริงน้อยกว่า 8 | K9 |
+| M4b | 1 | `COMPARE.md` ระบุ `id` ของชุดวัดผลลับที่อ้างว่าโมเดลที่เทรนตอบผิด พร้อมสาเหตุ ไม่เกิน 10 `id` (ถ้าเห็นว่าผิดไม่ถึง 10 ให้ระบุเท่าที่พบ อย่างน้อย 3 `id`) และ ≥ 80% ของ `id` ที่ระบุผิดจริงตามเฉลยลับ | ระบุน้อยกว่า 3 `id` หรือผิดจริงน้อยกว่า 80% | K9 |
 | M4c | 1 | ข้อสรุปเรื่อง Overfitting อ้างค่า `train_loss` และ `val_loss` ของ ≥ 2 epoch จากล็อก และเสนอสิ่งที่ควรทำต่อ ≥ 1 ข้อ | ไม่อ้างตัวเลขจากล็อก | ดูด้วยตา |
 
 ### C · Deploy และวัดผลบน GPU จริง (22)
@@ -1032,7 +1051,6 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 
 ## ตรวจตัวเองก่อนส่ง
 
-- [ ] `python3 -m hw_checker precheck --repo .` ไม่มีข้อ `FAIL` และผลอยู่ใน `hw/evidence/PRECHECK.txt`
 - [ ] เปิดเว็บด้วย 3 คำสั่งในโฟลเดอร์ที่ clone ใหม่ได้ โดยไม่มี GPU และ `/api/health` ตอบภายใน 600 วินาที
 - [ ] ส่งรายการตามรูปแบบจำลองของโจทย์แล้วได้สถานะตามตารางค่าขอบของ R1–R4 ครบทุกจุด
 - [ ] `baseline_predictions.jsonl` และ `predictions.jsonl` มีจำนวนบรรทัดเท่ากับ `manifest.csv` ไม่มี `id` ซ้ำ
@@ -1052,14 +1070,14 @@ Release hw-final     แทร็ก A: best.pt (· baseline.pt) · แทร็
 | เรื่อง | แทร็ก A | แทร็ก B |
 |---|---|---|
 | เครื่องที่บทเรียนใช้ | 2× RTX 3090 ราว $0.36 ต่อชั่วโมง (LAB 6) | 2× RTX 4090 ราว $0.90 ต่อชั่วโมง (LAB 7) |
-| ตั้งค่าและดาวน์โหลด (`setup`) | 20–30 นาที | 30–40 นาที |
+| ตั้งค่าและดาวน์โหลด (`setup`) | 5–15 นาที | 5–15 นาที |
 | เทรน (`train`) | ≤ 60 นาที | ≤ 60 นาที |
 | วัดคุณภาพ (`eval`) | 5–10 นาที | 10–20 นาที |
 | ต่อเว็บ (`serve`) | 15 นาที | 15–25 นาที |
 | วัดความจุ 3 แบบ + Failover (`load` · `failover`) | 35–50 นาที | 35–45 นาที |
 | ปิดงาน (`teardown`) | 10 นาที | 10 นาที |
-| รวมเวลาเช่า | 2.5–3.5 ชั่วโมง | 3–4 ชั่วโมง |
-| ค่าเช่าโดยประมาณ | $1–2 | $3–5 |
+| รวมเวลาเช่า | 1.5–2.5 ชั่วโมง | 2–3 ชั่วโมง |
+| ค่าเช่าโดยประมาณ | $0.5–1.5 | $1.5–3 |
 
 - ควรตั้งเพดานราคาตอนค้นเครื่อง และเผื่องบ 10–15% สำหรับเครื่องที่เปิดไม่ขึ้น (LAB 1 เคยเจอ 3 เครื่อง)
 - ซ้อมทุกสคริปต์ (เทรน 1 epoch · วัดผล · `loadgen`) กับโหมดจำลองหรือข้อมูลชุดเล็กก่อนเช่าเครื่องจริง เพราะการเช่าต้องต่อเนื่อง 1 ครั้ง
