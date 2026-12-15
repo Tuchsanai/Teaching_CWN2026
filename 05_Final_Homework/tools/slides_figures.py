@@ -167,7 +167,7 @@ FIGS = [
      "scene": "Three stations: a rented server being switched off with a trash bin icon and a billing receipt; a checklist scanner "
               "printing a report with green checks; a final handover folder with a ribbon given to a client.",
      "steps": ["**E1** เก็บ `vast_instance_end.json` · ลบเครื่อง · อัดวิดีโอย้อนตรวจ · export บิล · ลบ token → `results/cost.md`",
-               "**E2** รัน `hw_checker precheck` แล้วแก้ข้อที่ไม่ผ่าน → `evidence/PRECHECK.txt`",
+               "**E2** ตรวจตามรายการ \"ตรวจตัวเองก่อนส่ง\" ของ README แล้วแก้ข้อที่ไม่ผ่าน (`hw_checker precheck` ยกเลิก)",
                "**E3** รายงานส่งมอบ: ตาราง User Story → Requirement → Test Case → ผล และข้อสรุปว่าส่งมอบได้หรือไม่ → `DELIVERY.md`"]},
     {"img": "n16-hidden", "title": "วัดคุณภาพบนชุดวัดผลลับ",
      "labels": ["1 ผู้สอนแจกเฉพาะ input", "2 ยิงผ่าน NGINX ตาม ORDER", "3 baseline และ trained", "4 hw_checker ใช้เฉลยลับ", "เฉลยอยู่กับผู้สอน"],
