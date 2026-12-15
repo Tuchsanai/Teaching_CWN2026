@@ -176,7 +176,7 @@ def build():
     link = ("[เปิด Google Sheet CWN · ลงทะเบียนเลขผู้สอบ](%s)" % SHEET_URL) if SHEET_URL else "ผู้สอนส่งลิงก์ให้ในกลุ่มของชั้น"
     add(explain("ขั้นแรก: กรอกชื่อ-นามสกุลของตัวเองใน Google Sheet แถวนั้นคือเลขผู้สอบของคุณ",
                 "image/slides/n00-sheet-ids.png", [
-                    "เปิด Google Sheet **CWN · ลงทะเบียนเลขผู้สอบ** (ทุกคนที่มีลิงก์แก้ไขได้) · คอลัมน์ A มีเลขผู้สอบ **1–70** อยู่แล้ว",
+                    "เปิด Google Sheet **CWN · ลงทะเบียนเลขผู้สอบ** (ทุกคนที่มีลิงก์แก้ไขได้) · คอลัมน์ A มีเลขผู้สอบ **1–77** อยู่แล้ว",
                     "เลือกแถวที่ช่อง **ชื่อ-นามสกุลพนักงาน** ยังว่าง แล้วกรอกชื่อ-นามสกุลของตัวเอง 1 แถว เช่น เลขผู้สอบ 3 → สมชาย ใจดี",
                     "เลขในคอลัมน์ A ของแถวนั้นคือ **เลขผู้สอบ** ใช้ตั้งชื่อ repository `cwn-id<เลขผู้สอบ>-track-a` / `-track-b` และป้ายเครื่อง",
                     "ห้ามแก้หรือลบแถวของคนอื่น · 1 คนกรอกได้ 1 แถว",
@@ -193,7 +193,7 @@ def build():
     add(E.slide("ส่งงานทาง Google Form: เลขผู้สอบ · ชื่อ-นามสกุล · GitHub URL 2 แทร็ก · commit ID ของ tag hw-final",
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center">'
                 '<table class="c3" style="font-size:.78em"><thead><tr><th>ช่องในฟอร์ม</th><th>ตัวอย่างการกรอก</th></tr></thead><tbody>'
-                 '<tr><td>1 · เลขผู้สอบ (ID 1–70)</td><td><code>3</code></td></tr>'
+                 '<tr><td>1 · เลขผู้สอบ (ID 1–77)</td><td><code>3</code></td></tr>'
                  '<tr><td>2 · ชื่อ-นามสกุล</td><td>สมชาย ใจดี</td></tr>'
                  '<tr><td>3 · GitHub URL แทร็ก A</td><td><code>https://github.com/somchai-dev/cwn-id3-track-a</code></td></tr>'
                  '<tr><td>4 · GitHub URL แทร็ก B</td><td><code>https://github.com/somchai-dev/cwn-id3-track-b</code></td></tr>'
