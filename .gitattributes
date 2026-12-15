@@ -1,2 +1,8 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# ชุดแจกวัน T0: sha256 ของไฟล์ต้องเท่ากันทุกเครื่อง ห้ามแปลงบรรทัดใหม่
+05_Final_Homework/t0_kit/recorder.py -text
+05_Final_Homework/t0_kit/*.sha256 -text
+05_Final_Homework/t0_kit/SHA256SUMS.txt -text
+05_Final_Homework/t0_kit/hidden_eval/*.zip binary

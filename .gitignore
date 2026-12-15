@@ -152,3 +152,6 @@ chatbot_result/
 
 # ชุดวัน T0 ของผู้สอน (nonce จริง · ชุดวัดผลลับ · เฉลย) ห้าม commit
 _T0_PRIVATE/
+
+# ชุดวัดผลลับของ Final Homework แจกเป็น zip ใน repository
+!05_Final_Homework/t0_kit/hidden_eval/*.zip
